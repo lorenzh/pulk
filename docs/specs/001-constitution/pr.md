@@ -14,6 +14,8 @@ Closes #1
 - Modelle: Sonnet 5.5 für einfache Aufgaben, Opus 5.5 als Standard, Fable 5.2 für Schwieriges. Grok ist gestrichen, weil es hier nicht nutzbar ist. Ein Review durch einen anderen Anbieter gibt es damit nicht.
 - TDD ist Pflicht: erst ein fehlschlagender Unit-Test mit `bun:test`, dann die Korrektur; ohne diesen Nachweis gilt ein Task nicht als erfüllt. Ausnahme: reine Doku und Konfiguration.
 - E2E mit Playwright ist Pflicht für jeden sichtbaren Nutzerpfad der Web-UI und für das Zusammenspiel Hub–Daemon. Es läuft am Branch-Kopf, nicht bei jedem Push. Reine Bibliotheks-Änderungen brauchen nur Unit-Tests.
+- Jedes Paket (`apps/*` und `packages/*`) bekommt eine README für Entwickler, die die Nutzung dokumentiert.
+- Der letzte Task jeder Änderung ist Dokumentation, vor dem Review: betroffene READMEs und `docs/` werden aktualisiert. Bei Mini-Änderungen mit nur einem Task ist Doku dessen letztes Kriterium.
 - Immer volle Spur (Spec, Plan, mehrere Prüfungen): Daemon-Hub-Protokoll, Pairing, Befehlsfreigabe, alles, was Agent-Prozesse startet oder steuert.
 - `lefthook.yml`: Der Typecheck vor dem Push wird übersprungen, solange git keine `.ts`/`.tsx`-Datei kennt. Bisher blockiert er jeden Push. Diese Änderung ist schon im Branch, damit der Draft-PR überhaupt möglich ist.
 - `CLAUDE.md` bekommt einen Abschnitt, der auf die Constitution und die Issue-Regel zeigt, und wird von Biome formatiert (nur Tabellen-Abstände). Sonst ändert sich nichts: kein Anwendungscode, kein CI, keine Abhängigkeiten.
