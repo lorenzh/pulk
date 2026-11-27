@@ -23,21 +23,22 @@ Closes #1
 
 ## Status
 
-Pending Spec approval. Nothing here is approved yet.
+Delivered, ready for the owner's merge. The contract and the constitution were approved by Lorenz Hilpert on 2026-11-27 at `3ba2f75`.
 
 - Contract: [docs/specs/001-constitution/task.md](https://github.com/lorenzh/pulk/blob/001-constitution/docs/specs/001-constitution/task.md#minor-lane-approval-contract)
-- Proposed constitution: [docs/CONSTITUTION.md](https://github.com/lorenzh/pulk/blob/001-constitution/docs/CONSTITUTION.md)
-- Presented version: the head commit of this PR at the time of the approval request; see `log.md`.
+- Constitution: [docs/CONSTITUTION.md](https://github.com/lorenzh/pulk/blob/001-constitution/docs/CONSTITUTION.md)
+- Log: [docs/specs/001-constitution/log.md](https://github.com/lorenzh/pulk/blob/001-constitution/docs/specs/001-constitution/log.md)
 
 ## What changes
 
-- New `docs/CONSTITUTION.md` with the rules for spec-driven changes (ratification pending).
-- `lefthook.yml`: the `pre-push` typecheck is skipped while git tracks no `.ts` or `.tsx` file. Without this, no branch can be pushed.
-- After approval: `CLAUDE.md` gains a section that points to the constitution and the issue rule.
+- New `docs/CONSTITUTION.md`, ratified on 2026-11-27 by Lorenz Hilpert. It sets the rules for spec-driven changes: issue-numbered change folders and branches, English artifacts, the Spec gate, retry limits, model tiers, test-driven development with `bun:test`, Playwright end-to-end tests for user paths, package READMEs, and a final documentation task.
+- `lefthook.yml`: the `pre-push` typecheck is skipped while git tracks no `.ts` or `.tsx` file. Before, every push failed.
+- `CLAUDE.md`: new section `## Constitution and issues` that points to the constitution, the change folder and the issue rule; the hook sentences now describe the skip; Biome table padding.
+- SDD records under `docs/specs/001-constitution/`. No application code, CI or dependency changes.
 
 ## Tasks
 
-Not started. One task: [task.md](https://github.com/lorenzh/pulk/blob/001-constitution/docs/specs/001-constitution/task.md).
+- Task 01, Ratify the project constitution ([task.md](https://github.com/lorenzh/pulk/blob/001-constitution/docs/specs/001-constitution/task.md#verify-log)): done, verify attempt 1/3, criteria 10/10 met, task review clean. Evidence: `grep` checks for the Ratified line and the §8 row; `git diff 3ba2f75` shows no rule-text change and no `lefthook.yml` change; `bun run check` exit 0; `bunx lefthook run pre-push` exit 0 with the typecheck skipped, and with a tracked `.ts` file the typecheck runs; `git diff --name-only origin/main` lists only `CLAUDE.md`, `lefthook.yml` and paths under `docs/`.
 
 ## Execution decisions
 
@@ -45,10 +46,21 @@ None.
 
 ## Review
 
-Cold spec challenge (Opus 5.5, separate context): not-ready at `c1e4c74` with 3 blocking and 6 non-blocking findings; ready after the focused recheck at `c2b7a34`. Resolutions are in the contract.
+- Outcome: clean, cycle 1 of 3. A one-task verifier (Opus 5.5, separate cold context, self-reported model) answered verify, task review, comprehension and correctness. Decisions 1–15 are in the constitution; `CLAUDE.md`, `lefthook.yml` and the constitution agree.
+- Checked head: `d9db3dd` plus the implementation diff, committed unchanged as `3dc0709`.
+- Gates: `bun run check` exit 0; `bunx lefthook run pre-push` exit 0; `git push` passes the `pre-push` hook.
+- `bun run typecheck` (TS18003, no inputs) and `bun test` (0 test files), run by hand, stay red until the first package exists. This is known and expected.
+- Limitation: all workers are Anthropic models, so there was no cross-provider review.
 
 ## Run it
 
-Pending technical work.
+From the repository root:
+
+```sh
+bun install
+bun run check
+```
+
+No app exists yet, so there is no run command.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
