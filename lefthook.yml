@@ -9,6 +9,9 @@ pre-commit:
 pre-push:
   jobs:
     - name: typecheck
+      # tsc fails with TS18003 when the repo has no TypeScript file yet.
+      skip:
+        - run: test -z "$(git ls-files '*.ts' '*.tsx')"
       run: bun run typecheck
     - name: test
       run: bun test --pass-with-no-tests

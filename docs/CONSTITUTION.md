@@ -15,7 +15,7 @@ Runtime permissions remain binding.
 | Project purpose  | Self-hosted platform for AI bots: a daemon per machine starts coding agents over the Agent Client Protocol, a hub serves the web UI. | established: `CLAUDE.md`                                  |
 | Language/runtime | TypeScript (strict, no build step) on Bun 1.4.x. No npm, pnpm or yarn.                                                               | established: `package.json`, `tsconfig.json`, `CLAUDE.md` |
 | Source and tests | `apps/*` deployable programs, `packages/*` shared libraries; tests are `*.test.ts` files next to the code, run by `bun test`.        | established: `package.json`, `CLAUDE.md`                  |
-| SDD artifacts    | `docs/specs/<NNN>-<slug>/`, where `<NNN>` is the GitHub issue number, zero-padded to three digits                                    | interview                                                 |
+| SDD artifacts    | `docs/specs/<NNN>-<slug>/`, where `<NNN>` is the GitHub issue number, zero-padded to at least three digits and never truncated       | interview                                                 |
 | Constitution     | `docs/CONSTITUTION.md`                                                                                                               | interview                                                 |
 
 ## 2 · Authoritative sources
@@ -33,28 +33,30 @@ Screens, Klick-Dummy), read with the Artifact tool before building UI.
 
 ## 3 · Rules
 
-| #   | Rule                                                                                                                                                                       | Source                    |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| 1   | Code comments, commit messages, branches, PR title, body and comments use English.                                                                                         | interview                 |
-| 2   | SDD artifacts use English. The `In one minute` summary and the conversation use the user's language.                                                                       | interview                 |
-| 3   | Use Bun for install, scripts and tests. Do not use npm, pnpm or yarn.                                                                                                      | established: `CLAUDE.md`  |
-| 4   | Dev tools are pinned to exact versions in the root `package.json`. Workspaces depend on each other with `workspace:*`.                                                     | established: `CLAUDE.md`  |
-| 5   | Biome formats and lints every file it covers, including Markdown. Changed files pass `bun run check`.                                                                      | established: `biome.json` |
-| 6   | UI work follows the design system: shadcn variable names, `hx-` component prefix, seven bot states shown as mark plus fixed word, Geist and Geist Mono.                    | established: `CLAUDE.md`  |
-| 7   | Do not skip git hooks (`--no-verify`).                                                                                                                                     | default                   |
-| 8   | Every change requires a GitHub issue in `lorenzh/pulk`. If none exists, Specify creates one before any artifact is written. The issue number is the change number `<NNN>`. | interview                 |
+| #   | Rule                                                                                                                                                                                                 | Source                                                           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | Code comments, commit messages, branches, PR title, body and comments use English.                                                                                                                   | interview                                                        |
+| 2   | SDD artifacts use English. The `In one minute` summary and the conversation use the user's language.                                                                                                 | interview                                                        |
+| 3   | Use Bun for install, scripts and tests. Do not use npm, pnpm or yarn.                                                                                                                                | established: `CLAUDE.md`                                         |
+| 4   | Dev tools are pinned to exact versions in the root `package.json`. Workspaces depend on each other with `workspace:*`.                                                                               | established: `CLAUDE.md`                                         |
+| 5   | Biome formats and lints every file it covers, including Markdown. Changed files pass `bun run check`. The `pre-commit` hook does not cover Markdown, so run `bun run fix` on changed Markdown files. | established: `biome.json`, Biome 2.6.9 behaviour, `lefthook.yml` |
+| 6   | UI work follows the design system: shadcn variable names, `hx-` component prefix, seven bot states shown as mark plus fixed word, Geist and Geist Mono.                                              | established: `CLAUDE.md`                                         |
+| 7   | Do not skip git hooks (`--no-verify`).                                                                                                                                                               | default                                                          |
+| 8   | Every change requires a GitHub issue in `lorenzh/pulk`. If none exists, Specify creates one before any artifact is written. The issue number is the change number `<NNN>`.                           | interview                                                        |
 
 **Explicit exceptions:** None.
 
 ## 4 · Testing
 
-| Surface         | Command             | Runtime                     | Source                      |
-| --------------- | ------------------- | --------------------------- | --------------------------- |
-| Lint and format | `bun run check`     | under 1 s on the empty repo | established: `package.json` |
-| Types           | `bun run typecheck` | under 5 s on the empty repo | established: `package.json` |
-| Tests           | `bun test`          | not measurable yet          | established: `package.json` |
+| Surface         | Command             | Runtime                     | Source                                           |
+| --------------- | ------------------- | --------------------------- | ------------------------------------------------ |
+| Lint and format | `bun run check`     | under 1 s on the empty repo | established: `package.json`; measured 2026-11-27 |
+| Types           | `bun run typecheck` | under 5 s on the empty repo | established: `package.json`; measured 2026-11-27 |
+| Tests           | `bun test`          | not measurable yet          | established: `package.json`                      |
 
-There is no CI. Lefthook runs Biome on `pre-commit` and typecheck plus tests on `pre-push`.
+There is no CI. Lefthook runs Biome on `pre-commit` (not on Markdown). On `pre-push` it runs
+`bun run typecheck`, skipped while git tracks no `.ts` or `.tsx` file, and
+`bun test --pass-with-no-tests`.
 
 - Baseline runs commands the affected change can break, at the pre-change commit.
 - Gate relevance needs a concrete reason. Deferred gates run once at branch head.
@@ -62,8 +64,8 @@ There is no CI. Lefthook runs Biome on `pre-commit` and typecheck plus tests on 
 - Correctness owns head gates; on a one-task change that is the verifier.
 - The implementer runs its failing-then-passing check. Other matching evidence is reused.
 - New behavior evidence: a `bun test` test. For documentation and configuration, an executable observation (a command and its output).
-- Known-red at `f98e03a`: `bun run typecheck` (TS18003, no TypeScript file), `bun test` (no test file), `bun run check` (`CLAUDE.md` table formatting). Each stays known-red only until a change removes its cause.
-- Known-flaky policy: no flaky test is accepted. A test that fails without a code change is fixed or removed in its own change, never retried until green.
+- Known-red when run by hand at `f98e03a`: `bun run typecheck` (TS18003, no TypeScript file) and `bun test` (no test file). Each stays known-red only until the first package removes its cause.
+- Known-flaky policy (default): no flaky test is accepted. A test that fails without a code change is fixed or removed in its own change, never retried until green.
 
 ## 5 · Triage
 
@@ -79,18 +81,18 @@ Its packet is compact; approval authority and evidence are never dropped for siz
 
 ## 6 · Delivery
 
-| Item                     | Rule                                                                                                                                                       | Source                   |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| Branch naming and target | `<NNN>-<slug>`, the same name as the spec directory, with `<NNN>` the issue number. Target `main`.                                                         | interview                |
-| Worktree root            | The worktree the harness provides (`.claude/worktrees/` under the main checkout). One worktree per change.                                                 | established: runtime     |
-| Commit style             | One English imperative sentence without a type prefix, as in `f98e03a`. Task commits: `<NNN>-<slug> task <NN>: <title>`. Trailers as the harness requires. | established: git history |
-| PR mode                  | Draft before the Spec gate; the same PR is marked ready at successful handover. The agent never merges.                                                    | interview                |
-| PR requirements          | Body rendered from `pr.md`, opening with the `In one minute` summary and linking its issue with `Closes #<n>`. No required reviewers or hosted checks.     | interview                |
-| Intermediate pushes      | Push at each human gate and at delivery. Other pushes are optional. No per-push body update.                                                               | default                  |
-| Install/run checks       | `bun install`, then the three commands of section 4. A run command joins once an app exists.                                                               | established: `CLAUDE.md` |
-| Publication fallback     | Push without PR if the PR operation fails; local branch with a failure report if the push fails.                                                           | interview                |
-| Spec approver            | Lorenz Hilpert (repository owner).                                                                                                                         | interview                |
-| Human Plan approval      | Not required. A cold plan reviewer judges the plan.                                                                                                        | interview                |
+| Item                     | Rule                                                                                                                                                       | Source                                                      |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Branch naming and target | `<NNN>-<slug>`, the same name as the spec directory, with `<NNN>` the issue number. Target `main`.                                                         | interview                                                   |
+| Worktree root            | The worktree the harness provides (`.claude/worktrees/` under the main checkout). One worktree per change.                                                 | established: runtime                                        |
+| Commit style             | One English imperative sentence without a type prefix, as in `f98e03a`. Task commits: `<NNN>-<slug> task <NN>: <title>`. Trailers as the harness requires. | established: git history                                    |
+| PR mode                  | Draft before the Spec gate; the same PR is marked ready at successful handover. The agent never merges.                                                    | interview                                                   |
+| PR requirements          | Body rendered from `pr.md`, opening with the `In one minute` summary and linking its issue with `Closes #<n>`. No required reviewers or hosted checks.     | interview (issue link); default (rest)                      |
+| Intermediate pushes      | Push at each human gate and at delivery. Other pushes are optional. No per-push body update.                                                               | default                                                     |
+| Install/run checks       | `bun install`, then the three commands of section 4. A run command joins once an app exists.                                                               | established: `CLAUDE.md`                                    |
+| Publication fallback     | Push without PR if the PR operation fails; local branch with a failure report if the push fails.                                                           | interview (local failure report); default (push without PR) |
+| Spec approver            | Lorenz Hilpert (repository owner).                                                                                                                         | interview                                                   |
+| Human Plan approval      | Not required. A cold plan reviewer judges the plan.                                                                                                        | interview                                                   |
 
 ### Commit cadence
 
@@ -121,11 +123,11 @@ the actual runtime surfaces and model/effort pairs during Specify.
 
 ### Role tiers
 
-| Tier     | Meaning                                            | Binding                                                                    |
-| -------- | -------------------------------------------------- | -------------------------------------------------------------------------- |
-| quick    | Bounded packet and inexpensive comprehension check | Grok 4.7 through the grok CLI when the run confirms it; otherwise Opus 5.5 |
-| standard | Routine design and implementation                  | Opus 5.5                                                                   |
-| deep     | Complex design or independent high-risk review     | Fable 5.2                                                                  |
+| Tier     | Meaning                                                      | Binding    |
+| -------- | ------------------------------------------------------------ | ---------- |
+| quick    | Bounded packet, simple task, inexpensive comprehension check | Sonnet 5.5 |
+| standard | Routine design and implementation                            | Opus 5.5   |
+| deep     | Complex design or independent high-risk review               | Fable 5.2  |
 
 | Role                                                                  | low      | medium   | high     |
 | --------------------------------------------------------------------- | -------- | -------- | -------- |
@@ -143,23 +145,23 @@ pattern, medium spans files or introduces a pattern, high changes dependent cont
 
 ### Policy
 
-| Rule                          | Value                                                                                                                                                                                       | Source/permanence    |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| Allowed surfaces              | Native Agent tool of Claude Code (Anthropic models). The grok CLI (xAI) for quick-tier roles only. No other external CLI without an amendment.                                              | interview, permanent |
-| Selection and ceiling         | Pinned by the tier table. Grok never receives a task above the quick tier. Effort is inherited from the surface unless a run's agreement sets it.                                           | interview, permanent |
-| Role tuples/fallbacks         | Grok unavailable or failing → Opus 5.5. Opus 5.5 unavailable → Fable 5.2. Fable 5.2 unavailable → Opus 5.5 with the limitation recorded. No further fallback.                               | interview, permanent |
-| Identity evidence             | Each worker record states the requested model and the effective model reported by the surface. A configured alias is not confirmation.                                                      | default, permanent   |
-| Cross-provider review         | Preferred when the grok CLI is confirmed and the role is quick tier. Otherwise a fresh Anthropic context on a different model than the author where the tier allows; record the limitation. | interview, permanent |
-| Isolation                     | Cold contexts for challenge, reviews, implementation, and verification; the verifier never receives implementer reasoning.                                                                  | default, permanent   |
-| Tasks                         | Sequential successful commits; concurrent reviewers use separate reports.                                                                                                                   | default, permanent   |
-| Unexpected decisions          | Technical decisions: the agent decides within the approved scope and documents. Questions about observable product behaviour: the agent stops that work, asks the Spec approver and waits.  | interview, permanent |
-| Decision record               | `## Execution decisions` in the spec or minor task with reason, impact and affected checks; visible in the PR. Escalated answers are recorded there with the human as source.               | interview, permanent |
-| Task attempt limit            | 3                                                                                                                                                                                           | interview, permanent |
-| Branch cycle limit            | 3                                                                                                                                                                                           | interview, permanent |
-| Publication attempt limit     | 3 per checkpoint                                                                                                                                                                            | default, permanent   |
-| Recovery limits               | One packet repair and one unusable-output retry per task before the fallback route.                                                                                                         | default, permanent   |
-| Terminal failure              | The PR stays a draft marked incomplete, with the unmet checks listed. If publication is impossible: local branch and failure report.                                                        | interview, permanent |
-| No permitted isolated workers | Report the limitation before approval.                                                                                                                                                      | default, permanent   |
+| Rule                          | Value                                                                                                                                                                                                                                                                     | Source/permanence    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| Allowed surfaces              | Native Agent tool of Claude Code (Anthropic models). No external CLI without an amendment.                                                                                                                                                                                | interview, permanent |
+| Selection and ceiling         | Pinned by the tier table. Sonnet 5.5 never receives a task above the quick tier. Effort is inherited from the surface unless a run's agreement sets it.                                                                                                                   | interview, permanent |
+| Role tuples/fallbacks         | A model that is unavailable or fails its recovery limit is replaced once: Sonnet 5.5 → Opus 5.5; Opus 5.5 → Fable 5.2; Fable 5.2 → Opus 5.5 with the limitation recorded. If the replacement is also unavailable, terminal failure applies.                               | default, permanent   |
+| Identity evidence             | Each worker record states the requested model and the effective model reported by the surface. A configured alias is not confirmation.                                                                                                                                    | default, permanent   |
+| Cross-provider review         | Not available: all permitted workers are Anthropic models. Reviews run in a fresh context, on a different model than the author where the tier allows. Each run records this limitation.                                                                                  | default, permanent   |
+| Isolation                     | Cold contexts for challenge, reviews, implementation, and verification; the verifier never receives implementer reasoning.                                                                                                                                                | default, permanent   |
+| Tasks                         | Sequential successful commits; concurrent reviewers use separate reports.                                                                                                                                                                                                 | default, permanent   |
+| Unexpected decisions          | Technical decisions: the agent decides within the approved scope and documents. Questions about observable product behaviour: the agent stops the affected work, asks the Spec approver and waits. There is no time limit; the PR stays a draft while a question is open. | interview, permanent |
+| Decision record               | `## Execution decisions` in the spec or minor task with reason, impact and affected checks; visible in the PR. Escalated answers are recorded there with the human as source.                                                                                             | default, permanent   |
+| Task attempt limit            | 3                                                                                                                                                                                                                                                                         | interview, permanent |
+| Branch cycle limit            | 3                                                                                                                                                                                                                                                                         | interview, permanent |
+| Publication attempt limit     | 3 per checkpoint                                                                                                                                                                                                                                                          | default, permanent   |
+| Recovery limits               | One packet repair and one unusable-output retry per task before the fallback route.                                                                                                                                                                                       | default, permanent   |
+| Terminal failure              | The PR stays a draft marked incomplete, with the unmet checks listed. If publication is impossible: local branch and failure report.                                                                                                                                      | interview, permanent |
+| No permitted isolated workers | Report the limitation before approval.                                                                                                                                                                                                                                    | default, permanent   |
 
 Counters persist through replans, packet repair, lane changes, and resumed feedback.
 An escalated product question pauses the affected task without consuming an attempt.
@@ -168,14 +170,14 @@ The approved contract keeps its version identity.
 
 ### Stable bindings
 
-| Surface/provider              | Role/tier | Model               | Supported effort         | Source    |
-| ----------------------------- | --------- | ------------------- | ------------------------ | --------- |
-| Native Agent tool / Anthropic | standard  | Opus 5.5 (`opus`)   | inherited                | interview |
-| Native Agent tool / Anthropic | deep      | Fable 5.2 (`fable`) | inherited                | interview |
-| grok CLI / xAI                | quick     | Grok 4.7            | to be discovered per run | interview |
+| Surface/provider              | Role/tier | Model                 | Supported effort | Source    |
+| ----------------------------- | --------- | --------------------- | ---------------- | --------- |
+| Native Agent tool / Anthropic | standard  | Opus 5.5 (`opus`)     | inherited        | interview |
+| Native Agent tool / Anthropic | deep      | Fable 5.2 (`fable`)   | inherited        | interview |
+| Native Agent tool / Anthropic | quick     | Sonnet 5.5 (`sonnet`) | inherited        | interview |
 
-Revalidate on resume. On 2026-11-27 the grok CLI was not installed on the authoring
-machine; until a run confirms it, the quick tier resolves to Opus 5.5.
+Revalidate on resume. A model name here is a request; each worker record states the
+effective model.
 
 ## 8 · Amendments
 
