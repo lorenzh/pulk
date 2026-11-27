@@ -58,7 +58,7 @@ No grok CLI, configuration or key exists on this machine (checked 2026-11-27).
 
 **Execution agreement:** No inherited constitution. Surface: native Agent tool, confirmed
 by the runtime tool schema (models `sonnet`, `opus`, `fable`; fresh context per worker;
-shared worktree filesystem; effective model taken from the worker's own report).
+shared worktree filesystem; effective model self-reported by the worker, because the surface returns no model field; recorded as a limitation).
 Limitation: all workers are Anthropic models, so there is no cross-provider review; the
 author is Fable 5.2, challenger and verifier are Opus 5.5, the implementer is Sonnet 5.5,
 each in a separate cold context. Limits and terminal failure as in the header. Unexpected
@@ -91,7 +91,7 @@ limit, recovery limits, and "no permitted isolated workers".
 | 8   | Summary left out behaviour                  | Summary extended                                             |
 | 9   | Padding, fallback chain, waiting escalation | All three stated explicitly in the constitution              |
 
-**Focused spec recheck:** pending
+**Focused spec recheck:** ready at `c2b7a34` (same challenger, Opus 5.5 self-reported). All nine findings resolved; five non-blocking regressions R1–R5 (stale baseline note, known-red wording, hook scope, outdated rule quote, identity source) corrected in the next commit.
 **Gate state:** pending publication
 **Presented version:** recorded in `log.md`
 **Publication evidence:** recorded in `log.md`
@@ -105,12 +105,12 @@ None.
 
 ## Rules in force
 
-| §                 | Rule, verbatim                                                                                        |
-| ----------------- | ----------------------------------------------------------------------------------------------------- |
-| Constitution §3.1 | Code comments, commit messages, branches, PR title, body and comments use English.                    |
-| Constitution §3.5 | Biome formats and lints every file it covers, including Markdown. Changed files pass `bun run check`. |
-| Constitution §3.7 | Do not skip git hooks (`--no-verify`).                                                                |
-| `CLAUDE.md`       | The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.                         |
+| §                 | Rule, verbatim                                                                                                                                                                                       |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Constitution §3.1 | Code comments, commit messages, branches, PR title, body and comments use English.                                                                                                                   |
+| Constitution §3.5 | Biome formats and lints every file it covers, including Markdown. Changed files pass `bun run check`. The `pre-commit` hook does not cover Markdown, so run `bun run fix` on changed Markdown files. |
+| Constitution §3.7 | Do not skip git hooks (`--no-verify`).                                                                                                                                                               |
+| `CLAUDE.md`       | The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.                                                                                                                        |
 
 ## Files to read
 
@@ -123,7 +123,7 @@ None.
 
 - `docs/CONSTITUTION.md` — only the `**Ratified:**` line and the row of the §8 table
 - `CLAUDE.md` — one new section `## Constitution and issues`, the sentences about hooks and failing commands that the hook change makes wrong, plus Biome formatting of the file
-- `lefthook.yml` — already changed; only if a criterion fails
+- `lefthook.yml` — already changed before approval; this task must not change it
 
 **Out of bounds:** every other file; any other rule text in `docs/CONSTITUTION.md`.
 **Workspace:** `<worktree>`, branch `001-constitution`.
@@ -154,11 +154,11 @@ None.
 | `git push --dry-run -u origin <branch>` | yes — hook changed           | fails at `pre-push` typecheck                                          |
 | `bun test`                              | no — no test touched         | exit 1, 0 test files (known-red); deferred to branch head              |
 
-**Known-red:** all three, for the reasons above. This task removes the `bun run check` cause. The other two stay red until the first package exists.
+**Known-red:** all four at `f98e03a`. This branch already removes the push failure (hook repair) and this task removes the `bun run check` cause. `bun run typecheck` and `bun test` by hand stay red until the first package exists.
 
 ## On success
 
-- **Commit:** `docs/CONSTITUTION.md`, `CLAUDE.md`, `lefthook.yml` if changed, `docs/specs/001-constitution/task.md`, `docs/specs/001-constitution/log.md`
+- **Commit:** `docs/CONSTITUTION.md`, `CLAUDE.md`, `docs/specs/001-constitution/task.md`, `docs/specs/001-constitution/log.md`
 - **Message:** `001-constitution task 01: Ratify the project constitution`
 
 ## Verify log
