@@ -33,26 +33,29 @@ Screens, Klick-Dummy), read with the Artifact tool before building UI.
 
 ## 3 · Rules
 
-| #   | Rule                                                                                                                                                                                                 | Source                                                           |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| 1   | Code comments, commit messages, branches, PR title, body and comments use English.                                                                                                                   | interview                                                        |
-| 2   | SDD artifacts use English. The `In one minute` summary and the conversation use the user's language.                                                                                                 | interview                                                        |
-| 3   | Use Bun for install, scripts and tests. Do not use npm, pnpm or yarn.                                                                                                                                | established: `CLAUDE.md`                                         |
-| 4   | Dev tools are pinned to exact versions in the root `package.json`. Workspaces depend on each other with `workspace:*`.                                                                               | established: `CLAUDE.md`                                         |
-| 5   | Biome formats and lints every file it covers, including Markdown. Changed files pass `bun run check`. The `pre-commit` hook does not cover Markdown, so run `bun run fix` on changed Markdown files. | established: `biome.json`, Biome 2.6.9 behaviour, `lefthook.yml` |
-| 6   | UI work follows the design system: shadcn variable names, `hx-` component prefix, seven bot states shown as mark plus fixed word, Geist and Geist Mono.                                              | established: `CLAUDE.md`                                         |
-| 7   | Do not skip git hooks (`--no-verify`).                                                                                                                                                               | default                                                          |
-| 8   | Every change requires a GitHub issue in `lorenzh/pulk`. If none exists, Specify creates one before any artifact is written. The issue number is the change number `<NNN>`.                           | interview                                                        |
+| #   | Rule                                                                                                                                                                                                                                                                            | Source                                                           |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 1   | Code comments, commit messages, branches, PR title, body and comments use English.                                                                                                                                                                                              | interview                                                        |
+| 2   | SDD artifacts use English. The `In one minute` summary and the conversation use the user's language.                                                                                                                                                                            | interview                                                        |
+| 3   | Use Bun for install, scripts and tests. Do not use npm, pnpm or yarn.                                                                                                                                                                                                           | established: `CLAUDE.md`                                         |
+| 4   | Dev tools are pinned to exact versions in the root `package.json`. Workspaces depend on each other with `workspace:*`.                                                                                                                                                          | established: `CLAUDE.md`                                         |
+| 5   | Biome formats and lints every file it covers, including Markdown. Changed files pass `bun run check`. The `pre-commit` hook does not cover Markdown, so run `bun run fix` on changed Markdown files.                                                                            | established: `biome.json`, Biome 2.6.9 behaviour, `lefthook.yml` |
+| 6   | UI work follows the design system: shadcn variable names, `hx-` component prefix, seven bot states shown as mark plus fixed word, Geist and Geist Mono.                                                                                                                         | established: `CLAUDE.md`                                         |
+| 7   | Do not skip git hooks (`--no-verify`).                                                                                                                                                                                                                                          | default                                                          |
+| 8   | Every change requires a GitHub issue in `lorenzh/pulk`. If none exists, Specify creates one before any artifact is written. The issue number is the change number `<NNN>`.                                                                                                      | interview                                                        |
+| 9   | Test-driven development: the implementer writes a failing test first, records the failure, then makes it pass. A task without this failing-then-passing evidence is not met. Pure documentation and configuration changes are exempt and use an executable observation instead. | interview                                                        |
+| 10  | Every change that touches a user-visible path in the web UI or the interplay of hub and daemon has a Playwright end-to-end test against the really started app. Pure library changes need unit tests only.                                                                      | interview                                                        |
 
 **Explicit exceptions:** None.
 
 ## 4 · Testing
 
-| Surface         | Command             | Runtime                     | Source                                           |
-| --------------- | ------------------- | --------------------------- | ------------------------------------------------ |
-| Lint and format | `bun run check`     | under 1 s on the empty repo | established: `package.json`; measured 2026-11-27 |
-| Types           | `bun run typecheck` | under 5 s on the empty repo | established: `package.json`; measured 2026-11-27 |
-| Tests           | `bun test`          | not measurable yet          | established: `package.json`                      |
+| Surface         | Command                                                                             | Runtime                     | Source                                           |
+| --------------- | ----------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------ |
+| Lint and format | `bun run check`                                                                     | under 1 s on the empty repo | established: `package.json`; measured 2026-11-27 |
+| Types           | `bun run typecheck`                                                                 | under 5 s on the empty repo | established: `package.json`; measured 2026-11-27 |
+| Tests           | `bun test`                                                                          | not measurable yet          | established: `package.json`                      |
+| End-to-end      | `bun run e2e` (Playwright; the script and the dependency arrive with the first app) | not measurable yet          | interview                                        |
 
 There is no CI. Lefthook runs Biome on `pre-commit` (not on Markdown). On `pre-push` it runs
 `bun run typecheck`, skipped while git tracks no `.ts` or `.tsx` file, and
@@ -63,7 +66,8 @@ There is no CI. Lefthook runs Biome on `pre-commit` (not on Markdown). On `pre-p
 - Preparation owns baseline commands; the task verifier owns task gates.
 - Correctness owns head gates; on a one-task change that is the verifier.
 - The implementer runs its failing-then-passing check. Other matching evidence is reused.
-- New behavior evidence: a `bun test` test. For documentation and configuration, an executable observation (a command and its output).
+- New behavior evidence: a `bun test` test written first (rule 9), plus a Playwright test where rule 10 applies. For documentation and configuration, an executable observation (a command and its output).
+- End-to-end tests run at branch head as a head gate, not on every push and not in the git hooks.
 - Known-red when run by hand on a repo without a package: `bun run typecheck` (TS18003, no TypeScript file) and `bun test` (no test file). Each stays known-red only until the first package removes its cause.
 - Known-flaky policy (default): no flaky test is accepted. A test that fails without a code change is fixed or removed in its own change, never retried until green.
 
