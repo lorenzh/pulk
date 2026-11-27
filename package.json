@@ -1,0 +1,22 @@
+{
+	"name": "pulk",
+	"private": true,
+	"type": "module",
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	],
+	"scripts": {
+		"check": "biome check .",
+		"fix": "biome check --write .",
+		"typecheck": "tsc --noEmit",
+		"test": "bun test",
+		"prepare": "lefthook install"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.9",
+		"@types/bun": "1.4.5",
+		"lefthook": "2.2.4",
+		"typescript": "7.0.2"
+	}
+}

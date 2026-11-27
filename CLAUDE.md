@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What pulk is
+
+pulk is a self-hosted platform for AI bots. A daemon on each machine starts coding agents (Claude Code, Codex, Cursor) over the Agent Client Protocol. A hub serves the web UI, which shows the bot list, the chat and a detail panel. Users pair machines with the hub, create bots on them and approve the commands a bot wants to run.
+
+The repository is a fresh monorepo skeleton. No package exists yet, so nothing below describes code architecture.
+
+## Commands
+
+The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
+
+| Task                              | Command                               |
+| --------------------------------- | ------------------------------------- |
+| Install                           | `bun install`                         |
+| Lint and format check             | `bun run check`                       |
+| Lint and format with fixes        | `bun run fix`                         |
+| Typecheck                         | `bun run typecheck`                   |
+| All tests                         | `bun test`                            |
+| One test file                     | `bun test path/to/file.test.ts`       |
+| Tests matching a name             | `bun test -t "name pattern"`          |
+| Add a dependency to one workspace | `bun add <pkg> --cwd packages/<name>` |
+
+`bun run typecheck` and `bun test` fail while the repo has no TypeScript file and no test file. Both pass once the first package has them.
+
+## Layout
+
+- `apps/*` holds deployable programs, `packages/*` holds shared libraries. Both are Bun workspaces declared in the root `package.json`.
+- Workspaces depend on each other with `"workspace:*"`.
+- One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so there is no build step.
+- Dev tools are pinned to exact versions in the root `package.json`.
+
+## Formatting and hooks
+
+- Biome 2 formats and lints: tabs, double quotes, recommended rules, organized imports. It respects `.gitignore`.
+- Lefthook installs the git hooks through the `prepare` script.
+  - `pre-commit` runs `biome check --write` on staged files and re-stages the fixes.
+  - `pre-push` runs the typecheck and the tests.
+
+## Design references
+
+The UI design lives in three Claude artifacts, not in this repository. Read them with the Artifact tool before building UI.
+
+- pulk Design System: https://claude.ai/artifact/QHmsH3Q5BhkuyGP6uUCcv5. Start with its `project/README.md`, then `project/tokens.json` and `project/components/bundle.css`.
+- pulk Web UI – Screens: https://claude.ai/artifact/NKRLvdFYxW9ZRFiPCAY589. Static screens for login, sign-up, shell, chat, bots, machines, needs and settings, each for desktop, tablet and phone.
+- pulk Web UI – Klick-Dummy: https://claude.ai/artifact/Jt5e1nM7xQ2uWxv916XA6x. Interactive prototype with the click paths.
+
+Rules from the design system that shape the code:
+
+- It is a shadcn/ui theme. The CSS variables use the shadcn names with `oklch()` values, plus extensions for bot states (`state-*`), `brand`, `code` and `terminal-*`. Its README contains the block for `app/globals.css` under Tailwind v4.
+- Components are plain CSS with the prefix `hx-`. The theme switches through `data-theme="light|dark"`, or the class `.dark` in a shadcn project.
+- A bot has one of seven states: `idle`, `thinking`, `working`, `waiting`, `blocked`, `done`, `offline`. Each state shows as a small mark plus a fixed word, never as colour alone.
+- Fonts are Geist and Geist Mono. Paths, commands, IDs and output are set in mono.
+- The design system's copy is German in the informal "du" form. The Screens artifact is English and has a language switcher for English and German.
