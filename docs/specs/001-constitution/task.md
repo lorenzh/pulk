@@ -32,7 +32,7 @@ No grok CLI, configuration or key exists on this machine (checked 2026-11-27).
 - Nach der Freigabe entscheiden Agenten technische Fragen selbst und schreiben sie auf. Fragen zum sichtbaren Verhalten gehen an dich; die Arbeit wartet ohne Frist und ohne einen Versuch zu verbrauchen.
 - Grenzen: 3 Versuche je Task, 3 Review-Runden je Branch. Danach bleibt der PR ein unvollständig markierter Draft. Geht kein Push, bleibt der Stand lokal mit Fehlerbericht.
 - Modelle: Sonnet 5.5 für einfache Aufgaben, Opus 5.5 als Standard, Fable 5.2 für Schwieriges. Grok ist gestrichen, weil es hier nicht nutzbar ist. Ein Review durch einen anderen Anbieter gibt es damit nicht.
-- TDD ist Pflicht: erst ein fehlschlagender Test, dann die Korrektur; ohne diesen Nachweis gilt ein Task nicht als erfüllt. Ausnahme: reine Doku und Konfiguration.
+- TDD ist Pflicht: erst ein fehlschlagender Unit-Test mit `bun:test`, dann die Korrektur; ohne diesen Nachweis gilt ein Task nicht als erfüllt. Ausnahme: reine Doku und Konfiguration.
 - E2E mit Playwright ist Pflicht für jeden sichtbaren Nutzerpfad der Web-UI und für das Zusammenspiel Hub–Daemon. Es läuft am Branch-Kopf, nicht bei jedem Push. Reine Bibliotheks-Änderungen brauchen nur Unit-Tests.
 - Immer volle Spur (Spec, Plan, mehrere Prüfungen): Daemon-Hub-Protokoll, Pairing, Befehlsfreigabe, alles, was Agent-Prozesse startet oder steuert.
 - `lefthook.yml`: Der Typecheck vor dem Push wird übersprungen, solange git keine `.ts`/`.tsx`-Datei kennt. Bisher blockiert er jeden Push. Diese Änderung ist schon im Branch, damit der Draft-PR überhaupt möglich ist.
@@ -57,6 +57,7 @@ No grok CLI, configuration or key exists on this machine (checked 2026-11-27).
 | 10  | Push blocked by the `pre-push` typecheck | Repair the hook: skip the typecheck while git tracks no `.ts`/`.tsx` file                                                                                   | interview 2026-11-27                                                | `lefthook.yml`, §4       |
 | 11  | Test-driven development                  | Failing test first, failure recorded, then the fix; a task without this evidence is not met; documentation and configuration exempt                         | user message and interview 2026-11-27                               | §3 rule 9, §4            |
 | 12  | End-to-end tests                         | Playwright, required per user-visible path in the web UI and for the interplay of hub and daemon; library changes need unit tests only; runs at branch head | interview 2026-11-27                                                | §3 rule 10, §4           |
+| 13  | Unit test runner                         | Unit tests use `bun:test`; no other unit test runner                                                                                                        | user message 2026-11-27                                             | §3 rule 9, §4            |
 
 **Open questions:** None.
 
@@ -72,7 +73,7 @@ The `lefthook.yml` change of decision 10 was made by the main session before app
 on the user's explicit instruction, because no draft can be pushed without it. The
 verifier still judges it against the criteria below.
 
-**New policy answers and permanence:** Decisions 1–12 are permanent constitution policy,
+**New policy answers and permanence:** Decisions 1–13 are permanent constitution policy,
 because the change itself is the constitution. The rules marked `default` in
 `docs/CONSTITUTION.md` were proposed, not individually answered; Spec approval confirms
 them as permanent: rule 7 (no hook skipping), the flaky-test policy, PR requirements
@@ -95,7 +96,7 @@ limit, recovery limits, and "no permitted isolated workers".
 | 8   | Summary left out behaviour                  | Summary extended                                             |
 | 9   | Padding, fallback chain, waiting escalation | All three stated explicitly in the constitution              |
 
-**Focused spec recheck:** ready at `c2b7a34` (same challenger, Opus 5.5 self-reported). All nine findings resolved; five non-blocking regressions R1–R5 (stale baseline note, known-red wording, hook scope, outdated rule quote, identity source) corrected in the next commit. Decisions 11 and 12 were added after the recheck at the user's request and were not challenged again; the one permitted recheck is used.
+**Focused spec recheck:** ready at `c2b7a34` (same challenger, Opus 5.5 self-reported). All nine findings resolved; five non-blocking regressions R1–R5 (stale baseline note, known-red wording, hook scope, outdated rule quote, identity source) corrected in the next commit. Decisions 11 to 13 were added after the recheck at the user's request and were not challenged again; the one permitted recheck is used.
 **Gate state:** pending publication
 **Presented version:** recorded in `log.md`
 **Publication evidence:** recorded in `log.md`
