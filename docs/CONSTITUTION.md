@@ -3,7 +3,7 @@
 Project rules for spec-driven (SDD) changes in pulk. `CLAUDE.md` names this path.
 Ratification and permanent amendments join the Specify approval gate.
 
-**Ratified:** pending (proposed in `docs/specs/001-constitution/`)
+**Ratified:** 2026-11-27 by Lorenz Hilpert
 **Source key:** established = repository evidence; interview = explicit answer of
 2026-11-27; default = proposed by the SDD skill and confirmed with ratification.
 Runtime permissions remain binding.
@@ -190,6 +190,6 @@ effective model.
 Permanent rule changes need explicit authority recorded during Specify. Run-only decisions
 remain in the change record. After approval, act within the policy already approved.
 
-| Date    | Change               | Reason                      | Approved by |
-| ------- | -------------------- | --------------------------- | ----------- |
-| pending | Initial ratification | Project had no constitution | pending     |
+| Date       | Change               | Reason                      | Approved by    |
+| ---------- | -------------------- | --------------------------- | -------------- |
+| 2026-11-27 | Initial ratification | Project had no constitution | Lorenz Hilpert |

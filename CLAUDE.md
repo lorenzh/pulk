@@ -23,7 +23,7 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 | Tests matching a name             | `bun test -t "name pattern"`          |
 | Add a dependency to one workspace | `bun add <pkg> --cwd packages/<name>` |
 
-`bun run typecheck` and `bun test` fail while the repo has no TypeScript file and no test file. Both pass once the first package has them.
+`bun run typecheck` and `bun test` run by hand fail while the repo has no TypeScript file and no test file. Both pass once the first package has them. The `pre-push` hook is more lenient, see below.
 
 ## Layout
 
@@ -37,7 +37,16 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 - Biome 2 formats and lints: tabs, double quotes, recommended rules, organized imports. It respects `.gitignore`.
 - Lefthook installs the git hooks through the `prepare` script.
   - `pre-commit` runs `biome check --write` on staged files and re-stages the fixes.
-  - `pre-push` runs the typecheck and the tests.
+  - `pre-push` runs the typecheck and `bun test --pass-with-no-tests`. It skips the typecheck while git tracks no `.ts` or `.tsx` file.
+- The `pre-commit` hook does not cover Markdown. Run `bun run fix` on changed Markdown files.
+
+## Constitution and issues
+
+- Spec-driven changes follow `docs/CONSTITUTION.md`.
+- Artifacts live in `docs/specs/<NNN>-<slug>/`. The branch has the same name.
+- Every change needs a GitHub issue. Create it first if none exists. Its number is `<NNN>`.
+- Unit tests use `bun:test` and are written test-first.
+- Every package has a developer `README.md`. The last task of a change updates the READMEs and `docs/`.
 
 ## Design references
 

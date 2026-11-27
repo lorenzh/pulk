@@ -2,8 +2,8 @@
 
 **Origin:** minor-lane request (issue #1)
 **Path:** normal (minor lane, not fast) — three product files change (`docs/CONSTITUTION.md`, `CLAUDE.md`, `lefthook.yml`) and the hook gains a condition
-**Status:** open
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** none yet; this change ratifies it
 **Complexity:** low — bounded documentation edit plus one hook condition
 **Implement tier:** quick · **Verify and task review tier:** standard
@@ -141,16 +141,16 @@ None.
 
 `<approved>` is the commit named in the `Specify approval` row of `log.md`. A missing row fails criteria 3 and 4.
 
-- [ ] 1. The constitution names its ratification — `grep -c '^\*\*Ratified:\*\* 20[0-9-]* by Lorenz Hilpert' docs/CONSTITUTION.md` → 1
-- [ ] 2. The §8 table has one dated row — `grep -c 'Initial ratification' docs/CONSTITUTION.md` → 1, and `grep 'Initial ratification' docs/CONSTITUTION.md | grep -c pending` → 0
-- [ ] 3. The rule text is unchanged — `git diff <approved> -- docs/CONSTITUTION.md` shows only the Ratified line (with its parenthesis removed) and the §8 row
-- [ ] 4. The hook is unchanged since approval — `git diff <approved> -- lefthook.yml` is empty
-- [ ] 5. `CLAUDE.md` has a section `## Constitution and issues` that names `docs/CONSTITUTION.md`, `docs/specs/<NNN>-<slug>/`, and the rule that every change needs a GitHub issue whose number is `<NNN>` — read by the verifier
-- [ ] 6. `CLAUDE.md` says that the `pre-push` hook skips the typecheck while git tracks no `.ts`/`.tsx` file, and still says that `bun run typecheck` and `bun test` fail by hand on the empty repo — read by the verifier
-- [ ] 7. Formatting holds — `bun run check` → exit 0
-- [ ] 8. The hook skips without TypeScript — `bunx lefthook run pre-push` → exit 0, summary lists `test` only
-- [ ] 9. The hook runs with TypeScript — after `touch packages/x.ts && git add -N packages/x.ts`, `bunx lefthook run pre-push` lists `typecheck`; then `git rm --cached packages/x.ts && rm packages/x.ts` leaves `git status` clean
-- [ ] 10. No other file changed — `git diff --name-only origin/main` lists only `CLAUDE.md`, `lefthook.yml` and paths under `docs/`
+- [x] 1. The constitution names its ratification — `grep -c '^\*\*Ratified:\*\* 20[0-9-]* by Lorenz Hilpert' docs/CONSTITUTION.md` → 1
+- [x] 2. The §8 table has one dated row — `grep -c 'Initial ratification' docs/CONSTITUTION.md` → 1, and `grep 'Initial ratification' docs/CONSTITUTION.md | grep -c pending` → 0
+- [x] 3. The rule text is unchanged — `git diff <approved> -- docs/CONSTITUTION.md` shows only the Ratified line (with its parenthesis removed) and the §8 row
+- [x] 4. The hook is unchanged since approval — `git diff <approved> -- lefthook.yml` is empty
+- [x] 5. `CLAUDE.md` has a section `## Constitution and issues` that names `docs/CONSTITUTION.md`, `docs/specs/<NNN>-<slug>/`, and the rule that every change needs a GitHub issue whose number is `<NNN>` — read by the verifier
+- [x] 6. `CLAUDE.md` says that the `pre-push` hook skips the typecheck while git tracks no `.ts`/`.tsx` file, and still says that `bun run typecheck` and `bun test` fail by hand on the empty repo — read by the verifier
+- [x] 7. Formatting holds — `bun run check` → exit 0
+- [x] 8. The hook skips without TypeScript — `bunx lefthook run pre-push` → exit 0, summary lists `test` only
+- [x] 9. The hook runs with TypeScript — after `touch packages/x.ts && git add -N packages/x.ts`, `bunx lefthook run pre-push` lists `typecheck`; then `git rm --cached packages/x.ts && rm packages/x.ts` leaves `git status` clean
+- [x] 10. No other file changed — `git diff --name-only origin/main` lists only `CLAUDE.md`, `lefthook.yml` and paths under `docs/`
 
 ## Baseline commands for this surface
 
@@ -172,16 +172,39 @@ None.
 
 ## Verify log
 
-| Attempt | Criteria met | Baseline held | Notes |
-| ------- | ------------ | ------------- | ----- |
+| Attempt | Criteria met | Baseline held | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ------- | ------------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | 10/10        | yes           | Checked HEAD `d9db3dd` plus uncommitted diff (`git diff` blob `4578f4a`). 1: `grep -c` → 1. 2: → 1 and 0. 3: `git diff 3ba2f75 -- docs/CONSTITUTION.md` changes only the Ratified line (parenthesis removed) and the §8 table, whose header and separator lines change only in Biome column padding. 4: diff empty (0 bytes). 5, 6: read, lines 221, 235 and 238–244 of `CLAUDE.md`. 7: `bun run check` → exit 0, 9 files, no fixes. 8: `bunx lefthook run pre-push` → exit 0, `typecheck (skip) by condition`, summary `✔️ test`. 9: with `packages/x.ts` intent-to-add → exit 0, summary `✔️ typecheck`, `✔️ test`; after cleanup `git status --porcelain` identical to before (` M CLAUDE.md`, ` M docs/CONSTITUTION.md`). 10: `git diff --name-only origin/main` → `CLAUDE.md`, `docs/CONSTITUTION.md`, `docs/specs/001-constitution/{log,pr,task}.md`, `lefthook.yml`. Baseline: `bun run check` exit 1 → 0 (cause removed); `bun run typecheck` exit 2 TS18003 (known-red, unchanged); `bun test` exit 1, 0 test files (known-red, unchanged); `git push --dry-run -u origin 001-constitution` → exit 0 (hook passes). |
 
-**Verifier:** pending
-**Verdict:** pending
+**Verifier:** one-task verifier, native Agent tool / Anthropic; requested `opus`, effective Opus 5.5 (`claude-opus-5-5`, self-reported; the surface returns no model field)
+**Verdict:** met — criteria 1–10 hold at `d9db3dd` plus diff `4578f4a`
 
 ## Task review
 
-Pending.
+| Question                                              | Answer | Evidence                                                                                                                                                                                                                                                                            |
+| ----------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Were copied rules obeyed?                             | yes    | §3.1: no new comment, commit or PR text yet; all added text is English. §3.5: `bun run check` exit 0 on both changed Markdown files. §3.7: no hook skipped; criteria 8 and 9 ran the hook. `CLAUDE.md` Bun rule: only `bun`/`bunx` used.                                            |
+| Did edits stay within the task surface?               | yes    | `git diff --name-only` → `CLAUDE.md`, `docs/CONSTITUTION.md`; `lefthook.yml` unchanged since `3ba2f75`. `CONSTITUTION.md`: only line 6 and the §8 table. `CLAUDE.md`: table padding (Biome), line 221 and line 235 (hook and failing-command sentences), new section lines 238–244. |
+| Is the work finished?                                 | yes    | Criteria 1–10 met; no placeholder or `pending` left in the changed lines (`grep -n pending docs/CONSTITUTION.md` → only line 110, the unchanged commit-cadence row "Required human gate pending").                                                                                  |
+| Is the diff legible without its author's explanation? | yes    | Each changed line maps to a criterion; no unclear line found.                                                                                                                                                                                                                       |
+
+Notes (info):
+
+- `CLAUDE.md` line 236 adds the sentence that the `pre-commit` hook does not cover Markdown. It is a hook sentence outside the new section, but it restates constitution rule 5 (copied in Rules in force) and matches the `pre-commit` glob in `lefthook.yml`. Not blocking.
+- The new section also names `bun:test` test-first and package READMEs (decisions 11, 13, 14, 15). This is inside the permitted section and agrees with constitution rules 9, 11 and 12.
+- Criterion 3: the §8 header and separator lines differ from `3ba2f75` only in column padding that Biome requires for the wider row.
+
+**Task review verdict:** clean (no blocking finding).
 
 ## Outcome
 
-Pending.
+One-task change: this verifier's answers replace the separate comprehension and correctness passes.
+
+- **Comprehension:** the branch diff against `origin/main` is readable from the diff and the criteria alone. It adds `docs/CONSTITUTION.md` (now ratified), the SDD records under `docs/specs/001-constitution/`, the `pre-push` skip condition in `lefthook.yml`, and the `CLAUDE.md` pointer section with Biome table padding. Every criterion is visibly settled by a changed line or a command.
+- **Correctness:** decisions 1–15 appear in the constitution: 1 (§1 rows), 2 (§3 rules 1–2), 3 (§7 Unexpected decisions), 4 (§7 limits and Terminal failure), 5 (§6 PR mode, Human Plan approval), 6 and 9 (§7 tiers and bindings: Sonnet 5.5 quick, Opus 5.5 standard, Fable 5.2 deep, no Grok, no external CLI), 7 (§6 branch naming), 8 (§1, §3 rule 8, §6 PR requirements `Closes #<n>`), 10 (§4 hook text, `lefthook.yml`), 11 and 13 (§3 rule 9, §4 unit tests), 12 (§3 rule 10, §4 end-to-end), 14 (§3 rule 11), 15 (§3 rule 12, including `apps/*`/`packages/*` and the one-task reading). No contradiction found between `CLAUDE.md`, `lefthook.yml` and the constitution: all three say the `pre-push` typecheck is skipped while git tracks no `.ts`/`.tsx` file and the test job runs `bun test --pass-with-no-tests`; `CLAUDE.md` and §4 both say `bun run typecheck` and `bun test` by hand are known-red on the empty repo; `CLAUDE.md` wins for hooks per §2 and agrees with §4.
+- **Verdict:** clean
+- **Cycle count:** 1 of 3
+- **Checked head:** `d9db3dd` plus uncommitted diff `4578f4a` (`git diff | git hash-object --stdin`); the task commit holds exactly this diff plus records.
+- **Passes:** Verify met (attempt 1/3); task review clean; branch review clean (comprehension and correctness by the one-task verifier).
+- **Head gates:** `bun run check` → exit 0; `bunx lefthook run pre-push` → exit 0 (typecheck skipped by condition, test passed); `git push --dry-run -u origin 001-constitution` → exit 0. By hand, known-red until the first package exists: `bun run typecheck` → exit 2 (TS18003), `bun test` → exit 1 (0 test files). End-to-end: not applicable (no app).
+- **Delivery disposition:** ready
