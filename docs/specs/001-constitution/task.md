@@ -101,10 +101,10 @@ limit, recovery limits, and "no permitted isolated workers".
 | 9   | Padding, fallback chain, waiting escalation | All three stated explicitly in the constitution              |
 
 **Focused spec recheck:** ready at `c2b7a34` (same challenger, Opus 5.5 self-reported). All nine findings resolved; five non-blocking regressions R1–R5 (stale baseline note, known-red wording, hook scope, outdated rule quote, identity source) corrected in the next commit. Decisions 11 to 15 were added after the recheck at the user's request and were not challenged again; the one permitted recheck is used.
-**Gate state:** pending publication
-**Presented version:** recorded in `log.md`
-**Publication evidence:** recorded in `log.md`
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `3ba2f75` (earlier: `961bbef`, `5029707`, `2ad4b39`)
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/2, head `3ba2f75`, target `main`, draft; `gh pr view`; 0/3 failed attempts
+**Approved by:** Lorenz Hilpert on 2026-11-27, version `3ba2f75`, including the three author readings of decision 15 and the rules marked `default`.
 
 ## Execution decisions
 
