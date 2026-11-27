@@ -1,75 +1,97 @@
 # Task 01: Ratify the project constitution
 
 **Origin:** minor-lane request (issue #1)
-**Path:** fast — two changed files (`docs/CONSTITUTION.md`, `CLAUDE.md`), documentation only, no control flow, no dependency
+**Path:** normal (minor lane, not fast) — three product files change (`docs/CONSTITUTION.md`, `CLAUDE.md`, `lefthook.yml`) and the hook gains a condition
 **Status:** open
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** none yet; this change ratifies it
-**Complexity:** low — bounded documentation edit
+**Complexity:** low — bounded documentation edit plus one hook condition
 **Implement tier:** quick · **Verify and task review tier:** standard
-**Routes:** cold spec challenge, implement, one-task verifier: native Agent tool / Anthropic / Opus 5.5 (`opus`) / inherited effort. Main session (author, preparation): Fable 5.2.
-**Fallbacks and limits:** Opus 5.5 unavailable → Fable 5.2. One packet repair and one unusable-output retry before fallback. 3 task attempts, 3 branch cycles, 3 publication attempts per checkpoint. Terminal failure: PR stays draft, marked incomplete.
+**Routes:** cold spec challenge and one-task verifier: native Agent tool / Anthropic / Opus 5.5 (`opus`) / inherited effort. Implement: native Agent tool / Anthropic / Sonnet 5.5 (`sonnet`) / inherited effort. Main session (author, preparation): Fable 5.2.
+**Fallbacks and limits:** Sonnet 5.5 → Opus 5.5; Opus 5.5 → Fable 5.2; then terminal failure. One packet repair and one unusable-output retry before fallback. 3 task attempts, 3 branch cycles, 3 publication attempts per checkpoint. Terminal failure: PR stays draft, marked incomplete; local failure report if publication is impossible.
 
 ## Goal
 
-pulk has a ratified constitution at `docs/CONSTITUTION.md`, and `CLAUDE.md` points to it.
+pulk has a ratified constitution at `docs/CONSTITUTION.md`, `CLAUDE.md` points to it,
+and a branch can be pushed while the repo has no TypeScript file.
 
 **Current state at `f98e03a`:** `origin/main` holds 9 files, none a constitution
 (`git ls-tree -r --name-only origin/main`). `CLAUDE.md` names no constitution path.
-No CI (`.github/` absent); Lefthook runs Biome on `pre-commit`, typecheck and tests on
-`pre-push`. `gh` is authenticated for `lorenzh/pulk`; the repo had no issue and no PR
-before issue #1. The `grok` CLI is not on PATH. Known-red gates are in the baseline below.
+No CI (`.github/` absent). The `pre-push` hook runs `bun run typecheck`, which exits 2
+(TS18003, no inputs), so `git push --dry-run` fails for every branch. `gh` is
+authenticated for `lorenzh/pulk`; the repo had no issue and no PR before issue #1.
+No grok CLI, configuration or key exists on this machine (checked 2026-11-27).
 
 ## In one minute
 
 - pulk bekommt eine Constitution: `docs/CONSTITUTION.md`. Sie regelt, wie Änderungen per Spec geplant, gebaut und ausgeliefert werden.
-- Jede Arbeit braucht ein GitHub-Issue. Gibt es keins, wird zuerst eins angelegt. Die Issue-Nummer ist die Nummer der Änderung.
+- Jede Arbeit braucht ein GitHub-Issue. Gibt es keins, wird zuerst eins angelegt. Die Issue-Nummer ist die Nummer der Änderung (mindestens dreistellig, z. B. 001).
 - Artefakte liegen in `docs/specs/<Nummer>-<name>/`, der Branch heißt genauso, Ziel ist `main`.
 - Artefakte, Code-Kommentare, Commits und PRs sind englisch. Diese Zusammenfassung und das Gespräch bleiben deutsch.
-- Du gibst nur die Spec frei. Der Plan wird von einem unabhängigen Agenten geprüft. Mergen tust immer du.
-- Der PR ist erst ein Draft und wird am Ende auf "ready" gesetzt.
-- Nach der Freigabe entscheiden Agenten technische Fragen selbst und schreiben sie auf. Fragen zum sichtbaren Verhalten gehen an dich, die Arbeit wartet.
-- Grenzen: 3 Versuche je Task, 3 Review-Runden je Branch. Danach bleibt der PR ein unvollständig markierter Draft.
-- Modelle: Opus 5.5 als Standard, Fable 5.2 für Schwieriges, Grok 4.7 über die grok-CLI nur für kleine Aufgaben. Grok ist hier noch nicht installiert, bis dahin übernimmt Opus.
-- `CLAUDE.md` bekommt einen kurzen Abschnitt, der auf die Constitution und die Issue-Regel zeigt, und wird dabei von Biome formatiert (nur Tabellen-Abstände).
-- Unverändert: kein Anwendungscode, kein CI, keine neuen Abhängigkeiten.
-- Bitte prüfen: die mit "default" markierten Regeln in der Constitution. Die hast du nicht einzeln beantwortet, sie gelten mit deiner Freigabe.
+- Du gibst nur die Spec frei. Den Plan prüft ein unabhängiger Agent. Der PR ist erst ein Draft, am Ende "ready". Mergen tust immer du.
+- Nach der Freigabe entscheiden Agenten technische Fragen selbst und schreiben sie auf. Fragen zum sichtbaren Verhalten gehen an dich; die Arbeit wartet ohne Frist und ohne einen Versuch zu verbrauchen.
+- Grenzen: 3 Versuche je Task, 3 Review-Runden je Branch. Danach bleibt der PR ein unvollständig markierter Draft. Geht kein Push, bleibt der Stand lokal mit Fehlerbericht.
+- Modelle: Sonnet 5.5 für einfache Aufgaben, Opus 5.5 als Standard, Fable 5.2 für Schwieriges. Grok ist gestrichen, weil es hier nicht nutzbar ist. Ein Review durch einen anderen Anbieter gibt es damit nicht.
+- Immer volle Spur (Spec, Plan, mehrere Prüfungen): Daemon-Hub-Protokoll, Pairing, Befehlsfreigabe, alles, was Agent-Prozesse startet oder steuert.
+- `lefthook.yml`: Der Typecheck vor dem Push wird übersprungen, solange git keine `.ts`/`.tsx`-Datei kennt. Bisher blockiert er jeden Push. Diese Änderung ist schon im Branch, damit der Draft-PR überhaupt möglich ist.
+- `CLAUDE.md` bekommt einen Abschnitt, der auf die Constitution und die Issue-Regel zeigt, und wird von Biome formatiert (nur Tabellen-Abstände). Sonst ändert sich nichts: kein Anwendungscode, kein CI, keine Abhängigkeiten.
+- Bitte prüfen: die mit "default" markierten Regeln der Constitution (Liste unten). Die hast du nicht einzeln beantwortet; sie gelten dauerhaft mit deiner Freigabe.
 
 ## Minor-lane approval contract
 
 **Resolved decisions:**
 
-| #   | Question                               | Answer                                                                                                        | Source                  | Affects           |
-| --- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ----------------------- | ----------------- |
-| 1   | Location of constitution and artifacts | `docs/CONSTITUTION.md`, `docs/specs/<NNN>-<slug>/`                                                            | interview 2026-11-27    | §1                |
-| 2   | Language                               | English artifacts, comments, commits, branches, PRs; summary and conversation in the user's language          | interview               | §3 rules 1–2      |
-| 3   | Unexpected decisions after approval    | Technical: decide and document. Observable product behaviour: escalate and wait                               | interview               | §7 policy         |
-| 4   | Retry limits and terminal failure      | 3 task attempts, 3 branch cycles; then incomplete draft PR; local failure report if publication is impossible | interview               | §7 policy         |
-| 5   | Human gates                            | Spec approval only; the human always merges                                                                   | interview               | §6                |
-| 6   | Worker models                          | Opus 5.5 base, Fable 5.2 for hard work, Grok 4.7 through the grok CLI for small tasks only, if available      | interview               | §7 tiers          |
-| 7   | Branch naming                          | `<NNN>-<slug>`, target `main`, draft then ready, never merged by the agent                                    | interview               | §6                |
-| 8   | Change number                          | `<NNN>` is the GitHub issue number; every change requires an issue, created if absent                         | user message 2026-11-27 | §1, §3 rule 8, §6 |
+| #   | Question                                 | Answer                                                                                                                                           | Source                                                              | Affects                  |
+| --- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- | ------------------------ |
+| 1   | Location of constitution and artifacts   | `docs/CONSTITUTION.md`, `docs/specs/<NNN>-<slug>/`                                                                                               | interview 2026-11-27                                                | §1                       |
+| 2   | Language                                 | English artifacts, comments, commits, branches, PRs; summary and conversation in the user's language                                             | interview                                                           | §3 rules 1–2             |
+| 3   | Unexpected decisions after approval      | Technical: decide and document. Observable product behaviour: escalate and wait                                                                  | interview                                                           | §7 policy                |
+| 4   | Retry limits and terminal failure        | 3 task attempts, 3 branch cycles; then incomplete draft PR; local failure report if publication is impossible                                    | interview                                                           | §7 policy                |
+| 5   | Human gates                              | Spec approval only, no human Plan approval; the human always merges                                                                              | interview                                                           | §6                       |
+| 6   | Worker models                            | Opus 5.5 base, Fable 5.2 for hard work, Grok 4.7 through the grok CLI for small tasks if available                                               | interview                                                           | superseded by 9 for Grok |
+| 7   | Branch naming                            | `<NNN>-<slug>`, target `main`, draft then ready, never merged by the agent                                                                       | interview                                                           | §6                       |
+| 8   | Change number                            | `<NNN>` is the GitHub issue number; every change requires an issue, created if absent; PR links it                                               | user message 2026-11-27                                             | §1, §3 rule 8, §6        |
+| 9   | Grok and simple tasks                    | Test whether Grok is usable, otherwise strike it; add Sonnet for simple tasks. Test result: not usable, so Grok is struck and quick = Sonnet 5.5 | user message 2026-11-27; `command -v grok` empty, no config, no key | §7 tiers, surfaces       |
+| 10  | Push blocked by the `pre-push` typecheck | Repair the hook: skip the typecheck while git tracks no `.ts`/`.tsx` file                                                                        | interview 2026-11-27                                                | `lefthook.yml`, §4       |
 
 **Open questions:** None.
 
-**Execution agreement:** No inherited constitution. Surfaces: native Agent tool, confirmed
-by the runtime tool schema (models `opus`, `fable`, `sonnet`, `haiku`; fresh context per
-worker; shared worktree filesystem; effective model taken from the worker result). grok CLI:
-not installed (`which grok` empty, 2026-11-27), so the quick tier resolves to Opus 5.5 in
-this run. Limitation: all workers are Anthropic models, so there is no cross-provider
-review; the author is Fable 5.2 and challenger, implementer and verifier are Opus 5.5 in
-separate cold contexts. Limits and terminal failure as in the header. Unexpected decisions
-per decision 3. Target `main`, draft PR at the Spec gate, same PR ready at handover, no
-merge. Cadence: the constitution's commit cadence table.
+**Execution agreement:** No inherited constitution. Surface: native Agent tool, confirmed
+by the runtime tool schema (models `sonnet`, `opus`, `fable`; fresh context per worker;
+shared worktree filesystem; effective model taken from the worker's own report).
+Limitation: all workers are Anthropic models, so there is no cross-provider review; the
+author is Fable 5.2, challenger and verifier are Opus 5.5, the implementer is Sonnet 5.5,
+each in a separate cold context. Limits and terminal failure as in the header. Unexpected
+decisions per decision 3. Target `main`, draft PR at the Spec gate, same PR ready at
+handover, no merge. Cadence: the constitution's commit cadence table.
+The `lefthook.yml` change of decision 10 was made by the main session before approval,
+on the user's explicit instruction, because no draft can be pushed without it. The
+verifier still judges it against the criteria below.
 
-**New policy answers and permanence:** Decisions 1–8 are permanent constitution policy,
-because the change itself is the constitution. Rules marked `default` in
-`docs/CONSTITUTION.md` (rule 7, PR requirements, intermediate pushes, cadence, identity
-evidence, isolation, task order, publication limit, recovery limits, flaky policy) were
-proposed, not individually answered; Spec approval confirms them as permanent.
+**New policy answers and permanence:** Decisions 1–10 are permanent constitution policy,
+because the change itself is the constitution. The rules marked `default` in
+`docs/CONSTITUTION.md` were proposed, not individually answered; Spec approval confirms
+them as permanent: rule 7 (no hook skipping), the flaky-test policy, PR requirements
+other than the issue link, intermediate pushes, "push without PR" as publication
+fallback, the commit cadence, the fallback chain, cross-provider review, identity
+evidence, isolation, task order, the decision record format, the publication attempt
+limit, recovery limits, and "no permitted isolated workers".
 
-**Cold spec verdict:** pending
-**Focused spec recheck:** unused
+**Cold spec verdict:** not-ready at `c1e4c74` (Opus 5.5, native Agent tool; 3 blocking, 6 non-blocking findings). Resolutions:
+
+| #   | Finding                                     | Resolution                                                   |
+| --- | ------------------------------------------- | ------------------------------------------------------------ |
+| 1   | `grep -ci pending` criterion unreachable    | Criterion now targets the Ratified line and the §8 row       |
+| 2   | `pre-push` hook blocks the gate push        | Decision 10; `lefthook.yml` repaired and tested both ways    |
+| 3   | Default list did not match the markings     | Markings corrected; list above rebuilt from them             |
+| 4   | `interview` sources without a decision      | Re-marked `default`, or covered by decisions 5, 8, 9         |
+| 5   | `established` sources overstated            | Sources corrected; Markdown and `--pass-with-no-tests` noted |
+| 6   | Fast-path claim did not hold                | Path is now minor, not fast                                  |
+| 7   | Undefined approved commit                   | Criteria name the log row that holds it                      |
+| 8   | Summary left out behaviour                  | Summary extended                                             |
+| 9   | Padding, fallback chain, waiting escalation | All three stated explicitly in the constitution              |
+
+**Focused spec recheck:** pending
 **Gate state:** pending publication
 **Presented version:** recorded in `log.md`
 **Publication evidence:** recorded in `log.md`
@@ -99,36 +121,44 @@ None.
 
 ## Files this task may change
 
-- `docs/CONSTITUTION.md` — only the `**Ratified:**` line, the parenthesis after it, and the row of the §8 table
-- `CLAUDE.md` — one new section `## Constitution and issues`, plus Biome formatting of the file
+- `docs/CONSTITUTION.md` — only the `**Ratified:**` line and the row of the §8 table
+- `CLAUDE.md` — one new section `## Constitution and issues`, the sentences about hooks and failing commands that the hook change makes wrong, plus Biome formatting of the file
+- `lefthook.yml` — already changed; only if a criterion fails
 
 **Out of bounds:** every other file; any other rule text in `docs/CONSTITUTION.md`.
 **Workspace:** `<worktree>`, branch `001-constitution`.
 
 ## Acceptance criteria
 
-- [ ] The constitution names its ratification — `grep -c 'Ratified:\*\* 20[0-9-]* by Lorenz Hilpert' docs/CONSTITUTION.md` → 1, and `grep -ci pending docs/CONSTITUTION.md` → 0
-- [ ] The §8 table has one dated row "Initial ratification" approved by Lorenz Hilpert — `grep -c 'Initial ratification' docs/CONSTITUTION.md` → 1
-- [ ] `CLAUDE.md` has a section `## Constitution and issues` that names `docs/CONSTITUTION.md`, `docs/specs/<NNN>-<slug>/`, and the rule that every change needs a GitHub issue whose number is `<NNN>` — `grep -c 'docs/CONSTITUTION.md' CLAUDE.md` → at least 1; section read by the verifier
-- [ ] The rule text of the constitution is unchanged against the approved version — `git diff <approved-commit> -- docs/CONSTITUTION.md` shows only the ratification line and the §8 row
-- [ ] Formatting holds — `bunx biome check docs CLAUDE.md` → exit 0
-- [ ] No other file changed — `git diff --name-only origin/main` lists only `CLAUDE.md` and paths under `docs/`
+`<approved>` is the commit named in the `Specify approval` row of `log.md`. A missing row fails criteria 3 and 4.
+
+- [ ] 1. The constitution names its ratification — `grep -c '^\*\*Ratified:\*\* 20[0-9-]* by Lorenz Hilpert' docs/CONSTITUTION.md` → 1
+- [ ] 2. The §8 table has one dated row — `grep -c 'Initial ratification' docs/CONSTITUTION.md` → 1, and `grep 'Initial ratification' docs/CONSTITUTION.md | grep -c pending` → 0
+- [ ] 3. The rule text is unchanged — `git diff <approved> -- docs/CONSTITUTION.md` shows only the Ratified line (with its parenthesis removed) and the §8 row
+- [ ] 4. The hook is unchanged since approval — `git diff <approved> -- lefthook.yml` is empty
+- [ ] 5. `CLAUDE.md` has a section `## Constitution and issues` that names `docs/CONSTITUTION.md`, `docs/specs/<NNN>-<slug>/`, and the rule that every change needs a GitHub issue whose number is `<NNN>` — read by the verifier
+- [ ] 6. `CLAUDE.md` says that the `pre-push` hook skips the typecheck while git tracks no `.ts`/`.tsx` file, and still says that `bun run typecheck` and `bun test` fail by hand on the empty repo — read by the verifier
+- [ ] 7. Formatting holds — `bun run check` → exit 0
+- [ ] 8. The hook skips without TypeScript — `bunx lefthook run pre-push` → exit 0, summary lists `test` only
+- [ ] 9. The hook runs with TypeScript — after `touch packages/x.ts && git add -N packages/x.ts`, `bunx lefthook run pre-push` lists `typecheck`; then `git rm --cached packages/x.ts && rm packages/x.ts` leaves `git status` clean
+- [ ] 10. No other file changed — `git diff --name-only origin/main` lists only `CLAUDE.md`, `lefthook.yml` and paths under `docs/`
 
 ## Baseline commands for this surface
 
 **Captured at:** f98e03a — Set up Bun monorepo with Biome and Lefthook
 
-| Command             | Can this task break it?      | Baseline result                                                |
-| ------------------- | ---------------------------- | -------------------------------------------------------------- |
-| `bun run check`     | yes — Biome formats Markdown | exit 1: `CLAUDE.md` table formatting (known-red)               |
-| `bun run typecheck` | no — no TypeScript touched   | exit 2, TS18003 no inputs (known-red); deferred to branch head |
-| `bun test`          | no — no test touched         | exit 1, 0 test files (known-red); deferred to branch head      |
+| Command                                 | Can this task break it?      | Baseline result                                                        |
+| --------------------------------------- | ---------------------------- | ---------------------------------------------------------------------- |
+| `bun run check`                         | yes — Biome formats Markdown | exit 1: `CLAUDE.md` table formatting (known-red, removed by this task) |
+| `bun run typecheck`                     | no — no TypeScript touched   | exit 2, TS18003 no inputs (known-red); deferred to branch head         |
+| `git push --dry-run -u origin <branch>` | yes — hook changed           | fails at `pre-push` typecheck                                          |
+| `bun test`                              | no — no test touched         | exit 1, 0 test files (known-red); deferred to branch head              |
 
 **Known-red:** all three, for the reasons above. This task removes the `bun run check` cause. The other two stay red until the first package exists.
 
 ## On success
 
-- **Commit:** `docs/CONSTITUTION.md`, `CLAUDE.md`, `docs/specs/001-constitution/task.md`, `docs/specs/001-constitution/log.md`
+- **Commit:** `docs/CONSTITUTION.md`, `CLAUDE.md`, `lefthook.yml` if changed, `docs/specs/001-constitution/task.md`, `docs/specs/001-constitution/log.md`
 - **Message:** `001-constitution task 01: Ratify the project constitution`
 
 ## Verify log
