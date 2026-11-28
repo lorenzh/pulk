@@ -53,18 +53,28 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 
 The documentation lives in `docs/`. Start with [docs/README.md](docs/README.md). [docs/architecture.md](docs/architecture.md) describes the target state: the components and the rules between them, before the code exists.
 
-## Design references
+## Design
 
-The UI design lives in three Claude artifacts, not in this repository. Read them with the Artifact tool before building UI.
+The design system is [docs/design-system.md](docs/design-system.md), with its files in `docs/design/`. Build UI against them.
 
-- pulk Design System: https://claude.ai/artifact/QHmsH3Q5BhkuyGP6uUCcv5. Start with its `project/README.md`, then `project/tokens.json` and `project/components/bundle.css`.
-- pulk Web UI – Screens: https://claude.ai/artifact/NKRLvdFYxW9ZRFiPCAY589. Static screens for login, sign-up, shell, chat, bots, machines, needs and settings, each for desktop, tablet and phone.
-- pulk Web UI – Klick-Dummy: https://claude.ai/artifact/Jt5e1nM7xQ2uWxv916XA6x. Interactive prototype with the click paths.
+Screens are in `docs/screens/<area>.md`, in the format of [docs/screens/README.md](docs/screens/README.md). Not all screens are final, so screens enter the repository per feature:
+
+- Whoever creates the GitHub issue for a feature exports that feature's screens from the Screens artifact to `docs/screens/`. This happens in a change of its own, or at the latest in the Specify step of the feature's change, before Spec approval.
+- The issue keeps the fields of its form. Its proposal names the area file instead of describing the screens, and links it once the file exists.
+- The Spec approver confirms at Spec approval that the screens are final.
+- A feature is ready to implement only when its screens are on `main`, or committed under `docs/screens/` on the change's branch at the approved spec version.
+
+Design work happens in three Claude artifacts. Only the session that changes the design, or exports screens or design files, reads them with the Artifact tool; an implementer does not. A design change is made in the artifact first and then copied into `docs/`, with the artifact version in the commit message.
+
+- pulk Design System: https://claude.ai/artifact/QHmsH3Q5BhkuyGP6uUCcv5
+- pulk Web UI – Screens: https://claude.ai/artifact/NKRLvdFYxW9ZRFiPCAY589
+- pulk Web UI – Klick-Dummy: https://claude.ai/artifact/Jt5e1nM7xQ2uWxv916XA6x
 
 Rules from the design system that shape the code:
 
-- It is a shadcn/ui theme. The CSS variables use the shadcn names with `oklch()` values, plus extensions for bot states (`state-*`), `brand`, `code` and `terminal-*`. Its README contains the block for `app/globals.css` under Tailwind v4.
-- Components are plain CSS with the prefix `hx-`. The theme switches through `data-theme="light|dark"`, or the class `.dark` in a shadcn project.
-- A bot has one of seven states: `idle`, `thinking`, `working`, `waiting`, `blocked`, `done`, `offline`. Each state shows as a small mark plus a fixed word, never as colour alone.
+- It is a shadcn/ui theme: the CSS variables use the shadcn names with `oklch()` values, plus `brand`, `state-*`, `code` and `terminal-*`. The generated block for `app/globals.css` is in `docs/design-system.md`.
+- Components are plain CSS with the prefix `hx-`. The theme switches through `data-theme`, the device through `data-device`.
+- A bot has one of seven states: `idle`, `thinking`, `working`, `waiting`, `blocked`, `done`, `offline`. Each shows as a mark plus a fixed word, never as colour alone. `loading` is a display state, not a bot state.
+- Primary blue is for the one primary action of a view, focus, switches, selection, links and mentions. Amber (`brand`) is only for the penguin figure and the logo.
 - Fonts are Geist and Geist Mono. Paths, commands, IDs and output are set in mono.
-- The design system's copy is German in the informal "du" form. The Screens artifact is English and has a language switcher for English and German.
+- The UI is in English and German; English is the default.

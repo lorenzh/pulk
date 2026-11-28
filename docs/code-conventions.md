@@ -109,7 +109,7 @@ These are rules for code; the threat model and the fixed rules of the system are
 
 ## UI
 
-UI code follows the design rules in [`CLAUDE.md`](../CLAUDE.md).
+UI code follows the design system in [`design-system.md`](design-system.md) and the screens in [`screens/`](screens/README.md).
 
 ## Git
 

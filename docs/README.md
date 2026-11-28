@@ -21,6 +21,8 @@ A document with the line `Status: target state` describes what will be built, no
 - [code-conventions.md](code-conventions.md): the rules for writing code in pulk.
 - [ci.md](ci.md): the CI workflows, how to run their jobs locally, how to read a red run, and the branch protection of `main`.
 - [security.md](security.md): the assets, trust boundaries, attackers, fixed security rules and known limits.
+- [design-system.md](design-system.md): the design system, its tokens, components, bot states and copy rules, with the files in [design/](design/).
+- [screens/README.md](screens/README.md): the format of a feature's screens and when they are added.
 - [CONSTITUTION.md](CONSTITUTION.md): the project rules for spec-driven changes.
 - [adr/](adr/): the architecture decision records.
   - [adr/README.md](adr/README.md): when pulk needs an architecture decision record.
