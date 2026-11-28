@@ -84,10 +84,10 @@ Accepted limits of the condition: the environment variables `GIT_GLOB_PATHSPECS`
 | 10  | The pre-commit Biome glob skips some extensions                     | Follow-up issue #22                                            |
 
 **Focused spec recheck:** unused
-**Gate state:** pending publication
-**Presented version:** recorded in `log.md`
-**Publication evidence:** recorded in `log.md`
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `4a746f9`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/23, head `4a746f9`, target `main`, draft; `gh pr view`; 0/3 failed attempts
+**Approved by:** Lorenz Hilpert on 2026-11-28, version `4a746f9`.
 
 ## Execution decisions
 
