@@ -1533,7 +1533,7 @@ A tool call of the agent as one line in the flow: mark, tool name, argument, on 
 The design is changed in the Design System artifact ("pulk Design System") first, and then copied into the repository again:
 
 1. Change the artifact and note its new version.
-2. Copy `tokens.json` and `components/bundle.css` of the artifact byte for byte to `docs/design/`, and generate `docs/design/tokens.css` again from `tokens.json`.
+2. Copy `tokens.json` and `components/bundle.css` of the artifact byte for byte to `docs/design/`, and generate `docs/design/tokens.css` again from `tokens.json`. `docs/design/tokens.css` is generated with `bun packages/design-export/src/cli.ts tokens-css docs/design/tokens.json --out docs/design/tokens.css`.
 3. Update this document from the artifact's guides.
 4. Name the artifact version in the commit message.
 

@@ -69,9 +69,9 @@ major version. Every other entry says "pinned when added".
 
 ### Validation and wire types
 
-| Choice                 | Purpose                                                                     | Status  |
-| ---------------------- | --------------------------------------------------------------------------- | ------- |
-| Zod, pinned when added | Schemas and types of the messages and the HTTP API; parsing of outside data | planned |
+| Choice                 | Purpose                                                                     | Status                                     |
+| ---------------------- | --------------------------------------------------------------------------- | ------------------------------------------ |
+| Zod, pinned when added | Schemas and types of the messages and the HTTP API; parsing of outside data | in use (4.6.7 in `packages/design-export`) |
 
 ### Persistence
 
@@ -93,9 +93,9 @@ major version. Every other entry says "pinned when added".
 
 ### End-to-end tests
 
-| Choice                        | Purpose                                  | Status  |
-| ----------------------------- | ---------------------------------------- | ------- |
-| Playwright, pinned when added | End-to-end tests against the started app | planned |
+| Choice                        | Purpose                                  | Status                                                                                                        |
+| ----------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Playwright, pinned when added | End-to-end tests against the started app | in use (`playwright-core` 1.63.0 in `packages/design-export` for the design export); end-to-end tests planned |
 
 ### Code quality analysis
 
