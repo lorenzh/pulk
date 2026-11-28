@@ -1,0 +1,19 @@
+name: Feedback
+description: Suggest an improvement to pulk.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Your feedback
+      description: "What would you like, and why would it help?"
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: "Describe a situation where it would have helped, if you have one."
+  - type: input
+    id: pulk-version
+    attributes:
+      label: pulk version
+      description: "Enter your pulk version, or unknown."

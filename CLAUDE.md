@@ -29,7 +29,7 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 
 - `apps/*` holds deployable programs, `packages/*` holds shared libraries. Both are Bun workspaces declared in the root `package.json`.
 - Workspaces depend on each other with `"workspace:*"`.
-- One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so there is no build step.
+- One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so server code and packages have no build step; the web UI will be built with Vite.
 - Dev tools are pinned to exact versions in the root `package.json`.
 
 ## Formatting and hooks
@@ -47,6 +47,10 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 - Every change needs a GitHub issue. Create it first if none exists. Its number is `<NNN>`.
 - Unit tests use `bun:test` and are written test-first.
 - Every package has a developer `README.md`. The last task of a change updates the READMEs and `docs/`.
+
+## Documentation
+
+The documentation lives in `docs/`. Start with [docs/README.md](docs/README.md). [docs/architecture.md](docs/architecture.md) describes the target state: the components and the rules between them, before the code exists.
 
 ## Design references
 

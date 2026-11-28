@@ -1,0 +1,47 @@
+name: Planned work
+description: Plan a change to pulk. Add the label `enhancement` or `documentation`, and name the affected packages in the proposal.
+body:
+  - type: textarea
+    id: user-story
+    attributes:
+      label: User story
+      description: "One line per role that gains something: As a <user | self-hoster | maintainer | agent author>, I want <capability>, so that <benefit>."
+      placeholder: "As a self-hoster, I want ..., so that ..."
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: In one minute
+      description: "Give 3 to 6 bullets that tell a reader what changes and why."
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: "What does not work or is missing today?"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: "What should change? Name the affected packages."
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: "List the checks that show the work is done."
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: "What does this issue not change?"
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: "Name blockers, related issues, and the spec (docs/specs/<NNN>-<slug>), if any."

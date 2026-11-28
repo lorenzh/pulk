@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://github.com/lorenzh/pulk/tree/main/docs
+    about: Read the project documentation before you open an issue.
+  - name: Report a security vulnerability
+    url: https://github.com/lorenzh/pulk/security/policy
+    about: Report vulnerabilities privately, not as a public issue.

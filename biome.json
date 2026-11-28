@@ -15,7 +15,29 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"preset": "recommended"
+			"preset": "recommended",
+			"complexity": {
+				"noExcessiveCognitiveComplexity": {
+					"level": "error",
+					"options": { "maxAllowedComplexity": 15 }
+				}
+			},
+			"correctness": {
+				"noUndeclaredDependencies": "error"
+			},
+			"style": {
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"patterns": [
+							{
+								"group": ["**/packages/**", "**/apps/**"],
+								"message": "Import other workspaces by package name, never by relative path."
+							}
+						]
+					}
+				}
+			}
 		}
 	},
 	"javascript": {

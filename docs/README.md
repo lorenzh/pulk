@@ -1,0 +1,42 @@
+---
+
+title: Documentation index
+description: Entry point to the pulk documentation, with one line for every document under docs and a glossary of the terms hub, daemon, machine, agent, bot, pairing, approval and conversation.
+tags: [architecture, security, code-conventions, adr, sdd]
+keywords: [documentation, glossary, hub, daemon, machine, agent, bot, pairing, approval, conversation]
+---
+
+# Documentation index
+
+Status: target state
+
+Read [architecture.md](architecture.md) first.
+
+A document with the line `Status: target state` describes what will be built, not what exists; it becomes current as changes build it.
+
+## Documents
+
+- [architecture.md](architecture.md): the components of pulk, the import rules between workspaces, the daemon–hub connection, pairing, command approval, bot states, live updates, data and open points.
+- [tech-stack.md](tech-stack.md): the libraries and tools of pulk.
+- [code-conventions.md](code-conventions.md): the rules for writing code in pulk.
+- [security.md](security.md): the assets, trust boundaries, attackers, fixed security rules and known limits.
+- [CONSTITUTION.md](CONSTITUTION.md): the project rules for spec-driven changes.
+- [adr/](adr/): the architecture decision records.
+  - [adr/README.md](adr/README.md): when pulk needs an architecture decision record.
+  - [adr/0000-template.md](adr/0000-template.md): the template for an architecture decision record.
+- [templates/](templates/): the templates.
+  - [templates/package-readme.md](templates/package-readme.md): the template for the README of a workspace.
+- [specs/](specs/): the specs of changes.
+- [README.md](README.md): this index.
+- [../SECURITY.md](../SECURITY.md): how to report a security vulnerability.
+
+## Glossary
+
+- hub: serves the web UI, the HTTP API and the WebSocket endpoints for browsers and daemons, and handles authentication and persistence.
+- daemon: runs on each machine, starts and supervises agent processes, and speaks ACP to them and the pulk protocol to the hub.
+- machine: a computer that runs the daemon and is paired with the hub.
+- agent: a coding agent (Claude Code, Codex, Cursor) that the daemon starts over the Agent Client Protocol (ACP).
+- bot: an agent that a user created on a machine.
+- pairing: a machine pairs with the hub with a one-time code that the UI shows, and then receives a long-lived token that the hub can revoke.
+- approval: a permission request of an agent and the answer to it.
+- conversation: the chat with a bot.

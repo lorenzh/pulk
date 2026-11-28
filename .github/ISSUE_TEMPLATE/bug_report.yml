@@ -1,0 +1,35 @@
+name: Bug report
+description: Report a defect in pulk.
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: "Describe the failure. Remove tokens, passwords and other private data."
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: "Describe the result you expected."
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: "Give the smallest steps that reproduce the failure."
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: "Give the versions of pulk, Bun, the OS, the browser and the agent (Claude Code, Codex or Cursor)."
+  - type: textarea
+    id: error-output
+    attributes:
+      label: Error output
+      description: "Paste the error output. Remove tokens, passwords, chat content and other private data."
+      render: text
+  - type: textarea
+    id: config-excerpt
+    attributes:
+      label: Configuration excerpt
+      description: "Include only the relevant keys, with private values replaced by placeholders."
