@@ -1,7 +1,7 @@
 ---
 
 title: CI and branch protection
-description: The GitHub Actions workflows CI and Audit with their triggers, jobs and steps, how to run each job locally, how to read a red run, and the branch protection of main that is described but not applied yet.
+description: The GitHub Actions workflows CI and Audit with their triggers, jobs and steps, how to run each job locally, how to read a red run, and the branch protection of main that is applied.
 tags: [quality-gates, tooling, process, testing]
 keywords: [ci, continuous integration, pipeline, github actions, workflow, branch protection, required status check, bun audit, audit, red run]
 ---
@@ -31,7 +31,7 @@ The `schedule` trigger runs only from the default branch.
 
 ### Job `ci`
 
-The job id and the job name are both `ci`. The later branch protection requires this name, so
+The job id and the job name are both `ci`. The branch protection requires this name, so
 do not rename the job.
 
 Setup steps, in this order:
@@ -71,8 +71,8 @@ to reach the npm registry.
 
 ## The audit is not a required check
 
-The job `audit` fails on a finding, but it is not a required check once branch protection is
-possible; the job `ci` is. A new vulnerability in a third-party package then does not block an
+The job `audit` fails on a finding, but it is not a required check; the job `ci` is the only
+required check. A new vulnerability in a third-party package does not block an
 unrelated change, and the daily run still shows it. A red `audit` is named in the delivery
 report and does not block the pull request.
 
@@ -106,20 +106,25 @@ while the steps `typecheck` and `test` succeed.
 
 ## Branch protection of `main`
 
-The protection is not applied. On a private repository without GitHub Pro, GitHub refuses it
-with HTTP 403. This section describes the protection that applies once GitHub allows it.
+The protection is applied. GitHub reads it back (`gh api repos/lorenzh/pulk/branches/main/protection`)
+with these settings:
 
-Settings:
-
-- Required status check `ci`. The check name `ci` is the name of the job `ci`.
+- Required status check `ci`, bound to GitHub Actions (`app_id` 15368, which GitHub set because
+  the command omits it). The check name `ci` is the name of the job `ci`.
 - Branches must be up to date before merging.
 - Force pushes to `main` and deletion of `main` are blocked.
-- No required pull request reviews.
-- The protection applies to administrators. Direct pushes to `main` are then rejected for the
-  owner too. In effect, every change needs a pull request, because `ci` runs only there.
+- The protection binds administrators (`enforce_admins`).
 - `audit` is not required.
 
-The command (not executed: HTTP 403 on 2026-11-28):
+These settings are not set: no required pull request reviews, no push restrictions, no linear
+history, no required conversation resolution, no required signatures.
+
+A direct push to `main` is rejected unless the job `ci` already passed on that exact commit. `ci` runs only for pull requests and for pushes to `main`, so in practice every change needs a pull request. The protection binds administrators too.
+
+Because branches must be up to date, a pull request whose `main` has moved cannot be merged until the owner updates the branch and the new `ci` run is green.
+
+The command ran unchanged on 2026-11-28 against this repository, when it was still named
+`pulk-new`. GitHub accepted it and the readback matched. Run it again to restore the protection:
 
 ```text
 gh api -X PUT repos/lorenzh/pulk/branches/main/protection --input - <<'JSON'
@@ -127,17 +132,8 @@ gh api -X PUT repos/lorenzh/pulk/branches/main/protection --input - <<'JSON'
 JSON
 ```
 
-The owner, or an agent the owner instructs, runs this command as soon as the repository is
-public or on GitHub Pro. Check the first run with
-`gh api repos/lorenzh/pulk/branches/main/protection`.
+Check the result with `gh api repos/lorenzh/pulk/branches/main/protection`.
 
-Until then:
+Only the human merges. An agent never merges.
 
-- The owner merges only when the job `ci` is green.
-- Only the human merges. An agent never merges.
-
-Follow-up issue: #14
-
-The issue "Enable branch protection for main" tracks the protection. It carries the command,
-the trigger condition (public repository or GitHub Pro) and the dependency on #6. `Closes #6`
-closes the issue of the CI change; the protection half is tracked in #14.
+Tracking: issue #14 (closed 2026-11-28) tracked the protection; it carried the command and the trigger condition. `Closes #6` closed the issue of the CI change; the protection half was tracked in #14.
