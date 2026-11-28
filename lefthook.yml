@@ -9,9 +9,10 @@ pre-commit:
 pre-push:
   jobs:
     - name: typecheck
-      # tsc fails with TS18003 when the repo has no TypeScript file yet.
+      # tsc fails with TS18003 when it finds no input file. The condition mirrors `include` in
+      # tsconfig.json and must change with it.
       skip:
-        - run: test -z "$(git ls-files '*.ts' '*.tsx')"
+        - run: test -z "$(git ls-files 'apps/*.ts' 'apps/*.tsx' 'apps/*.mts' 'apps/*.cts' 'packages/*.ts' 'packages/*.tsx' 'packages/*.mts' 'packages/*.cts')"
       run: bun run typecheck
     - name: test
       run: bun test --pass-with-no-tests

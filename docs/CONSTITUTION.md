@@ -83,7 +83,7 @@ Screens, Klick-Dummy), read with the Artifact tool before building UI.
 | Dependencies    | `bun audit`                                                                                                                                                                                 | under 5 s, needs the network | interview 2026-11-28, change 004                                                   |
 
 CI runs on GitHub Actions: the workflow `CI` runs the job `ci` with the steps `check`, `typecheck` and `test` on every pull request and every push to `main`; the workflow `Audit` runs the job `audit` on every pull request and daily. Lefthook runs Biome on `pre-commit` (not on Markdown). On `pre-push` it runs
-`bun run typecheck`, skipped while git tracks no `.ts` or `.tsx` file, and
+`bun run typecheck`, skipped while git tracks no `.ts`, `.tsx`, `.mts` or `.cts` file under `apps` or `packages`, and
 `bun test --pass-with-no-tests`.
 
 - Baseline runs commands the affected change can break, at the pre-change commit.
@@ -237,3 +237,4 @@ remain in the change record. After approval, act within the policy already appro
 | 2026-11-28 | K2: section 6, PR requirements and cadence                        | The `ci` job must be green before ready, a red `audit` job is reported, branch protection is applied when possible, and publication records each CI job (change 006) | Lorenz Hilpert |
 | 2026-11-28 | K3: section 6, PR requirements                                    | The row states what the applied branch protection guarantees and no longer says it is pending (change 017)                                                           | Lorenz Hilpert |
 | 2026-11-28 | K4: section 6, PR requirements                                    | A change reaches `main` only through a pull request with a green `ci`, and no approval is required (change 019)                                                      | Lorenz Hilpert |
+| 2026-11-28 | K5: section 4, typecheck skip condition                           | The typecheck skip condition mirrors `include` in `tsconfig.json` (change 003)                                                                                       | Lorenz Hilpert |
