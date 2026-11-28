@@ -82,10 +82,10 @@
 | 9   | Summary gaps                                                                      | Summary rewritten                                                                                                                                   |
 
 **Focused spec recheck:** at `3613fff` (Opus 5.5, the same fallback): not-ready on one regression (the summary and P4 cited a constitution rule about agents changing the protection that does not exist); findings 1 to 9 otherwise resolved; the regression and four non-blocking gaps (the initial commit, the state after a restore, a second implementer attempt, two summary nits) were corrected afterwards. The one permitted recheck is used.
-**Gate state:** pending publication
-**Presented version:** recorded in `log.md`
-**Publication evidence:** recorded in `log.md`
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `57a6761`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/21, head `57a6761`, target `main`, draft; `gh pr view`; 0/3 failed attempts
+**Approved by:** Lorenz Hilpert on 2026-11-28, version `57a6761`; the approval authorizes the one command of P1 and the restore command of P5.
 
 ## Execution decisions
 
