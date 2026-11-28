@@ -15,7 +15,7 @@ Closes #26
   - Das Issue nennt die Bereichsdatei, statt die Screens zu beschreiben, und verlinkt sie, sobald sie existiert; die übrigen Abschnitte des Issue-Formulars bleiben.
   - Bei der Spec-Freigabe bestätigst du, dass die Screens final sind.
   - Bereit zur Umsetzung ist ein Feature erst, wenn seine Screens auf `main` liegen oder auf dem Branch seiner Änderung im freigegebenen Stand der Spec.
-- Constitution (Ergänzung K5):
+- Constitution (Ergänzung K6):
   - Abschnitt 2 nennt `docs/design-system.md`, `docs/design/` und `docs/screens/` als Quelle für das UI-Design. Der Ablauf für Screens bleibt in `CLAUDE.md`. Die Artifacts sind nur noch der Ort der Design-Arbeit.
   - Regel 6 verweist auf `docs/design-system.md`.
   - Abschnitt 8 bekommt eine Zeile.
@@ -24,7 +24,7 @@ Closes #26
 - Unverändert: Code, Workflows, die Artifacts selbst, `docs/architecture.md` (die sieben Bot-Zustände bleiben; `loading` ist nur eine Anzeige, kein Zustand).
 - Bitte prüfen:
   - der Ablauf für Screens pro Feature (P5);
-  - der K5-Text (P6);
+  - der K6-Text (P6);
   - dass Biome `docs/design/` auslässt (P2);
   - der Status „target state“ für `docs/design-system.md` (P3);
   - die Einordnung als „kleine Änderung“ (Kopf der Spec).
