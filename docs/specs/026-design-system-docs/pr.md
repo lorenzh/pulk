@@ -31,20 +31,46 @@ Closes #26
 
 ## Status
 
-Draft: the contract waits for Spec approval by Lorenz Hilpert. Nothing outside the change folder has changed yet.
+Delivered, ready for the owner's merge. The contract was approved by Lorenz Hilpert on 2026-11-28 at `2b77e52`.
 
 - Contract: [docs/specs/026-design-system-docs/task.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/026-design-system-docs/task.md#minor-lane-approval-contract)
+- Review: [docs/specs/026-design-system-docs/review.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/026-design-system-docs/review.md)
 - Log: [docs/specs/026-design-system-docs/log.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/026-design-system-docs/log.md)
 
-## Checks so far
+## What changes
 
-- Cold spec challenge (requested Fable 5.2, unavailable because of its usage limit; effective Opus 5.5 as the agreed fallback): not-ready at `7995d75`, 5 blocking and 12 non-blocking findings, all resolved.
-- Focused recheck at `2b515ce` (Opus 5.5): one blocking finding (a grep in criterion 3) and six non-blocking ones, all corrected.
-- Cross-family rule not met: every worker is an Anthropic model, in separate contexts.
+- `docs/design-system.md` (new, English): principles, all 64 color tokens per theme, the bot states with English and German words, typography, sizes, language, logo, avatars, 28 icons, motion, and the 33 components with structure and an HTML example. Status: target state.
+- `docs/design/` (new): `tokens.json` and `bundle.css`, byte-identical to Design System artifact version `1795899304-43e7`; `tokens.css`, generated from `tokens.json` in the format of proposal P1.
+- `docs/screens/README.md` (new): the format of a feature's screen file. No screens yet.
+- `CLAUDE.md`: the section "Design references" becomes "Design": build from `docs/`; screens enter per feature; the artifacts are where design work happens; the rules that shape the code.
+- `docs/CONSTITUTION.md`: amendment K6 (section 2 row and sentence, rule 6, section 8 row).
+- `docs/README.md` and `docs/code-conventions.md` point to the new documents.
+- `biome.json`: `docs/design` is excluded, so the copies stay byte-identical.
+
+## Tasks
+
+Task 01, Put the design system into the repository: done in attempt 1 of 3 (commit `732af44`), verified by a separate verifier with its own scripts.
+
+- Criteria 1 and 2: both copies `cmp`-equal to the snapshot; the verifier's own generator from the P1 text reproduces `tokens.css` byte for byte.
+- Criterion 3: 33 component headings, 243 class selectors with 0 misses (token-aware match), 64 color rows, 8 state rows, 28 icons with path data, the `globals.css` block equal to the source; five components compared with their German guides.
+- Criteria 4 to 10: Biome skips `docs/design`; `bun run check` exit 0; only the 10 allowed files changed; every "artifact" hit judged; 42 relative links resolve; frontmatter and findability checked.
 
 ## Execution decisions
 
 1. The branch is `ccr-9773bbea-czu6mt` instead of `026-design-system-docs`, because the cloud session's harness allows pushes only to that branch. The change folder keeps the name `docs/specs/026-design-system-docs`.
+2. The amendment is numbered K6, not K5: change 003 (#23) took K5 and reached `main` after the Spec approval. The content is unchanged.
+
+## Review
+
+Branch review cycle 1 of 3: **approve with suggestions**, 2 can-fix findings (collected in #32), 5 suspicions without proof discarded. Cross-family rule not met: every worker is an Anthropic model (implementer and verifier Opus 5.5, self-reported), in separate contexts.
+
+- Head gates: `bun run check` exit 0; `bunx lefthook run pre-push --force` exit 0; `bun audit` exit 0.
+- Cold spec challenge (requested Fable 5.2, unavailable; effective Opus 5.5 as the agreed fallback): not-ready at `7995d75`, all findings resolved; focused recheck at `2b515ce`, corrected.
+
+Notes for the merge:
+
+- The design system's `tokens.json` still carries three older notes that disagree with its README and stylesheet (chat line height 24 vs 22px, message gap 32 vs 22px, `idle` mark "cursor bar" vs "large grey dot"). The documents copy each source as written; the fix belongs in the artifact and a later copy.
+- After "ready", delivery pushes one record-only commit (the Delivery row of `log.md`). It starts a new run; wait for it before merging.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
