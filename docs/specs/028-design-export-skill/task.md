@@ -11,7 +11,7 @@ Lane triage: constitution section 5 forces the full lane for public or shared co
 
 The Spec approver may demand the full lane; it would add a plan, an independent plan review and a separate branch review pass.
 
-**Status:** approved, in implementation
+**Status:** done
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended by changes 003, 004, 006, 007, 017, 019 and 026 (`621ddb4`)
 **Complexity:** medium. It introduces a pattern (the first workspace, the first dependencies) and spans a package, a skill and documents. The main session rates it, because the minor lane has no plan.
@@ -546,5 +546,5 @@ Branch review cycle 1, full report in [review.md](review.md).
 **Checked state:** head `68af73c7a9880a9663150f872e479c419b9210c5` plus the staged implementation (blobs in the Verify log); committed afterwards as the task commit
 **Passes:** criteria 1–11 and 13 met in attempt 1 of 3
 **Head gates:** `bun run check` exit 0; `bun run typecheck` exit 0; `bun test` exit 0; `bunx lefthook run pre-push --force` exit 0; `bun audit` exit 0 (50 packages, no vulnerabilities)
-**Criterion 12:** pending: observed at delivery after ready (K7)
-**Delivery disposition:** pending delivery by the main session
+**Criterion 12:** met. After "ready" (K7), on head `375bd51`, job `ci` success (run 46199359492; the typecheck step ran `tsc --noEmit`, 44 tests passed) and job `audit` success (run 46199359397), read with the GitHub MCP tools
+**Delivery disposition:** ready (main session; pull request #35 marked ready after the local gates and the review, then CI green)

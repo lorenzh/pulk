@@ -39,20 +39,48 @@ Closes #28
 
 ## Status
 
-Draft: the contract waits for Spec approval by Lorenz Hilpert. Nothing outside the change folder has changed yet.
+Delivered and marked ready after the local gates and the review (constitution K7). The contract was approved by Lorenz Hilpert on 2026-11-28 at `28910cc`. CI runs now; the job `ci` must be green before the merge.
 
 - Contract: [docs/specs/028-design-export-skill/task.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/028-design-export-skill/task.md#minor-lane-approval-contract)
+- Review: [docs/specs/028-design-export-skill/review.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/028-design-export-skill/review.md)
 - Log: [docs/specs/028-design-export-skill/log.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/028-design-export-skill/log.md)
 
-## Checks so far
+## What changes
 
-- Cold spec challenge (requested Fable 5.2, unavailable because of its usage limit; effective Opus 5.5 as the agreed fallback): not-ready at `733f425`, 5 blocking and 7 non-blocking findings, all resolved. Its experiments showed that route abort alone lets WebSocket and WebRTC traffic out; the contract now uses settings that blocked all of it.
-- Focused recheck at `ac34947` (Opus 5.5): ready; the sandbox was run exactly as written with 0 network hits; seven non-blocking notes corrected.
-- Cross-family rule not met: every worker is an Anthropic model, in separate contexts.
+- `packages/design-export` (`@pulk/design-export`, new, the first workspace): a CLI with `tokens-css`, `render` and `copy`, a hand-written HTML tokenizer, the class map of 114 entries, the offline browser sandbox, 44 unit tests (functions 100 %, lines 99.39 %), and a README.
+- `.claude/skills/exporting-design/SKILL.md` (new): the workflows "Export screens" and "Sync the design system".
+- Dependencies: `zod` 4.6.7 and `playwright-core` 1.63.0, pinned exactly; `bun audit` clean.
+- `bunfig.toml`: `src/sandbox.ts` and `src/cli.ts` left out of coverage (wiring, rule 19).
+- `CLAUDE.md`: the two sentences about "no package" and the typecheck, and the skill sentence in the section Design.
+- `docs/architecture.md` (a matrix row and "Development tools"), `docs/tech-stack.md` (Zod and Playwright in use), `docs/code-conventions.md` (the scoped exception for dynamic code), `docs/screens/README.md` and `docs/design-system.md` (pointers; the first gap of #32 is closed).
+
+## Tasks
+
+Task 01: done in attempt 1 of 3 (commit `375bd51`), verified by a separate verifier with its own scripts.
+
+- Criteria 1, 2, 5 and 13: unit tests written first (red runs recorded); `tokens-css` output `cmp`-equal to `docs/design/tokens.css`; the class map equals the approved input.
+- Criterion 3: the verifier rendered 7 further desktop screens from all areas: no template remains, every class is defined in `bundle.css`, every selector returned a region.
+- Criterion 4: the verifier's own TCP and UDP listeners got 0 hits from fetch, WebSocket, beacon, EventSource, WebRTC, image, XHR, iframe, popup, worker and navigation; the endless loop ended with the timeout error after 11.9 s.
+- Criterion 7: the trial export of three sign-in screens worked; four gaps it found went into the skill.
+- Criteria 8 to 11: pins, lockfile, audit, gates and documentation checked; typecheck now runs.
 
 ## Execution decisions
 
-1. The branch is `ccr-9773bbea-czu6mt` instead of `028-design-export-skill`, because the cloud session's harness allows pushes only to that branch. The change folder keeps the name `docs/specs/028-design-export-skill`.
+1. The branch is `ccr-9773bbea-czu6mt` instead of `028-design-export-skill` (harness).
+2. Delivery follows K7 (change 029, merged into `main` after the Spec approval): ready after local gates and review; CI then.
+3. The skill does not spell the owner's real name: it names the replacements by role and points to P7 of the contract for the exact strings; the order is full name, address, handle, first name, so the address does not become `Sam@example.com`. Please confirm.
+
+## Review
+
+Branch review cycle 1 of 3: **approve with suggestions**, 3 can-fix findings in error messages plus one record note (collected in #37), 8 suspicions without proof discarded, no sandbox escape found. Cross-family rule not met: every worker is an Anthropic model (implementer and verifier Opus 5.5, self-reported), in separate contexts.
+
+- Head gates: `bun run check`, `bun run typecheck`, `bun test` (44 pass), `bunx lefthook run pre-push --force` (typecheck ran) and `bun audit`, all exit 0.
+- Cold spec challenge (requested Fable 5.2, unavailable; effective Opus 5.5 as the agreed fallback): not-ready at `733f425`, all findings resolved; focused recheck at `ac34947`: ready.
+
+Notes for the merge:
+
+- This is the first workspace: from now on CI runs the typecheck instead of skipping it.
+- After "ready", delivery pushes one record-only commit (the Delivery row of `log.md`); wait for its `ci` run before merging.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
