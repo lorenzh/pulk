@@ -2,8 +2,8 @@
 
 **Origin:** minor-lane request (issue #11, https://github.com/lorenzh/pulk/issues/11)
 **Path:** normal (minor lane, not fast) — more than two files and a constitution amendment. Lane triage (constitution section 5): documents, two issue forms and one workflow comment; no public or shared contract, auth, data, migration, concurrency or money is touched and no gate is lowered, so rule 14 needs no ADR. One rule gains a clause (rule 13), which is a permanent policy decision of the owner.
-**Status:** approved, implementing
-**Verify attempts:** 0 / 3
+**Status:** verified, delivering
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K7 (`ee296b2`)
 **Complexity:** low — wording and small additions in about twelve files, no logic; the main session rates it because the minor lane has no plan
 **Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** standard (Opus 5.5)
@@ -115,19 +115,19 @@ The files above except `docs/specs/`, plus `docs/specs/011-docs-naming-gaps/` (t
 
 ## Acceptance criteria
 
-- [ ] 1. Naming (P1): `git grep -n -i -E "daemon.{1,3}hub (protocol|messages)|pulk protocol design" -- . ':!docs/specs'` returns nothing; "pulk protocol" appears in `docs/architecture.md` and `docs/README.md`; the section title "Daemon–hub connection" remains.
-- [ ] 2. Terms (P2): `docs/architecture.md` defines workspace, app, library and package once; `git grep -n -i "workspace" -- CLAUDE.md docs/code-conventions.md docs/templates/package-readme.md` shows each use consistent with the definitions; every line of those files and of `docs/architecture.md` containing "package" is listed with a verdict (npm package or fixed phrase, or changed).
-- [ ] 3. ADR README (P3, P4): contains the frontmatter sentence; its quotation of rule 14 equals the constitution's rule 14 text.
-- [ ] 4. Rule 14 (P4) names `docs/security.md` open points; exactly the P1 and P4 changes, with the Source suffix; the full new rule 14 text is checked word by word against old text plus P1 and P4.
-- [ ] 5. Rule 13 (P5): the sentence is present verbatim, the Source cell appends the change; no other word of rule 13 changes (`git diff` for the row shows only the added sentence and source).
-- [ ] 6. Rule 9 (P6): the clause is replaced by the two sentences; the other sentences of rule 9 are identical.
-- [ ] 7. Forms (P7): `Bun.YAML.parse` of each form succeeds; `bug_report.yml` has `required: true` on `happened` and `steps` only; `feedback.yml` on `feedback` only; `planned_work.yml` is unchanged.
-- [ ] 8. "PR mode" (P12) and section 4 (P10): the row carries the branch-authority sentence; section 4's CI and Lefthook sentences are separate paragraphs with unchanged words (the two paragraphs, joined with all whitespace collapsed, equal the old line; a blank line precedes "Lefthook runs").
-- [ ] 9. `docs/ci.md` (P8, P12): the local-run table has the Step column; each sentence of P8 and the rename sentence exists; frontmatter intact; `managing-docs` script `query -t <one of its tags>` and `query -k <one of its keywords>` still list the file.
-- [ ] 10. `ci.yml` (P9): `git diff` shows only the added comment lines; the file parses as YAML and equals the old file apart from comments.
-- [ ] 11. Section 8 (P11, K8): the prefix sentence precedes the table; one K8 row dated 2026-11-28 with approver Lorenz Hilpert, naming rules 9, 13, 14, 20, "PR mode", the section 5 disqualifiers line, section 4 and section 8; sources of changed rules say "change 011".
-- [ ] 12. Documentation (rule 12; final): `docs/README.md` index lines and `docs/architecture.md` remain correct; every relative link of the changed Markdown files resolves; `bun run fix` leaves `git diff` unchanged, `bun run check` and `bunx lefthook run pre-push --force` exit 0.
-- [ ] 13. Scope: outside `docs/specs/011-docs-naming-gaps/`, only the files listed under "Files this task may change" differ from `ee296b2` (`git diff --name-status ee296b2`).
+- [x] 1. Naming (P1): `git grep -n -i -E "daemon.{1,3}hub (protocol|messages)|pulk protocol design" -- . ':!docs/specs'` returns nothing; "pulk protocol" appears in `docs/architecture.md` and `docs/README.md`; the section title "Daemon–hub connection" remains.
+- [x] 2. Terms (P2): `docs/architecture.md` defines workspace, app, library and package once; `git grep -n -i "workspace" -- CLAUDE.md docs/code-conventions.md docs/templates/package-readme.md` shows each use consistent with the definitions; every line of those files and of `docs/architecture.md` containing "package" is listed with a verdict (npm package or fixed phrase, or changed).
+- [x] 3. ADR README (P3, P4): contains the frontmatter sentence; its quotation of rule 14 equals the constitution's rule 14 text.
+- [x] 4. Rule 14 (P4) names `docs/security.md` open points; exactly the P1 and P4 changes, with the Source suffix; the full new rule 14 text is checked word by word against old text plus P1 and P4.
+- [x] 5. Rule 13 (P5): the sentence is present verbatim, the Source cell appends the change; no other word of rule 13 changes (`git diff` for the row shows only the added sentence and source).
+- [x] 6. Rule 9 (P6): the clause is replaced by the two sentences; the other sentences of rule 9 are identical.
+- [x] 7. Forms (P7): `Bun.YAML.parse` of each form succeeds; `bug_report.yml` has `required: true` on `happened` and `steps` only; `feedback.yml` on `feedback` only; `planned_work.yml` is unchanged.
+- [x] 8. "PR mode" (P12) and section 4 (P10): the row carries the branch-authority sentence; section 4's CI and Lefthook sentences are separate paragraphs with unchanged words (the two paragraphs, joined with all whitespace collapsed, equal the old line; a blank line precedes "Lefthook runs").
+- [x] 9. `docs/ci.md` (P8, P12): the local-run table has the Step column; each sentence of P8 and the rename sentence exists; frontmatter intact; `managing-docs` script `query -t <one of its tags>` and `query -k <one of its keywords>` still list the file.
+- [x] 10. `ci.yml` (P9): `git diff` shows only the added comment lines; the file parses as YAML and equals the old file apart from comments.
+- [x] 11. Section 8 (P11, K8): the prefix sentence precedes the table; one K8 row dated 2026-11-28 with approver Lorenz Hilpert, naming rules 9, 13, 14, 20, "PR mode", the section 5 disqualifiers line, section 4 and section 8; sources of changed rules say "change 011".
+- [x] 12. Documentation (rule 12; final): `docs/README.md` index lines and `docs/architecture.md` remain correct; every relative link of the changed Markdown files resolves; `bun run fix` leaves `git diff` unchanged, `bun run check` and `bunx lefthook run pre-push --force` exit 0.
+- [x] 13. Scope: outside `docs/specs/011-docs-naming-gaps/`, only the files listed under "Files this task may change" differ from `ee296b2` (`git diff --name-status ee296b2`).
 
 ## Baseline commands for this surface
 
@@ -147,3 +147,66 @@ The files above except `docs/specs/`, plus `docs/specs/011-docs-naming-gaps/` (t
 The verifier writes both verdicts, appends the log row, commits the changed files, this task file, `log.md`, `review.md` and `pr.md`, and delivers (one-task lane).
 
 - **Message:** `011-docs-naming-gaps task 01: Clarify naming and small gaps in the project documentation`
+
+## Verify log
+
+Attempt 1 of 3 · verifier: Opus 5.5 (native Agent tool, cold context) · 2026-11-28 · base `ee296b2`, working tree on `50cd0cb`.
+
+| #   | Result | Command                                                                                                                                                                                      | Short output                                                                                                                                                               |
+| --- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | pass   | the grep of criterion 1; `grep -n "pulk protocol" docs/architecture.md docs/README.md`                                                                                                       | grep exit 1, no line; "pulk protocol" at architecture.md 32, 56, 63, 128 and README.md 39; `## Daemon–hub connection` at architecture.md 126                               |
+| 2   | pass   | `grep -n -i package` on the four files; the `git grep` of criterion 2                                                                                                                        | one "Terms:" paragraph (architecture.md 95); the per-line verdicts are below; CLAUDE.md line 50 fixed by the verifier (see below)                                          |
+| 3   | pass   | script: whitespace-collapsed `> ` lines of `docs/adr/README.md` versus the rule 14 cell                                                                                                      | `true`; frontmatter sentence at adr/README.md 29                                                                                                                           |
+| 4   | pass   | script: rule 14 at `ee296b2` with the P1 and P4 replacements versus the new cell; Source cell                                                                                                | rule `true`; Source = old + `; change 011` `true`                                                                                                                          |
+| 5   | pass   | script: rule 13 at `ee296b2` with the P5 sentence inserted after the exception sentence; Source cell                                                                                         | rule `true`; Source = old + `; proposal approved with change 011` `true`                                                                                                   |
+| 6   | pass   | script: rule 9 at `ee296b2` with the old clause replaced by the P6 sentences; Source cell                                                                                                    | old clause found `true`; rule `true`; Source `true`; rules 1 to 20 other than 9, 13, 14, 20 unchanged                                                                      |
+| 7   | pass   | script with `Bun.YAML.parse` on the three forms; byte compare of `planned_work.yml` with `ee296b2`                                                                                           | all parse; required: bug_report `["happened","steps"]`, feedback `["feedback"]`; planned_work unchanged `true`                                                             |
+| 8   | pass   | script on the "PR mode" cell and on section 4                                                                                                                                                | PR mode = old + P12 sentence `true`, Source `true`; joined paragraphs equal the old line `true`; blank line before "Lefthook runs" `true`                                  |
+| 9   | pass   | `grep -n` of the P8 terms in `docs/ci.md`; `gh issue view 6/14/19`; managing-docs script `query -t quality-gates --root docs` and `query -k "branch protection" --root docs`                 | Step column at 66 to 71; sentences at 61, 70, 76 to 77, 94, 96, 127, 149, 177; issues all CLOSED, nouns match the titles; frontmatter unchanged; both queries list `ci.md` |
+| 10  | pass   | `git diff ee296b2 -- .github/workflows/ci.yml`; script comparing the parsed old and new file                                                                                                 | one added comment line; parsed equal `true`                                                                                                                                |
+| 11  | pass   | `git diff ee296b2 -- docs/CONSTITUTION.md`                                                                                                                                                   | prefix sentence above the table; one K8 row, 2026-11-28, Lorenz Hilpert, with the named scope; Source cells of rules 9, 13, 14, 20 and PR mode name change 011             |
+| 12  | pass   | `sed -n 13,30p docs/README.md`; link script on the eight changed Markdown files; `git diff \| sha1sum` before and after `bun run fix`; `bun run check`; `bunx lefthook run pre-push --force` | index lines still correct; 19 relative links, 0 broken; hash unchanged; check exit 0 ("No fixes applied"); pre-push exit 0                                                 |
+| 13  | pass   | `git diff --name-status ee296b2`                                                                                                                                                             | nine files outside the change folder, all on the allowed list                                                                                                              |
+
+Also: `bun audit` exit 0 ("No vulnerabilities found"); `origin/main` is `ee296b2`, the branch is up to date with it.
+
+**Criterion 2, lines with "package":**
+
+| File                               | Line          | Use                                                                   | Verdict                                        |
+| ---------------------------------- | ------------- | --------------------------------------------------------------------- | ---------------------------------------------- |
+| `docs/architecture.md`             | 44 to 109     | `packages/<name>` paths and the matrix rows                           | path, not the term                             |
+| `docs/architecture.md`             | 91            | "depend on an npm package"                                            | npm package                                    |
+| `docs/architecture.md`             | 95            | "Terms: … A package is an npm package …"                              | changed (definition)                           |
+| `docs/architecture.md`             | 113, 114, 116 | "an import of a package", `package.json`                              | npm package; file name                         |
+| `docs/architecture.md`             | 117, 120      | "deep import by package name"; "a folder named `packages`"            | npm package; path                              |
+| `docs/architecture.md`             | 123, 124      | "Every package that a workspace imports", `package.json`              | npm package; file name                         |
+| `docs/architecture.md`             | 128, 131      | "the package `@pulk/protocol`"; `packages/protocol`                   | changed (npm package); path                    |
+| `docs/architecture.md`             | 197           | `packages/protocol`                                                   | path                                           |
+| `CLAUDE.md`                        | 13            | "package manager"                                                     | npm package (tool name)                        |
+| `CLAUDE.md`                        | 24, 40        | `packages/<name>`, `packages`                                         | path                                           |
+| `CLAUDE.md`                        | 30, 33        | root `package.json`                                                   | file name; line 30 changed (terms added)       |
+| `CLAUDE.md`                        | 50            | "Every package has a developer `README.md`"                           | changed by the verifier to "Every workspace"   |
+| `docs/code-conventions.md`         | 13            | `packages/*`                                                          | path                                           |
+| `docs/code-conventions.md`         | 21            | "Code outside a package … that package's `exports` in `package.json`" | npm package (exports of the workspace package) |
+| `docs/code-conventions.md`         | 46            | "public interface of the package"                                     | npm package (wording of rule 19)               |
+| `docs/code-conventions.md`         | 73            | "by its package name"; `packages/`                                    | npm package; path                              |
+| `docs/templates/package-readme.md` | 4, 18, 36     | "the package" in placeholders                                         | npm package `@pulk/{{name}}` (the title)       |
+| `docs/templates/package-readme.md` | 22, 32        | "Add the package to the `dependencies`"; `package.json`               | npm package; file name                         |
+
+The "workspace" lines of the `git grep` (CLAUDE.md 9, 24, 26, 30, 31, 32; code-conventions.md 6, 20, 73, 77; package-readme.md 10, 22, 25, 47) each name a directory under `apps/*` or `packages/*`, or the `workspace:*` protocol, and agree with the definitions.
+
+**Verifier fix (attempt 1):** `CLAUDE.md` line 50 read "Every package has a developer `README.md`", a sentence about every directory under `apps/*` and `packages/*`. P2 demands "workspace" there, so the verifier changed it to "Every workspace has a developer `README.md`". No other edit by the verifier.
+
+## Task review
+
+**Verdict: pass.**
+
+- Rules: rule 1 (English) holds in every changed file; rule 5 holds (`bun run check` exit 0, `bun run fix` changes nothing); rule 7 holds (no hook skipped); rule 9 does not apply to a documentation change and the executable observations are in the Verify log; rule 12 is criterion 12 and passes; rule 14 needs no ADR (no gate lowered); rule 18: the frontmatter of every changed document is unchanged and `docs/ci.md` is still found by a tag and a keyword.
+- Surface: only the files and lines that P1 to P12 name changed (criterion 13; the constitution script shows no other rule cell changed). The workflow change is one comment; the parsed workflow is equal.
+- Meaning: rule 9 keeps its obligation and only gains a grammatical subject; rule 13 gains exactly the approved P5 sentence; rule 14 widens only by the approved open points of `docs/security.md`; rule 20 and the disqualifiers line change only the protocol's name; "PR mode" gains exactly the approved P12 sentence. No wording changes a rule beyond the contract.
+- Completeness: all sixteen open items of issue #11 are handled (item 17 kept with the rename sentence, as P12 decides); items 9 and 15 were resolved before.
+- Legibility: the new sentences are short and use the defined terms.
+
+## Outcome
+
+Task 01 is verified at attempt 1 of 3 (one verifier fix in `CLAUDE.md` under P2), the task review passes, and the branch review (`review.md`, cycle 1) is `approve` with no finding. Execution decisions: none. Next: deliver per constitution section 6 and K7.

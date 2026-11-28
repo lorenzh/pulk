@@ -58,25 +58,25 @@ in-progress run of the same pull request. A skipped run of a draft pull request 
 
 ### Job `audit`
 
-The job `audit` runs the same three setup steps, then `bun audit`. It fails when `bun audit`
+The check name of the job `audit` is its job id, `audit`, because the job sets no `name:`. The job runs the same three setup steps, then `bun audit`. It fails when `bun audit`
 exits non-zero. `bun audit` does this for a finding of any severity, and it needs the network
 to reach the npm registry.
 
 ## Run the jobs locally
 
-| Job     | Command                         | Note                                                                                                 |
-| ------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `ci`    | `bun run check`                 | Lint and format check, including Markdown and YAML                                                   |
-| `ci`    | `bun run typecheck`             | Only when git tracks such a `.ts`, `.tsx`, `.mts` or `.cts` file; otherwise `tsc` fails with TS18003 |
-| `ci`    | `bun test --pass-with-no-tests` | Passes when no test file exists                                                                      |
-| `audit` | `bun audit`                     | Needs the network; fails for a finding of any severity                                               |
+| Job     | Step                                 | Command                         | Note                                                                                                                             |
+| ------- | ------------------------------------ | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `ci`    | `check`                              | `bun run check`                 | Lint and format check, including Markdown and YAML                                                                               |
+| `ci`    | `typecheck`                          | `bun run typecheck`             | Only when git tracks such a `.ts`, `.tsx`, `.mts` or `.cts` file; otherwise `tsc` fails with TS18003 (`tsc` finds no input file) |
+| `ci`    | `test`                               | `bun test --pass-with-no-tests` | Passes when no test file exists                                                                                                  |
+| `audit` | Run bun audit (the step has no name) | `bun audit`                     | Needs the network; fails for a finding of any severity                                                                           |
 
 ## The audit is not a required check
 
 The job `audit` fails on a finding, but it is not a required check; the job `ci` is the only
 required check. A new vulnerability in a third-party package does not block an
 unrelated change, and the daily run still shows it. A red `audit` is named in the delivery
-report and does not block the pull request.
+report (the final report of the pull request body, `pr.md`) and does not block the pull request.
 
 ## Action references and the tag risk
 
@@ -91,9 +91,9 @@ consequence: a moved or compromised tag runs in the pipeline at once.
 - A pull request with a merge conflict starts no run. Resolve the conflict first.
 - While the pull request is a draft, the run is skipped: the job condition is false.
 - The runs start when the pull request is marked ready (event `ready_for_review`).
-- Delivery pushes a record-only commit after the pull request is marked ready. This commit
+- Delivery pushes a record-only commit (a commit that changes only the records of the change folder, `log.md`, `task.md` and `pr.md`, and no other file) after the pull request is marked ready. This commit
   starts a new run. The owner waits for that run before merging. The conclusions in the
-  delivery log are those of the delivered head commit, not of the record-only commit.
+  delivery log (the delivery row of `docs/specs/<NNN>-<slug>/log.md`) are those of the delivered head commit, not of the record-only commit.
 
 ## Draft pull requests
 
@@ -124,7 +124,7 @@ while the steps `typecheck` and `test` succeed.
 ## Branch protection of `main`
 
 The protection is applied. GitHub reads it back (`gh api repos/lorenzh/pulk/branches/main/protection`)
-with these settings:
+with these settings (the commands of this document name the repository `lorenzh/pulk`; a rename of the repository changes that name):
 
 - Pull requests are required for every change. The number of required approvals
   (`required_approving_review_count`) is 0.
@@ -146,7 +146,7 @@ the job `ci` and is up to date with `main`.
 
 Because no approval is required, the owner merges their own pull requests without an approval.
 
-Because branches must be up to date, a pull request whose `main` has moved cannot be merged until the owner updates the branch and the new `ci` run is green.
+Because branches must be up to date, a pull request whose `main` has moved cannot be merged until, after the pull request is ready, the owner updates the branch and the new `ci` run is green.
 
 ### Limits of the protection
 
@@ -174,4 +174,4 @@ History: the protection was first applied on 2026-11-28, when this repository wa
 `pulk-new`, without a pull request rule. Change 019 added the pull request rule the same day. The
 old command body is not kept here.
 
-Tracking: issue #14 (closed 2026-11-28) tracked the first protection; it carried the command and the trigger condition. `Closes #6` closed the issue of the CI change; the protection half was tracked in #14. Issue #19 tracked the pull request rule.
+Issues #6, #14 and #19 tracked the CI change, the first protection and the pull request rule; all are closed.

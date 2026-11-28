@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 pulk is a self-hosted platform for AI bots. A daemon on each machine starts coding agents (Claude Code, Codex, Cursor) over the Agent Client Protocol. A hub serves the web UI, which shows the bot list, the chat and a detail panel. Users pair machines with the hub, create bots on them and approve the commands a bot wants to run.
 
-The repository is a fresh monorepo skeleton. No package exists yet, so nothing below describes code architecture.
+The repository is a fresh monorepo skeleton. No workspace exists yet, so nothing below describes code architecture.
 
 ## Commands
 
@@ -23,13 +23,13 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 | Tests matching a name             | `bun test -t "name pattern"`          |
 | Add a dependency to one workspace | `bun add <pkg> --cwd packages/<name>` |
 
-`bun run typecheck` and `bun test` run by hand fail while the repo has no TypeScript file and no test file. Both pass once the first package has them. The `pre-push` hook is more lenient, see below.
+`bun run typecheck` and `bun test` run by hand fail while the repo has no TypeScript file and no test file. Both pass once the first workspace has them. The `pre-push` hook is more lenient, see below.
 
 ## Layout
 
-- `apps/*` holds deployable programs, `packages/*` holds shared libraries. Both are Bun workspaces declared in the root `package.json`.
+- `apps/*` holds deployable programs, `packages/*` holds shared libraries. Both are Bun workspaces declared in the root `package.json`: a workspace is any directory under `apps/*` or `packages/*`, an app is one under `apps/*`, a library one under `packages/*`.
 - Workspaces depend on each other with `"workspace:*"`.
-- One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so server code and packages have no build step; the web UI will be built with Vite.
+- One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so server code and libraries have no build step; the web UI will be built with Vite.
 - Dev tools are pinned to exact versions in the root `package.json`.
 
 ## Formatting and hooks
@@ -47,7 +47,7 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 - Artifacts live in `docs/specs/<NNN>-<slug>/`. The branch has the same name.
 - Every change needs a GitHub issue. Create it first if none exists. Its number is `<NNN>`.
 - Unit tests use `bun:test` and are written test-first.
-- Every package has a developer `README.md`. The last task of a change updates the READMEs and `docs/`.
+- Every workspace has a developer `README.md`. The last task of a change updates the READMEs and `docs/`.
 
 ## Documentation
 

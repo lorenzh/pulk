@@ -26,6 +26,7 @@ jobs:
           bun-version: 1.4.5
       - run: bun install --frozen-lockfile
       - name: check
+        # Run every step even when an earlier step failed, so one run reports all three results; a cancelled run stops.
         if: ${{ !cancelled() }}
         run: bun run check
       - name: typecheck
