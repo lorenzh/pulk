@@ -109,6 +109,8 @@ while the steps `typecheck` and `test` succeed.
 The protection is applied. GitHub reads it back (`gh api repos/lorenzh/pulk/branches/main/protection`)
 with these settings:
 
+- Pull requests are required for every change. The number of required approvals
+  (`required_approving_review_count`) is 0.
 - Required status check `ci`, bound to GitHub Actions (`app_id` 15368, which GitHub set because
   the command omits it). The check name `ci` is the name of the job `ci`.
 - Branches must be up to date before merging.
@@ -116,24 +118,43 @@ with these settings:
 - The protection binds administrators (`enforce_admins`).
 - `audit` is not required.
 
-These settings are not set: no required pull request reviews, no push restrictions, no linear
-history, no required conversation resolution, no required signatures.
+These settings are not set: no push restrictions, no dismissal of stale reviews, no required
+review from code owners, no required approval of the last push, no linear history, no required
+conversation resolution, no required signatures. There is no bypass list and no ruleset
+(`gh api repos/lorenzh/pulk/rulesets` returns `[]`).
 
-A direct push to `main` is rejected unless the job `ci` already passed on that exact commit. `ci` runs only for pull requests and for pushes to `main`, so in practice every change needs a pull request. The protection binds administrators too.
+A commit pushed to `main` without a pull request is rejected for everyone, administrators and the
+owner included. A change reaches `main` only through a pull request whose head commit has passed
+the job `ci` and is up to date with `main`.
+
+Because no approval is required, the owner merges their own pull requests without an approval.
 
 Because branches must be up to date, a pull request whose `main` has moved cannot be merged until the owner updates the branch and the new `ci` run is green.
 
-The command ran unchanged on 2026-11-28 against this repository, when it was still named
-`pulk-new`. GitHub accepted it and the readback matched. Run it again to restore the protection:
+### Limits of the protection
+
+- The protection does not decide who merges. Everyone with write access can merge a pull request
+  with a green `ci`. That an agent never merges is a rule of the [constitution](CONSTITUTION.md),
+  not a setting.
+- The owner's token can change the protection. Agents use the same token, and no setting prevents
+  that. A change may touch the protection only when its approved contract names it (constitution
+  section 7: no unrelated scope expansion).
+
+### Apply the protection
+
+The command replaces the whole protection, so it carries every setting, not only the one that
+changes. Before you run it, save the readback of
+`gh api repos/lorenzh/pulk/branches/main/protection`. After you run it, read the protection back
+with the same command and compare it with the saved readback.
 
 ```text
 gh api -X PUT repos/lorenzh/pulk/branches/main/protection --input - <<'JSON'
-{"required_status_checks":{"strict":true,"checks":[{"context":"ci"}]},"enforce_admins":true,"required_pull_request_reviews":null,"restrictions":null,"allow_force_pushes":false,"allow_deletions":false}
+{"required_status_checks":{"strict":true,"checks":[{"context":"ci"}]},"enforce_admins":true,"required_pull_request_reviews":{"required_approving_review_count":0},"restrictions":null,"allow_force_pushes":false,"allow_deletions":false}
 JSON
 ```
 
-Check the result with `gh api repos/lorenzh/pulk/branches/main/protection`.
+History: the protection was first applied on 2026-11-28, when this repository was still named
+`pulk-new`, without a pull request rule. Change 019 added the pull request rule the same day. The
+old command body is not kept here.
 
-Only the human merges. An agent never merges.
-
-Tracking: issue #14 (closed 2026-11-28) tracked the protection; it carried the command and the trigger condition. `Closes #6` closed the issue of the CI change; the protection half was tracked in #14.
+Tracking: issue #14 (closed 2026-11-28) tracked the first protection; it carried the command and the trigger condition. `Closes #6` closed the issue of the CI change; the protection half was tracked in #14. Issue #19 tracked the pull request rule.
