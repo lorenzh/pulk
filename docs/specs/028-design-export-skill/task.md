@@ -11,7 +11,7 @@ Lane triage: constitution section 5 forces the full lane for public or shared co
 
 The Spec approver may demand the full lane; it would add a plan, an independent plan review and a separate branch review pass.
 
-**Status:** spec pending approval
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended by changes 003, 004, 006, 007, 017, 019 and 026 (`621ddb4`)
 **Complexity:** medium. It introduces a pattern (the first workspace, the first dependencies) and spans a package, a skill and documents. The main session rates it, because the minor lane has no plan.
@@ -195,7 +195,7 @@ A tested command-line tool in `packages/design-export` does the mechanical part:
 - **Required human gate:** Spec approval by Lorenz Hilpert; no Plan.
 - **Publication:**
   - A draft PR to `main` before the Spec gate, with `Closes #28`, from `ccr-9773bbea-czu6mt` (execution decision 1).
-  - The one-task verifier writes the records and commits. The main session pushes and marks the same PR ready after the job `ci` of the head commit is green. A red `audit` job is named in the delivery report and does not block.
+  - The one-task verifier writes the records and commits. The main session pushes and marks the same PR ready once the local gates and the review have passed; CI starts then (constitution K7, change 029, see execution decision 2). The job `ci` must be green before the merge; a red `audit` job is named in the delivery report and does not block.
   - The agent never merges.
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts; terminal failure as in the header.
 
@@ -218,16 +218,17 @@ A tested command-line tool in `packages/design-export` does the mechanical part:
 | N7  | Facts in "Current state"                        | Corrected: totals across files, literals only in `hint-placeholder-val`, nesting depth, where the prototype ran                               |
 
 **Focused spec recheck:** at `ac34947` (Opus 5.5, the same fallback): ready. P6 run exactly as written: `page.evaluate` and `new Function` work under the CSP; 0 TCP and 0 UDP hits for fetch, WebSocket, beacon, EventSource and WebRTC; the endless loop ended at 11.6 s. The class map was verified (sha256, 114 entries, targets defined), the selectors were found in every light screen after mapping, and criterion 11 agrees with P10. Seven non-blocking notes, all corrected afterwards: bare `lorenz`, the `biome-ignore` wording, void and boolean attributes, one count, CSP refusals in the log, the summary, the DOM lib note. The one permitted recheck is used.
-**Gate state:** awaiting approval
+**Gate state:** approved
 **Presented version:** `b6442e8`
 **Publication evidence:** draft https://github.com/lorenzh/pulk/pull/35, head `b6442e8`, target `main`, draft; created with the GitHub MCP tool; 0/3 failed attempts
-**Approved by:** pending
+**Approved by:** Lorenz Hilpert on 2026-11-28 ("Approved"), version `28910cc`; the contract text equals the presented version `b6442e8` apart from the publication records.
 
 ## Execution decisions
 
-| #   | Decision                                                                                                                                   | Reason                                                                                                                                           | Impact                                                                                                |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
-| 1   | The branch is `ccr-9773bbea-czu6mt`, not `028-design-export-skill`; the change folder keeps the name `docs/specs/028-design-export-skill`. | The cloud session's harness allows pushes only to `ccr-9773bbea-czu6mt`. The constitution leaves conflicts with harness instructions to Specify. | Links in `pr.md` point to that branch. Criteria compare against `$(git merge-base HEAD origin/main)`. |
+| #   | Decision                                                                                                                                                                                                        | Reason                                                                                                                                           | Impact                                                                                                |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| 1   | The branch is `ccr-9773bbea-czu6mt`, not `028-design-export-skill`; the change folder keeps the name `docs/specs/028-design-export-skill`.                                                                      | The cloud session's harness allows pushes only to `ccr-9773bbea-czu6mt`. The constitution leaves conflicts with harness instructions to Specify. | Links in `pr.md` point to that branch. Criteria compare against `$(git merge-base HEAD origin/main)`. |
+| 2   | Delivery follows K7 (change 029, merged into `main` after the Spec approval and merged into this branch): the PR is marked ready after the local gates and the review, and criterion 12 is observed after that. | CI no longer runs on draft PRs, so `ci` cannot be green before "ready".                                                                          | Criterion 12 and the publication bullet; no other change.                                             |
 
 # Context packet
 
@@ -338,20 +339,20 @@ In the checks, `BASE` is `$(git merge-base HEAD origin/main)`.
     - The package README is found by one tag and one keyword (grep on its frontmatter).
     - `git grep -n -i -E 'no package|known-red|has no TypeScript' -- docs CLAUDE.md ':!docs/specs'` finds no statement that the first package makes wrong; every hit is listed with a judgment.
     - `git grep -n -i lorenz -- packages .claude` finds nothing.
-12. After the push, the job `ci` of the head commit of the pull request is `success`, with the typecheck step running rather than skipped. Observed by delivery and recorded in `## Outcome`. A red `audit` job is named in the delivery report and does not block.
+12. After the PR is marked ready (K7), the job `ci` of the head commit of the pull request is `success`, with the typecheck step running rather than skipped. Observed by delivery and recorded in `## Outcome`. A red `audit` job is named in the delivery report and does not block.
 13. The class map (P13) has 114 entries equal to `<classmap>`, and its unit test that every non-empty target is defined in `docs/design/bundle.css` passes; the test was written first.
 
 ## Baseline commands for this surface
 
-**Captured at:** `621ddb4`
+**Captured at:** `28910cc` (tree equal to `621ddb4` apart from the change folder); `main` moved to `ee296b2` (change 029) and was merged in afterwards
 
 | Command                              | Can this task break it?                                 | Baseline result                  |
 | ------------------------------------ | ------------------------------------------------------- | -------------------------------- |
-| `bun run check`                      | yes: new code and Markdown                              | to be captured in preparation    |
+| `bun run check`                      | yes: new code and Markdown                              | exit 0, "Checked 71 files"       |
 | `bun run typecheck`                  | yes: the first `.ts` file under `packages` makes it run | known-red by hand (TS18003)      |
 | `bun test`                           | yes: the first tests and the coverage threshold         | known-red by hand (0 test files) |
-| `bunx lefthook run pre-push --force` | yes: typecheck stops being skipped                      | to be captured in preparation    |
-| `bun audit`                          | yes: two dependencies                                   | to be captured in preparation    |
+| `bunx lefthook run pre-push --force` | yes: typecheck stops being skipped                      | exit 0 (typecheck skipped)       |
+| `bun audit`                          | yes: two dependencies                                   | exit 0, 48 packages              |
 
 ## On success
 
