@@ -79,10 +79,10 @@ Statements that are out of date or too strong:
 | 10  | K3 does not contradict section 6, rule 17, K1 or the K2 row                                          | none needed                                                                                                                          |
 
 **Focused spec recheck:** at `9a64435`: not-ready on one wording problem (the sentence "a commit reaches `main` only after `ci` passed on it" is false for squash and merge commits, and P2 lacked the hedge "in practice"); findings 1 to 8 and 10 resolved; corrected afterwards in P1, P2, the current-state paragraph and the summary. The one permitted recheck is used.
-**Gate state:** pending publication
-**Presented version:** recorded in `log.md`
-**Publication evidence:** recorded in `log.md`
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `641527d`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/18, head `641527d`, target `main`, draft; `gh pr view`; 0/3 failed attempts
+**Approved by:** Lorenz Hilpert on 2026-11-28, version `641527d`.
 
 ## Execution decisions
 
