@@ -2,7 +2,7 @@
 
 **Origin:** minor-lane request (issue #11, https://github.com/lorenzh/pulk/issues/11)
 **Path:** normal (minor lane, not fast) — more than two files and a constitution amendment. Lane triage (constitution section 5): documents, two issue forms and one workflow comment; no public or shared contract, auth, data, migration, concurrency or money is touched and no gate is lowered, so rule 14 needs no ADR. One rule gains a clause (rule 13), which is a permanent policy decision of the owner.
-**Status:** open (Specify)
+**Status:** approved, implementing
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K7 (`ee296b2`)
 **Complexity:** low — wording and small additions in about twelve files, no logic; the main session rates it because the minor lane has no plan
@@ -85,10 +85,10 @@ Resolved items (9, 15) are recorded here and need no change. The other sixteen i
 **Execution agreement:** **Inherited policy:** `docs/CONSTITUTION.md` at `ee296b2`, sections 3 to 7; the rules of section 3 apply, notably rule 12 (documentation is the final criterion), rule 14 (no ADR: no gate is lowered), rule 17 (review via `lorenzh:reviewing-changes`, saved as `review.md`), rule 18 (frontmatter). Decide and document: 3 task attempts, 3 branch cycles. Hosted runs: the draft runs are skipped by K7; hosted evidence comes after "ready".
 **New policy answers and permanence:** K8 (proposals P1, P4, P5, P6, P10, P11, P12) is permanent constitution text once approved.
 **Cold spec verdict:** not-ready at `80d2426` (Opus 5.5, native Agent tool, cold context; 7 blocking, 11 non-blocking findings, all resolved in `cb83b91`). **Focused recheck:** ready at `cb83b91` (same worker); four loose ends (criterion 2 term list, evidence lines of item 8, the locale prefix, a needless clause in P1) corrected.
-**Gate state:** draft, not yet requested
-**Presented version:** none
-**Publication evidence:** none
-**Approved by:** none
+**Gate state:** approved
+**Presented version:** `dc878bf`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/36, head `dc878bf`, target `main`, draft; `gh pr create`; 0/3 failed attempts
+**Approved by:** Lorenz Hilpert on 2026-11-28, version `dc878bf`.
 
 # Context packet
 
