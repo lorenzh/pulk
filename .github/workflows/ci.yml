@@ -28,10 +28,11 @@ jobs:
         run: bun run check
       - name: typecheck
         if: ${{ !cancelled() }}
-        # Same condition as the pre-push hook: tsc fails with TS18003 while git tracks no TypeScript file.
+        # Same condition as the pre-push hook: tsc fails with TS18003 when it finds no input file.
+        # The condition mirrors `include` in tsconfig.json and must change with it.
         run: |
-          if [ -z "$(git ls-files '*.ts' '*.tsx')" ]; then
-            echo "Skipped: git tracks no .ts or .tsx file, so there is nothing to typecheck."
+          if [ -z "$(git ls-files 'apps/*.ts' 'apps/*.tsx' 'apps/*.mts' 'apps/*.cts' 'packages/*.ts' 'packages/*.tsx' 'packages/*.mts' 'packages/*.cts')" ]; then
+            echo "Skipped: git tracks no .ts, .tsx, .mts or .cts file under apps or packages, so there is nothing to typecheck."
           else
             bun run typecheck
           fi
