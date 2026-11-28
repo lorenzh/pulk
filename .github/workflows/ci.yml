@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - name: check
+        if: ${{ !cancelled() }}
+        run: bun run check
+      - name: typecheck
+        if: ${{ !cancelled() }}
+        # Same condition as the pre-push hook: tsc fails with TS18003 while git tracks no TypeScript file.
+        run: |
+          if [ -z "$(git ls-files '*.ts' '*.tsx')" ]; then
+            echo "Skipped: git tracks no .ts or .tsx file, so there is nothing to typecheck."
+          else
+            bun run typecheck
+          fi
+      - name: test
+        if: ${{ !cancelled() }}
+        run: bun test --pass-with-no-tests

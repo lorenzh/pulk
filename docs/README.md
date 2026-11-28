@@ -19,6 +19,7 @@ A document with the line `Status: target state` describes what will be built, no
 - [architecture.md](architecture.md): the components of pulk, the import rules between workspaces, the daemon–hub connection, pairing, command approval, bot states, live updates, data and open points.
 - [tech-stack.md](tech-stack.md): the libraries and tools of pulk.
 - [code-conventions.md](code-conventions.md): the rules for writing code in pulk.
+- [ci.md](ci.md): the CI workflows, how to run their jobs locally, how to read a red run, and the branch protection of `main`.
 - [security.md](security.md): the assets, trust boundaries, attackers, fixed security rules and known limits.
 - [CONSTITUTION.md](CONSTITUTION.md): the project rules for spec-driven changes.
 - [adr/](adr/): the architecture decision records.

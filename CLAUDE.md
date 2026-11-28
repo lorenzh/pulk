@@ -39,6 +39,7 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
   - `pre-commit` runs `biome check --write` on staged files and re-stages the fixes.
   - `pre-push` runs the typecheck and `bun test --pass-with-no-tests`. It skips the typecheck while git tracks no `.ts` or `.tsx` file.
 - The `pre-commit` hook does not cover Markdown. Run `bun run fix` on changed Markdown files.
+- GitHub Actions runs the workflows `CI` (job `ci`) and `Audit` (job `audit`). See [docs/ci.md](docs/ci.md).
 
 ## Constitution and issues
 

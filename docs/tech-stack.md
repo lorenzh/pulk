@@ -37,6 +37,12 @@ major version. Every other entry says "pinned when added".
 | Biome 2 (2.6.9) | Lint and format, including Markdown                                             | in use |
 | Lefthook 2.2.4  | Git hooks: `pre-commit` runs Biome, `pre-push` runs the typecheck and the tests | in use |
 
+### CI
+
+| Choice                                                               | Purpose                                                 | Status |
+| -------------------------------------------------------------------- | ------------------------------------------------------- | ------ |
+| GitHub Actions with `actions/checkout@v7` and `oven-sh/setup-bun@v2` | Runs the workflows `CI` and `Audit`; see [ci.md](ci.md) | in use |
+
 ### Hub HTTP and WebSocket server
 
 | Choice                                 | Purpose                                     | Status  |
@@ -93,9 +99,9 @@ major version. Every other entry says "pinned when added".
 
 ### Code quality analysis
 
-| Choice                       | Purpose                                                                               | Status  |
-| ---------------------------- | ------------------------------------------------------------------------------------- | ------- |
-| SonarQube, pinned when added | After CI and a server exist; adds duplication, coverage history and security analysis | planned |
+| Choice                       | Purpose                                                                         | Status  |
+| ---------------------------- | ------------------------------------------------------------------------------- | ------- |
+| SonarQube, pinned when added | After a server exists; adds duplication, coverage history and security analysis | planned |
 
 ## Founding decisions
 
