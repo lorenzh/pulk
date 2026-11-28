@@ -95,10 +95,10 @@ Job condition of P1, written exactly (it contains two vertical bars, so it is no
 | 13  | Summary gaps                                                        | Summary rewritten                                                                                                     |
 
 **Focused spec recheck:** at `b4bd9ca` (Opus 5.5, the same fallback): ready; findings 1 to 13 resolved; five small regressions (criterion 6 did not list the new constitution rows, a broken row of the resolution table, hosted evidence demanded by criterion 3, a wrong count in the summary, the resume path after a red `ci`) corrected afterwards. The one permitted recheck is used.
-**Gate state:** pending publication
-**Presented version:** recorded in `log.md`
-**Publication evidence:** recorded in `log.md`
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `5a0375f`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/33, head `5a0375f`, target `main`, draft; `gh pr view`; 0/3 failed attempts
+**Approved by:** Lorenz Hilpert on 2026-11-28, version `5a0375f`.
 
 ## Execution decisions
 
