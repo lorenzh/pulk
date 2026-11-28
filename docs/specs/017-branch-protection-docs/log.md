@@ -1,0 +1,6 @@
+# SDD log — 017-branch-protection-docs
+
+| When       | Step              | Outcome                                                                                                                                                                                                                           | Artifact | By                         | Next           |
+| ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------- | -------------- |
+| 2026-11-28 | Specify research  | Done: read at e52a092; protection is applied (readback); stale statements found in docs/ci.md, the constitution (section 6) and CLAUDE.md; issue #17 exists; worktree adopted, branch 017-branch-protection-docs from origin/main | task.md  | spec author (main session) | Interview      |
+| 2026-11-28 | Specify agreement | Done: decisions 1–3 from issue #17, proposals P1–P5, execution policy inherited, no new routes needed                                                                                                                             | task.md  | spec author (main session) | Cold challenge |
