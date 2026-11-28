@@ -2,8 +2,8 @@
 
 **Origin:** minor-lane request (issue #29, https://github.com/lorenzh/pulk/issues/29)
 **Path:** normal (minor lane, not fast) — two workflows, three documents, and the delivery order changes. Lane triage (constitution section 5): no public or shared contract, auth, data, migration, concurrency or money is touched; the change moves when two existing jobs run and does not weaken a gate (the required check `ci` is still required and runs before every merge), so rule 14 needs no ADR
-**Status:** open
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended by changes 004, 006, 017, 019 and 003 (`6138629`)
 **Complexity:** low — one trigger list and one job condition in each of two files and four sentences; the main session rates it, because the minor lane has no plan
 **Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** standard (Opus 5.5; the one-task verifier row of the role table, low)
@@ -137,15 +137,15 @@ None.
 
 ## Acceptance criteria
 
-- [ ] 1. `.github/workflows/ci.yml`: only the `types` line and the job condition of P1 are added (`git diff` shows exactly those lines); the file parses as YAML (`Bun.YAML.parse`); `on.pull_request.types` equals `["opened","synchronize","reopened","ready_for_review"]`; `on.push`, `permissions`, `concurrency`, the job id and name, `timeout-minutes` and every step are unchanged; there is no `workflow_dispatch`
-- [ ] 2. `.github/workflows/audit.yml`: the same for its `pull_request` trigger and the job `audit`; `schedule` and every step unchanged; no `workflow_dispatch`
-- [ ] 3. The condition is evaluated correctly: the verifier checks the expression for the three events with a small table in the record (`pull_request` draft → job skipped; `pull_request` not draft → runs; `push` and `schedule` → runs, because `github.event.pull_request` is absent and the first operand is true) for the `push` and `schedule` cases the table is the only proof, because those events fire only on `main` and by cron, and the owner sees them after the merge
+- [x] 1. `.github/workflows/ci.yml`: only the `types` line and the job condition of P1 are added (`git diff` shows exactly those lines); the file parses as YAML (`Bun.YAML.parse`); `on.pull_request.types` equals `["opened","synchronize","reopened","ready_for_review"]`; `on.push`, `permissions`, `concurrency`, the job id and name, `timeout-minutes` and every step are unchanged; there is no `workflow_dispatch`
+- [x] 2. `.github/workflows/audit.yml`: the same for its `pull_request` trigger and the job `audit`; `schedule` and every step unchanged; no `workflow_dispatch`
+- [x] 3. The condition is evaluated correctly: the verifier checks the expression for the three events with a small table in the record (`pull_request` draft → job skipped; `pull_request` not draft → runs; `push` and `schedule` → runs, because `github.event.pull_request` is absent and the first operand is true) for the `push` and `schedule` cases the table is the only proof, because those events fire only on `main` and by cron, and the owner sees them after the merge
 - [ ] 4. Hosted proof on the pull request of this change (verifier, P5): after the push of the task commit, with the pull request still a draft, the runs of that head commit for `CI` and `Audit` conclude `skipped` (`gh run list --repo lorenzh/pulk --commit <head> --json name,event,conclusion`) and `gh pr checks <n>` shows `skipping`; after the pull request is marked ready, new runs for the same head commit start and conclude `success` (event `pull_request`), the job `ci` lists the steps `check`, `typecheck`, `test` as `success` (`gh run view <id> --json jobs`); "the same head commit" means the head commit at the time of "ready", which also showed the skipped draft runs; no merge is attempted at any time (the refusal of a draft is research 5; the verifier only reads `gh pr view <n> --json isDraft,mergeStateStatus`). The real runs must agree with the expression table of criterion 3 for the `pull_request` cases (draft → skipped, ready → runs). This criterion is a delivery criterion: its hosted parts are recorded in `## Outcome` and in the Delivery row of `log.md` in the record-only commit. If a runner problem delays a run, retry once, else report not-checkable
-- [ ] 5. `docs/ci.md` states P3 (triggers table, the notes on pull request runs, the new section "Draft pull requests" with every statement of P3); frontmatter unchanged except that `description` may mention drafts; `Status: current` kept; one tag and one keyword each still return the file with the `managing-docs` script (`query -t`, `query -k`, `--limit 1000`)
-- [ ] 6. `docs/CONSTITUTION.md`: exactly the sentences of P2 change (section 4 twice, the rows "PR mode", "PR requirements" and "Delivery preparation"), the Source cell of that row appends `; proposal approved with change 029`, section 8 gains one K7 row dated 2026-11-28 with approver Lorenz Hilpert and a short Change and Reason text that states only what K7 does; every hunk of `git diff -w --word-diff $(git merge-base HEAD origin/main) -- docs/CONSTITUTION.md` maps to these or to Biome table re-alignment; frontmatter unchanged. `CLAUDE.md`: the sentence of P4 is added to the GitHub Actions bullet and nothing else changes
-- [ ] 7. Documentation (constitution rule 12; the final criterion): no document outside `docs/specs/` still says that CI runs on every pull request or that `ci` is green before the pull request is marked ready: `git grep -n -i -E "every pull request( and|;|\\.|,| and every)|before the PR is marked ready|green before|successful handover" -- . ':!docs/specs'` finds only the rewritten sentences (they say "that is not a draft" or state the new rule), the history row K2 of section 8 of the constitution, and the new K7 row; the pattern results and a judgment per hit are recorded
-- [ ] 8. `bun run fix` leaves `git diff` unchanged, `bun run check` exits 0, `bunx lefthook run pre-push --force` exits 0, and every relative link of the changed Markdown files resolves
-- [ ] 9. Outside `docs/specs/029-no-ci-on-draft-prs/` only these five files changed: after `git add -A` (or on the committed head) `git diff --cached --name-status $(git merge-base HEAD origin/main) -- . ':!docs/specs/029-no-ci-on-draft-prs'` lists exactly `M .github/workflows/audit.yml`, `M .github/workflows/ci.yml`, `M CLAUDE.md`, `M docs/CONSTITUTION.md` and `M docs/ci.md`, and `git status --porcelain --untracked-files=all -- . ':!docs/specs/029-no-ci-on-draft-prs'` shows no other file
+- [x] 5. `docs/ci.md` states P3 (triggers table, the notes on pull request runs, the new section "Draft pull requests" with every statement of P3); frontmatter unchanged except that `description` may mention drafts; `Status: current` kept; one tag and one keyword each still return the file with the `managing-docs` script (`query -t`, `query -k`, `--limit 1000`)
+- [x] 6. `docs/CONSTITUTION.md`: exactly the sentences of P2 change (section 4 twice, the rows "PR mode", "PR requirements" and "Delivery preparation"), the Source cell of that row appends `; proposal approved with change 029`, section 8 gains one K7 row dated 2026-11-28 with approver Lorenz Hilpert and a short Change and Reason text that states only what K7 does; every hunk of `git diff -w --word-diff $(git merge-base HEAD origin/main) -- docs/CONSTITUTION.md` maps to these or to Biome table re-alignment; frontmatter unchanged. `CLAUDE.md`: the sentence of P4 is added to the GitHub Actions bullet and nothing else changes
+- [x] 7. Documentation (constitution rule 12; the final criterion): no document outside `docs/specs/` still says that CI runs on every pull request or that `ci` is green before the pull request is marked ready: `git grep -n -i -E "every pull request( and|;|\\.|,| and every)|before the PR is marked ready|green before|successful handover" -- . ':!docs/specs'` finds only the rewritten sentences (they say "that is not a draft" or state the new rule), the history row K2 of section 8 of the constitution, and the new K7 row; the pattern results and a judgment per hit are recorded
+- [x] 8. `bun run fix` leaves `git diff` unchanged, `bun run check` exits 0, `bunx lefthook run pre-push --force` exits 0, and every relative link of the changed Markdown files resolves
+- [x] 9. Outside `docs/specs/029-no-ci-on-draft-prs/` only these five files changed: after `git add -A` (or on the committed head) `git diff --cached --name-status $(git merge-base HEAD origin/main) -- . ':!docs/specs/029-no-ci-on-draft-prs'` lists exactly `M .github/workflows/audit.yml`, `M .github/workflows/ci.yml`, `M CLAUDE.md`, `M docs/CONSTITUTION.md` and `M docs/ci.md`, and `git status --porcelain --untracked-files=all -- . ':!docs/specs/029-no-ci-on-draft-prs'` shows no other file
 - [ ] 10. After "ready", once both runs of the head commit have concluded and before the record-only commit is pushed, the job `ci` of the head commit is `success` and `gh pr view <n> --json mergeStateStatus,mergeable,reviewDecision` shows MERGEABLE, CLEAN (BEHIND only if `main` moved in the meantime, recorded for the owner) and an empty review decision; not earlier, because the field can read CLEAN for a moment after "ready"; recorded in `## Outcome`; a red `audit` job is named in the delivery report and does not block. This is a delivery criterion like the hosted parts of criterion 4
 
 ## Baseline commands for this surface
@@ -170,15 +170,46 @@ The verifier writes both verdicts after independent reports exist, appends the l
 
 ## Verify log
 
-| Attempt | Criteria met | Baseline held | Notes |
-| ------- | ------------ | ------------- | ----- |
+| Attempt | Criteria met                                                | Baseline held                                                                                                                             | Notes                  |
+| ------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1       | 1, 2, 3, 5, 6, 7, 8, 9 (4 and 10 are delivery criteria, P6) | yes: `bun run check` 0, `bunx lefthook run pre-push --force` 0, `bun audit` 0; `bun run typecheck` 2 and `bun test` 1 by hand (known-red) | See the evidence below |
 
-**Verifier:** pending
-**Verdict:** pending
+Evidence, verified against the merge-base `6138629` on the uncommitted working tree:
+
+- Criteria 1 and 2: `git diff` shows one added `types` line and one added `if:` line per file and nothing else. A Bun script parsed both files at the base and at the working tree with `Bun.YAML.parse`: `on.pull_request.types` is `["opened","synchronize","reopened","ready_for_review"]` in both files, the job `if` is the P1 condition, `workflow_dispatch` is absent, and after removing `on.pull_request` and the job `if` from both versions the rest is identical (`push`, `schedule`, `permissions`, `concurrency`, job id and name, `timeout-minutes`, every step).
+- Criterion 3: the expression `github.event_name != 'pull_request' || !github.event.pull_request.draft`, evaluated by reasoning and with a small script:
+
+  | Event                         | First operand | Second operand                     | Job     |
+  | ----------------------------- | ------------- | ---------------------------------- | ------- |
+  | `pull_request`, draft         | false         | false (`draft` is true)            | skipped |
+  | `pull_request`, not draft     | false         | true                               | runs    |
+  | `push` (`ci.yml` only)        | true          | not needed (`pull_request` absent) | runs    |
+  | `schedule` (`audit.yml` only) | true          | not needed (`pull_request` absent) | runs    |
+
+  For `push` and `schedule` this table is the only proof (they fire only on `main` and by cron).
+- Criterion 5: `docs/ci.md` holds every statement of P3 (triggers table rows 22 and 23; two bullets and the concurrency sentence; the section "Draft pull requests" with the seven statements) and nothing beyond it; frontmatter changed only in `description` (it mentions drafts); `Status: current` kept; the `managing-docs` script returns `docs/ci.md` for `query -t quality-gates`, `query -t tooling`, `query -k ci` and `query -k "branch protection"` (`--limit 1000`).
+- Criterion 6: every hunk of `git diff -w --word-diff 6138629 -- docs/CONSTITUTION.md` maps to P2: section 4 twice ("that is not a draft"), "PR mode", "PR requirements" with `; proposal approved with change 029` in its Source cell, "Delivery preparation", the K7 row, and the re-aligned separator row of the section 6 table (Biome). The removed text equals the P2 quotes at `6138629`. Frontmatter unchanged. `CLAUDE.md`: one line changed, the P4 sentence appended to the GitHub Actions bullet.
+- Criterion 7: the grep finds two lines. `docs/CONSTITUTION.md:120` is the rewritten "PR requirements" row ("green before the PR is merged", the new rule). `docs/CONSTITUTION.md:237` is the history row K2. The K7 row does not match. No other document matches.
+- Criterion 8: `git diff | sha256sum` is the same before and after `bun run fix`; `bun run check` exit 0; `bunx lefthook run pre-push --force` exit 0; every relative link of `docs/ci.md`, `CLAUDE.md` and `docs/CONSTITUTION.md` resolves.
+- Criterion 9: `git diff --name-status 6138629 -- . ':!docs/specs/029-no-ci-on-draft-prs'` and `git status --porcelain --untracked-files=all` list exactly the five `M` files.
+
+**Verifier:** one-task verifier, native Agent tool, requested `opus`, effective Opus 5.5 (`claude-opus-5-5`, self-reported), cold context
+**Verdict:** met — criteria 1 to 3 and 5 to 9 (P6)
 
 ## Task review
 
-Pending.
+| Question                                              | Answer | Evidence                                                                                                                                                                                      |
+| ----------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Were copied rules obeyed?                             | yes    | §3.5: `bun run check` exit 0 and `bun run fix` changes nothing; §3.18: `docs/ci.md` keeps its frontmatter; contract rule: a scan for private names and machine paths over the diff finds none |
+| Did edits stay within the task surface?               | yes    | Changed paths are exactly the five files of "Files this task may change"; no other trigger, job, step or permission (criteria 1, 2, 9)                                                        |
+| Is the work finished?                                 | yes    | Criteria 1 to 3 and 5 to 9 met; 4 and 10 are delivery criteria (P6); no stub                                                                                                                  |
+| Is the diff legible without its author's explanation? | yes    | Two lines per workflow and sentences that quote P2 to P4; no unclear line found                                                                                                               |
+
+Notes:
+
+- `carry`: `main` moved after `6138629` (pull request #27 merged as `621ddb4`). It appends the row K6 at the same place as K7, so `git merge-tree` of this change with `origin/main` reports a content conflict in `docs/CONSTITUTION.md`. GitHub starts no `pull_request` run for a pull request with a merge conflict (`docs/ci.md`), which affects the hosted proof of criteria 4 and 10. The agent does not update the branch (execution agreement).
+
+**Task review verdict:** sound
 
 ## Outcome
 

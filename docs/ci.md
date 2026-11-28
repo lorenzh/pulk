@@ -1,7 +1,7 @@
 ---
 
 title: CI and branch protection
-description: The GitHub Actions workflows CI and Audit with their triggers, jobs and steps, how to run each job locally, how to read a red run, and the branch protection of main that is applied.
+description: The GitHub Actions workflows CI and Audit with their triggers, draft pull requests, jobs and steps, how to run each job locally, how to read a red run, and the branch protection of main that is applied.
 tags: [quality-gates, tooling, process, testing]
 keywords: [ci, continuous integration, pipeline, github actions, workflow, branch protection, required status check, bun audit, audit, red run]
 ---
@@ -17,10 +17,10 @@ CI runs on GitHub Actions in two workflows: `CI` in `.github/workflows/ci.yml` a
 
 ## Workflows
 
-| Workflow | File                          | Triggers                                      | Job     |
-| -------- | ----------------------------- | --------------------------------------------- | ------- |
-| `CI`     | `.github/workflows/ci.yml`    | every pull request; every push to `main`      | `ci`    |
-| `Audit`  | `.github/workflows/audit.yml` | every pull request; daily (cron `17 4 * * *`) | `audit` |
+| Workflow | File                          | Triggers                                                                                                              | Job     |
+| -------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------- |
+| `CI`     | `.github/workflows/ci.yml`    | every pull request that is not a draft (events opened, synchronize, reopened, ready_for_review); every push to `main` | `ci`    |
+| `Audit`  | `.github/workflows/audit.yml` | every pull request that is not a draft; daily (cron `17 4 * * *`)                                                     | `audit` |
 
 Both workflows have `permissions: contents: read` and use no secret, no token other than the
 default read-only one, no dependency cache and no artifact. The Bun binary cache that
@@ -54,7 +54,7 @@ earlier one failed. The job fails when any of them fails.
 The condition of the step `typecheck` is the same in the `pre-push` hook and in the workflow. It changes together with `include` in `tsconfig.json`.
 
 The workflow `CI` has one `concurrency` group per workflow and ref. A new run cancels an
-in-progress run of the same pull request. An in-progress run for `main` is never cancelled.
+in-progress run of the same pull request. A skipped run of a draft pull request is in the same group and cancels an in-progress run of the same pull request before its job condition is evaluated. An in-progress run for `main` is never cancelled.
 
 ### Job `audit`
 
@@ -89,9 +89,24 @@ consequence: a moved or compromised tag runs in the pipeline at once.
 - A `pull_request` run builds the merge commit of the pull request with its base branch and
   reports the result on the head commit of the pull request.
 - A pull request with a merge conflict starts no run. Resolve the conflict first.
+- While the pull request is a draft, the run is skipped: the job condition is false.
+- The runs start when the pull request is marked ready (event `ready_for_review`).
 - Delivery pushes a record-only commit after the pull request is marked ready. This commit
   starts a new run. The owner waits for that run before merging. The conclusions in the
   delivery log are those of the delivered head commit, not of the record-only commit.
+
+## Draft pull requests
+
+- While a pull request is a draft, the jobs `ci` and `audit` are skipped. They show as skipped,
+  and a skipped job counts as success for the required check.
+- A draft cannot be merged, not even with administrator rights (observed 2026-11-28).
+- Marking the pull request ready starts both workflows at once.
+- While the run is queued or running, the merge is refused. `mergeStateStatus` may read `CLEAN`
+  for a moment after the pull request is marked ready, so the run is what counts.
+- Order of delivery: review with the local gates, mark the pull request ready, wait for the run
+  and record it. A red `ci` sends the pull request back to draft.
+- A new push to a ready pull request runs as before.
+- No manual trigger exists.
 
 ## How to read a red run
 
