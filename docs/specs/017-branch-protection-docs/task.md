@@ -178,4 +178,11 @@ The verifier writes both verdicts after independent reports exist, appends the l
 
 ## Outcome
 
-Pending.
+Full report: [review.md](review.md), `## Cycle 1`.
+
+**Verdict:** clean (review verdict `approve`; 0 findings, 0 discarded)
+**Cycle count:** 1 of 3
+**Checked head:** `ac7dd0b0e82c205a797b06add56429a1057a7121` (tested surface: `docs/ci.md` blob `037c0a1`, `docs/CONSTITUTION.md` blob `7cd2bba`, `CLAUDE.md` blob `1fab5a6`; later commits on this branch are record-only and change none of these files)
+**Passes:** comprehension — the diff replaces the pending wording with the settings GitHub reads back, lists the unset settings and keeps the command as a restore step; legible without author reasoning; criteria 1–9 are visible in the diff and their commands. Correctness — the branch delivers the contract; the live readback matches every stated setting; no sentence in the repository outside `docs/specs/` says the protection is missing or that a pull request is enforced; K3 does not contradict the row "PR mode", rule 17, K1 or the K2 row; `docs/ci.md`, the constitution and `CLAUDE.md` agree with each other and with the live settings. Criterion 10: CI run 46148924250 on `ac7dd0b`, job `ci` success with steps check, typecheck and test success; Audit run 46148924214 job `audit` success; `gh pr checks 18`: `ci pass`, `audit pass`.
+**Head gates:** at `ac7dd0b`: `bun run check` exit 0; `bun install --frozen-lockfile` exit 0, no change; `bunx lefthook run pre-push --force` exit 0; `bun audit` exit 0, no vulnerabilities (48 packages); `bun run typecheck` by hand exit 2 (TS18003) and `bun test` by hand exit 1 (0 test files), both known-red as in the baseline.
+**Delivery disposition:** ready — the verifier delivers the same PR #18 and marks it ready; the agent does not merge and does not update the branch from `main`.
