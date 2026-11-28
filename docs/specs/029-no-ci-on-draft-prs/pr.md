@@ -16,32 +16,56 @@ Closes #29
 
 ## Status
 
-Pending Spec approval. Nothing here is approved yet.
+Delivered, ready for the owner's merge. The minor contract was approved by Lorenz Hilpert on 2026-11-28 at `5a0375f`.
 
 - Contract: [docs/specs/029-no-ci-on-draft-prs/task.md](https://github.com/lorenzh/pulk/blob/029-no-ci-on-draft-prs/docs/specs/029-no-ci-on-draft-prs/task.md#minor-lane-approval-contract)
-- Presented version: see `log.md`.
+- Review: [review.md](https://github.com/lorenzh/pulk/blob/029-no-ci-on-draft-prs/docs/specs/029-no-ci-on-draft-prs/review.md)
+- The hosted proof after "ready" (criteria 4 and 10) is recorded by the delivery step in `## Outcome` of `task.md` and in the Delivery row of `log.md`.
 
 ## What changes
 
-- `.github/workflows/ci.yml` and `.github/workflows/audit.yml`: the jobs are skipped while a pull request is a draft; the runs start when it is marked ready.
-- `docs/ci.md`, `CLAUDE.md` and the constitution (sections 4 and 6, amendment K7 and one row in section 8) describe the new order: mark the pull request ready first, then wait for the run; a red `ci` sends it back to draft.
-- A draft cannot be merged, administrators included; this is GitHub's behaviour and is documented, not configured.
-- No other trigger, job, step or permission.
+- `.github/workflows/ci.yml` and `.github/workflows/audit.yml`: `pull_request` lists the events `opened`, `synchronize`, `reopened` and `ready_for_review`, and the job runs only if the event is not a draft pull request (`if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}`). A draft pull request gets skipped runs; marking it ready starts both workflows. `push` to `main` and the daily audit run as before.
+- `docs/ci.md`: the triggers table, two notes on pull request runs, the effect on the concurrency group, and a new section "Draft pull requests".
+- `CLAUDE.md`: one sentence: draft pull requests are not tested.
+- `docs/CONSTITUTION.md`, amendment K7: section 4 (twice), the rows "PR mode", "PR requirements" and "Delivery preparation", and the K7 row in section 8. The pull request is marked ready first; `ci` is green before the merge; a red `ci` sends it back to draft.
+- A draft cannot be merged, administrators included. This is GitHub's behaviour; it is documented, not configured.
+- No other trigger, job, step or permission, and no change to the branch protection.
 
 ## Tasks
 
-Not started.
+Task 01, "Do not run CI on draft pull requests": criteria 1 to 3 and 5 to 9 met (verify attempts 2 / 3; attempt 1 met them too and stopped at the hosted observation, see Execution decisions).
+
+- 1, 2: each workflow gains exactly the `types` line and the job condition; `Bun.YAML.parse` shows the rest unchanged and no `workflow_dispatch`.
+- 3: the expression gives draft skipped, not draft runs, `push` and `schedule` run.
+- 4 (delivery): as a draft, the head `e79ebf6` showed CI run 46195815162 and Audit run 46195815114 as `skipped` (`gh pr checks`: `skipping`). The result after "ready" is in `task.md`.
+- 5: `docs/ci.md` states every point of P3 and stays findable by tag and keyword.
+- 6: the constitution word diff shows only the P2 sentences and the K7 row; `CLAUDE.md` gains only the P4 sentence.
+- 7: the grep finds only the new rule and the history row K2.
+- 8: `bun run fix` changes nothing; `bun run check` and `bunx lefthook run pre-push --force` exit 0; links resolve.
+- 9: exactly the five files changed outside the spec folder.
+- 10 (delivery): measured after both runs concluded, recorded in `task.md`.
 
 ## Execution decisions
 
-None.
+- E1: `main` was merged into the draft branch (merge commit `e79ebf6`, no rebase, no force-push). Pull request #27 (change 026) had been merged as `621ddb4` and appended its row K6 where this change appends K7. The conflict stopped GitHub from starting any run, so verify attempt 1 stopped. Both rows are kept, K6 before K7. The changed lines of the five files are the same before and after the merge. Details: [task.md, Execution decisions](https://github.com/lorenzh/pulk/blob/029-no-ci-on-draft-prs/docs/specs/029-no-ci-on-draft-prs/task.md#execution-decisions).
+- Order of delivery (P7): this pull request is marked ready before its hosted CI result exists. The constitution of this repository (K7) wins over the default order of the SDD plugin.
 
 ## Review
 
-Cold spec challenge (Opus 5.5, separate context; Fable 5.2 was unavailable): not-ready at `d7806d1` with 3 blocking and 10 non-blocking findings; all resolved; focused recheck at `b4bd9ca`: ready, five small regressions corrected afterwards.
+Branch review cycle 1 at `e79ebf68878ef13dde5af5b8e78dbc4e9999fa03`: `approve with suggestions`, 0 findings.
+
+- CI result of the reviewed commit: the local gates. `bun run check` 0, `bunx lefthook run pre-push --force` 0, `bun audit` 0. `bun run typecheck` and `bun test` by hand are known-red until the first package exists. The hosted draft runs 46195815162 (CI) and 46195815114 (Audit) are `skipped`, as intended.
+- Not checked: the hosted result after "ready" (recorded by delivery); `push` and `schedule` (they fire only after the merge); whether E1 agrees with the sentence of the execution agreement that the owner updates the branch (for the Spec approver).
+- Limits: all workers are Anthropic models, so the cross-family rule is not met. The reviewer and the verifier are the same Opus 5.5 context, separate from the author and the implementer.
 
 ## Run it
 
-Pending technical work.
+From the repository root: `bun install`, then `bun run check` and `bunx lefthook run pre-push --force`. There is no app to run. The workflows show their effect on GitHub: a draft pull request shows `ci` and `audit` as skipped; marking it ready starts them.
+
+## Notes
+
+- `main` requires an up-to-date branch. If `main` moves before the merge, the owner updates the branch and waits for the new `ci` run.
+- The record-only commit of the delivery is pushed after "ready" and starts a new run. The owner waits for that run before merging. The delivery log quotes the runs of the head commit at "ready".
+- Pull request #27 is already merged (`621ddb4`), so the earlier note that its draft runs would be skipped is moot. From the merge of this change on, every draft pull request gets skipped runs, and its verifier marks it ready first.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

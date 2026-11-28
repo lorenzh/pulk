@@ -2,8 +2,8 @@
 
 **Origin:** minor-lane request (issue #29, https://github.com/lorenzh/pulk/issues/29)
 **Path:** normal (minor lane, not fast) — two workflows, three documents, and the delivery order changes. Lane triage (constitution section 5): no public or shared contract, auth, data, migration, concurrency or money is touched; the change moves when two existing jobs run and does not weaken a gate (the required check `ci` is still required and runs before every merge), so rule 14 needs no ADR
-**Status:** blocked — criteria 1 to 3 and 5 to 9 met; the hosted proof of criterion 4 failed because the pull request conflicts with `main` (see Outcome); the pull request stays a draft
-**Verify attempts:** 1 / 3
+**Status:** done
+**Verify attempts:** 2 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended by changes 004, 006, 017, 019 and 003 (`6138629`)
 **Complexity:** low — one trigger list and one job condition in each of two files and four sentences; the main session rates it, because the minor lane has no plan
 **Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** standard (Opus 5.5; the one-task verifier row of the role table, low)
@@ -174,9 +174,10 @@ The verifier writes both verdicts after independent reports exist, appends the l
 
 ## Verify log
 
-| Attempt | Criteria met                                                | Baseline held                                                                                                                             | Notes                  |
-| ------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
-| 1       | 1, 2, 3, 5, 6, 7, 8, 9 (4 and 10 are delivery criteria, P6) | yes: `bun run check` 0, `bunx lefthook run pre-push --force` 0, `bun audit` 0; `bun run typecheck` 2 and `bun test` 1 by hand (known-red) | See the evidence below |
+| Attempt | Criteria met                                                | Baseline held                                                                                                                             | Notes                                         |
+| ------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 1       | 1, 2, 3, 5, 6, 7, 8, 9 (4 and 10 are delivery criteria, P6) | yes: `bun run check` 0, `bunx lefthook run pre-push --force` 0, `bun audit` 0; `bun run typecheck` 2 and `bun test` 1 by hand (known-red) | See the evidence below                        |
+| 2       | 1, 2, 3, 5, 6, 7, 8, 9 (4 and 10 are delivery criteria, P6) | yes: the same gate results on the merged head `e79ebf68878ef13dde5af5b8e78dbc4e9999fa03`                                                  | After E1; see the evidence of attempt 2 below |
 
 Evidence, verified against the merge-base `6138629` on the uncommitted working tree:
 
@@ -197,8 +198,18 @@ Evidence, verified against the merge-base `6138629` on the uncommitted working t
 - Criterion 8: `git diff | sha256sum` is the same before and after `bun run fix`; `bun run check` exit 0; `bunx lefthook run pre-push --force` exit 0; every relative link of `docs/ci.md`, `CLAUDE.md` and `docs/CONSTITUTION.md` resolves.
 - Criterion 9: `git diff --name-status 6138629 -- . ':!docs/specs/029-no-ci-on-draft-prs'` and `git status --porcelain --untracked-files=all` list exactly the five `M` files.
 
+Evidence of attempt 2, verified on the merged head `e79ebf68878ef13dde5af5b8e78dbc4e9999fa03` against the new merge-base `621ddb43ee48267acdf2529628c5ac937a652620` (the head of `main`):
+
+- Merge neutrality: for each of the five files, the changed lines of `git diff -U0 6138629 16eddfa` equal the changed lines of `git diff -U0 origin/main HEAD` (same hash per file). The merge commit adds nothing of its own to these files; the K7 row now follows the K6 row of change 026.
+- Criteria 1 to 3: the Bun script, now comparing with `origin/main`, gives the same result (types list, P1 condition, no `workflow_dispatch`, the rest identical); expression check: draft false, not draft true, `push` true, `schedule` true.
+- Criterion 5: unchanged file; `query -t quality-gates` and `query -k ci` still return `docs/ci.md`.
+- Criterion 6: `git diff -w --word-diff origin/main HEAD -- docs/CONSTITUTION.md` shows the same P2 hunks and the K7 row, nothing else (the section 6 separator row is the Biome re-alignment). `CLAUDE.md` differs from `main` only by the P4 sentence.
+- Criterion 7: the grep finds the same two lines (120, the new rule; 237, the history row K2). The files that came from `main` (design system, screens) contain no match.
+- Criterion 8: `bun run fix` leaves the tree clean; `bun run check` 0; `bunx lefthook run pre-push --force` 0; `bun audit` 0; links resolve.
+- Criterion 9: `git diff --name-status origin/main -- . ':!docs/specs/029-no-ci-on-draft-prs'` lists exactly the five `M` files; `git status --porcelain --untracked-files=all` is empty.
+
 **Verifier:** one-task verifier, native Agent tool, requested `opus`, effective Opus 5.5 (`claude-opus-5-5`, self-reported), cold context
-**Verdict:** met — criteria 1 to 3 and 5 to 9 (P6)
+**Verdict:** met — criteria 1 to 3 and 5 to 9 (P6), attempts 1 and 2
 
 ## Task review
 
@@ -211,11 +222,19 @@ Evidence, verified against the merge-base `6138629` on the uncommitted working t
 
 Notes:
 
-- `carry`: `main` moved after `6138629` (pull request #27 merged as `621ddb4`). It appends the row K6 at the same place as K7, so `git merge-tree` of this change with `origin/main` reports a content conflict in `docs/CONSTITUTION.md`. GitHub starts no `pull_request` run for a pull request with a merge conflict (`docs/ci.md`), which affects the hosted proof of criteria 4 and 10. The agent does not update the branch (execution agreement).
+- `carry`: `main` moved after `6138629` (pull request #27 merged as `621ddb4`). It appends the row K6 at the same place as K7, so `git merge-tree` of this change with `origin/main` reports a content conflict in `docs/CONSTITUTION.md`. GitHub starts no `pull_request` run for a pull request with a merge conflict (`docs/ci.md`), which affects the hosted proof of criteria 4 and 10. The agent does not update the branch (execution agreement). Resolved before attempt 2 by E1.
 
 **Task review verdict:** sound
 
 ## Outcome
+
+### Attempt 2
+
+- Hosted draft observation (criterion 4, first part) on the merged head `e79ebf68878ef13dde5af5b8e78dbc4e9999fa03`, pull request #33 a draft: CI run 46195815162 and Audit run 46195815114, event `pull_request`, conclusion `skipped` (jobs `ci` and `audit` `skipped`); `gh pr checks 33` shows `ci` and `audit` as `skipping`; `MERGEABLE`, `CLEAN`, empty review decision.
+- Pull request #27 is merged (`621ddb4`), so it receives no draft runs from this change; the earlier note about it is moot.
+- Branch review, cycle 1 (`review.md`), at `e79ebf68878ef13dde5af5b8e78dbc4e9999fa03` against `621ddb4`: `approve with suggestions`; 0 findings, 0 discarded. CI step: the local gates (`bun run check` 0, `bunx lefthook run pre-push --force` 0, `bun audit` 0; `typecheck` and `test` by hand known-red) and the skipped draft runs. Comprehension: the diff alone settles criteria 1 to 3 and 5 to 9. Correctness: the contract is delivered, the five files agree, the constitution stays consistent (PR mode, PR requirements, cadence rows, K1 to K7, rule 17). Not checked: the hosted result after ready (delivery), `push` and `schedule` (after the merge), and whether E1 agrees with the sentence of the execution agreement that the owner updates the branch (for the Spec approver; the merge content is proven neutral). Cross-family rule not met.
+
+### Attempt 1 (history)
 
 Delivery stopped at the first hosted observation (criterion 4), before the branch review. The pull request was not marked ready, and no merge was attempted.
 
