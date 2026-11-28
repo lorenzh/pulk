@@ -11,7 +11,7 @@ Lane triage: constitution section 5 forces the full lane for public or shared co
 
 The Spec approver may demand the full lane; it would add a plan, an independent plan review and a separate branch review pass.
 
-**Status:** spec in preparation
+**Status:** spec pending approval
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended by changes 003, 004, 006, 007, 017, 019 and 026 (`621ddb4`)
 **Complexity:** medium. It introduces a pattern (the first workspace, the first dependencies) and spans a package, a skill and documents. The main session rates it, because the minor lane has no plan.
@@ -218,9 +218,9 @@ A tested command-line tool in `packages/design-export` does the mechanical part:
 | N7  | Facts in "Current state"                        | Corrected: totals across files, literals only in `hint-placeholder-val`, nesting depth, where the prototype ran                               |
 
 **Focused spec recheck:** at `ac34947` (Opus 5.5, the same fallback): ready. P6 run exactly as written: `page.evaluate` and `new Function` work under the CSP; 0 TCP and 0 UDP hits for fetch, WebSocket, beacon, EventSource and WebRTC; the endless loop ended at 11.6 s. The class map was verified (sha256, 114 entries, targets defined), the selectors were found in every light screen after mapping, and criterion 11 agrees with P10. Seven non-blocking notes, all corrected afterwards: bare `lorenz`, the `biome-ignore` wording, void and boolean attributes, one count, CSP refusals in the log, the summary, the DOM lib note. The one permitted recheck is used.
-**Gate state:** pending
-**Presented version:** pending
-**Publication evidence:** pending
+**Gate state:** awaiting approval
+**Presented version:** `b6442e8`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/35, head `b6442e8`, target `main`, draft; created with the GitHub MCP tool; 0/3 failed attempts
 **Approved by:** pending
 
 ## Execution decisions
