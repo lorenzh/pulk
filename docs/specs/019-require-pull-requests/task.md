@@ -133,7 +133,7 @@ None.
 - [x] 7. Documentation (constitution rule 12; the final criterion): `docs/README.md`, `docs/tech-stack.md`, `docs/security.md`, `docs/architecture.md`, `docs/code-conventions.md`, `SECURITY.md` and `.github/` contain no statement that says or implies that a direct push is possible or that a pull request is not required; the greps `git grep -n -i -E 'direct push|pushed directly|in practice every change|needs a pull request' -- . ':!docs/specs'` and `git grep -n -i protect -- . ':!docs/specs'` are repeated and their output is recorded; the first grep finds no hit outside the section 8 history rows, and every hit of the second grep is listed with a judgment (expected unrelated hits: the CSRF rule in `docs/security.md`, the word in `LICENSE`)
 - [x] 8. `bun run fix` leaves `git diff` unchanged, `bun run check` exits 0, and every relative link of the three files resolves (shell loop and output recorded)
 - [x] 9. Outside `docs/specs/019-require-pull-requests/` only these three files changed: after `git add -A` (or on the committed head) `git diff --cached --name-status $(git merge-base HEAD origin/main) -- . ':!docs/specs/019-require-pull-requests'` lists exactly `M docs/CONSTITUTION.md`, `M docs/ci.md` and `M CLAUDE.md`, and `git status --porcelain --untracked-files=all -- . ':!docs/specs/019-require-pull-requests'` shows no other file
-- [ ] 10. After the push, the job `ci` of the head commit of the pull request is `success` (`gh pr checks <n>`, `gh run view <id> --json jobs`); observed by the verifier or by delivery, recorded in `## Outcome`; a red `audit` job is named in the delivery report and does not block
+- [x] 10. After the push, the job `ci` of the head commit of the pull request is `success` (`gh pr checks <n>`, `gh run view <id> --json jobs`); observed by the verifier or by delivery, recorded in `## Outcome`; a red `audit` job is named in the delivery report and does not block
 
 ## Baseline commands for this surface
 
@@ -356,4 +356,12 @@ Result: only the pull request part changed. No restore was needed.
 
 ## Outcome
 
-Pending.
+Branch review cycle 1, full report in [review.md](review.md).
+
+**Verdict:** clean (review verdict `approve with suggestions`: no finding; criterion 5 is observed only after "ready")
+**Cycle count:** 1 of 3
+**Checked head:** `8c0d934778c7db38cc97b04eecf491d4848c3ffc` (the task commit; the later commits add only records under `docs/specs/019-require-pull-requests/`)
+**Passes:** comprehension clear (every criterion maps to a visible hunk or a recorded readback); correctness clean (`docs/ci.md`, constitution section 6 with K4 and "PR mode", and `CLAUDE.md` agree with each other and with the live readback; the observation record agrees with the verifier's own readback); 0 findings, 4 suspicions without proof discarded; cross-family rule NOT MET (Anthropic only)
+**Head gates:** criterion 10: CI run 46163092390 job `ci` success, Audit run 46163092388 job `audit` success, both at `8c0d934` (`gh pr checks 21`, `gh run view --json jobs`); `bun audit` exit 0; `bunx lefthook run pre-push --force` exit 0; `bun run typecheck` exit 2 (TS18003) and `bun test` exit 1 (0 test files), both known-red as in the baseline
+**Criterion 5:** pending until the PR is ready; recorded below by delivery
+**Delivery disposition:** ready
