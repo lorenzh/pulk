@@ -2,7 +2,7 @@
 
 **Origin:** minor-lane request (issue #29, https://github.com/lorenzh/pulk/issues/29)
 **Path:** normal (minor lane, not fast) — two workflows, three documents, and the delivery order changes. Lane triage (constitution section 5): no public or shared contract, auth, data, migration, concurrency or money is touched; the change moves when two existing jobs run and does not weaken a gate (the required check `ci` is still required and runs before every merge), so rule 14 needs no ADR
-**Status:** done
+**Status:** blocked — criteria 1 to 3 and 5 to 9 met; the hosted proof of criterion 4 failed because the pull request conflicts with `main` (see Outcome); the pull request stays a draft
 **Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended by changes 004, 006, 017, 019 and 003 (`6138629`)
 **Complexity:** low — one trigger list and one job condition in each of two files and four sentences; the main session rates it, because the minor lane has no plan
@@ -213,4 +213,10 @@ Notes:
 
 ## Outcome
 
-Pending.
+Delivery stopped at the first hosted observation (criterion 4), before the branch review. The pull request was not marked ready, and no merge was attempted.
+
+- Task commit `16eddfa304c7a2c253cc50fb1b3d2b9c6ab61c1f` pushed to `029-no-ci-on-draft-prs` while pull request #33 is a draft.
+- Expected: runs of `CI` and `Audit` for that head that conclude `skipped`. Observed: no run. `gh run list --repo lorenzh/pulk --commit 16eddfa304c7a2c253cc50fb1b3d2b9c6ab61c1f --json databaseId,name,event,status,conclusion` returned `[]` at ten checks over five minutes; `gh pr checks 33` reported "no checks reported"; `gh pr view 33 --json isDraft,mergeStateStatus,mergeable,reviewDecision` returned `isDraft` true, `DIRTY`, `CONFLICTING`, empty review decision.
+- Cause: `main` moved after `6138629`. Pull request #27 merged as `621ddb4` and appended the row K6 to section 8 of the constitution at the place where this change appends K7. GitHub starts no `pull_request` run for a pull request with a merge conflict. Before the push the head `1641ebf` was `MERGEABLE`, `BEHIND`.
+- Criterion 4: failed (no hosted run exists). Criterion 10: not reached.
+- Next: the owner updates the branch from `main` and keeps both rows K6 and K7 (the execution agreement forbids the agent to do it). Then a new verify attempt (2 / 3) observes the skipped draft runs and continues the delivery.
