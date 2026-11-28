@@ -178,9 +178,9 @@ The guides are German.
 | 17  | Summary count and omissions                                       | Summary corrected                                                                                                                                                                         |
 
 **Focused spec recheck:** at `2b515ce` (Opus 5.5, the same fallback): not-ready on one blocking finding (criterion 3 prescribed `grep -wF`, which treats `-` as a word boundary) and six non-blocking ones (`pg-fig` is not a selector; criterion 6 context lines; criterion 9 missed the P5 (b) export bullet; P5 (b) link timing and "approved spec" location; summary missed P7; log said P1–P8). All corrected afterwards. The one permitted recheck is used.
-**Gate state:** pending
-**Presented version:** pending
-**Publication evidence:** pending
+**Gate state:** awaiting approval
+**Presented version:** `a63f0c4`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/27, head `a63f0c4`, target `main`, draft; created with the GitHub MCP tool; 0/3 failed attempts
 **Approved by:** pending
 
 ## Execution decisions
