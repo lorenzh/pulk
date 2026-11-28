@@ -42,14 +42,16 @@ Setup steps, in this order:
 
 Then three named steps:
 
-| Step        | Runs                                                                                                                                                                    |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check`     | `bun run check`                                                                                                                                                         |
-| `typecheck` | `bun run typecheck`, only when `git ls-files '*.ts' '*.tsx'` is not empty (the condition of the `pre-push` hook); otherwise the step succeeds and prints why it skipped |
-| `test`      | `bun test --pass-with-no-tests`                                                                                                                                         |
+| Step        | Runs                                                                                                                                                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check`     | `bun run check`                                                                                                                                                                                                                                       |
+| `typecheck` | `bun run typecheck`, only when git tracks a `.ts`, `.tsx`, `.mts` or `.cts` file under `apps` or `packages` (the condition of the `pre-push` hook, which mirrors `include` in `tsconfig.json`); otherwise the step succeeds and prints why it skipped |
+| `test`      | `bun test --pass-with-no-tests`                                                                                                                                                                                                                       |
 
 The steps `check`, `typecheck` and `test` carry `if: ${{ !cancelled() }}`, so each runs when an
 earlier one failed. The job fails when any of them fails.
+
+The condition of the step `typecheck` is the same in the `pre-push` hook and in the workflow. It changes together with `include` in `tsconfig.json`.
 
 The workflow `CI` has one `concurrency` group per workflow and ref. A new run cancels an
 in-progress run of the same pull request. An in-progress run for `main` is never cancelled.
@@ -62,12 +64,12 @@ to reach the npm registry.
 
 ## Run the jobs locally
 
-| Job     | Command                         | Note                                                                            |
-| ------- | ------------------------------- | ------------------------------------------------------------------------------- |
-| `ci`    | `bun run check`                 | Lint and format check, including Markdown and YAML                              |
-| `ci`    | `bun run typecheck`             | Only when git tracks a `.ts` or `.tsx` file; otherwise `tsc` fails with TS18003 |
-| `ci`    | `bun test --pass-with-no-tests` | Passes when no test file exists                                                 |
-| `audit` | `bun audit`                     | Needs the network; fails for a finding of any severity                          |
+| Job     | Command                         | Note                                                                                                 |
+| ------- | ------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `ci`    | `bun run check`                 | Lint and format check, including Markdown and YAML                                                   |
+| `ci`    | `bun run typecheck`             | Only when git tracks such a `.ts`, `.tsx`, `.mts` or `.cts` file; otherwise `tsc` fails with TS18003 |
+| `ci`    | `bun test --pass-with-no-tests` | Passes when no test file exists                                                                      |
+| `audit` | `bun audit`                     | Needs the network; fails for a finding of any severity                                               |
 
 ## The audit is not a required check
 
