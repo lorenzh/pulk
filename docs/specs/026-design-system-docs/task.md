@@ -12,7 +12,7 @@ Lane triage: constitution section 5 forces the full lane for "public or shared c
 
 The Spec approver may demand the full lane; it would add a plan, an independent plan review and a separate branch review pass.
 
-**Status:** spec pending approval
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended by changes 004, 006, 007, 017 and 019 (`44cb59e`)
 **Complexity:** medium. It spans several files and introduces a pattern: design files under `docs/design/` and screens per feature under `docs/screens/`. The main session rates it, because the minor lane has no plan.
@@ -178,10 +178,10 @@ The guides are German.
 | 17  | Summary count and omissions                                       | Summary corrected                                                                                                                                                                         |
 
 **Focused spec recheck:** at `2b515ce` (Opus 5.5, the same fallback): not-ready on one blocking finding (criterion 3 prescribed `grep -wF`, which treats `-` as a word boundary) and six non-blocking ones (`pg-fig` is not a selector; criterion 6 context lines; criterion 9 missed the P5 (b) export bullet; P5 (b) link timing and "approved spec" location; summary missed P7; log said P1–P8). All corrected afterwards. The one permitted recheck is used.
-**Gate state:** awaiting approval
+**Gate state:** approved
 **Presented version:** `a63f0c4`
 **Publication evidence:** draft https://github.com/lorenzh/pulk/pull/27, head `a63f0c4`, target `main`, draft; created with the GitHub MCP tool; 0/3 failed attempts
-**Approved by:** pending
+**Approved by:** Lorenz Hilpert on 2026-11-28 ("Spec freigegeben, setz #26 um"), version `2b77e52`; the contract text equals the presented version `a63f0c4` apart from the publication records.
 
 ## Execution decisions
 
@@ -274,14 +274,14 @@ In the checks, `BASE` is `$(git merge-base HEAD origin/main)`.
 
 ## Baseline commands for this surface
 
-**Captured at:** `44cb59e` (Merge pull request #21)
+**Captured at:** `2b77e52`, whose tree differs from `44cb59e` only in `docs/specs/026-design-system-docs/`
 
-| Command                                 | Can this task break it?                           | Baseline result                  |
-| --------------------------------------- | ------------------------------------------------- | -------------------------------- |
-| `bun run check`                         | yes: Biome formats Markdown, `biome.json` changes | to be captured in preparation    |
-| `bunx lefthook run pre-push --force`    | no: no hook change; deferred to branch head       | to be captured in preparation    |
-| `bun audit`                             | no: no dependency change; head gate               | to be captured in preparation    |
-| `bun run typecheck`, `bun test` by hand | no                                                | known-red: TS18003, 0 test files |
+| Command                                 | Can this task break it?                           | Baseline result                          |
+| --------------------------------------- | ------------------------------------------------- | ---------------------------------------- |
+| `bun run check`                         | yes: Biome formats Markdown, `biome.json` changes | exit 0, "Checked 61 files", no fixes     |
+| `bunx lefthook run pre-push --force`    | no: no hook change; deferred to branch head       | exit 0                                   |
+| `bun audit`                             | no: no dependency change; head gate               | exit 0, no vulnerabilities (48 packages) |
+| `bun run typecheck`, `bun test` by hand | no                                                | known-red: TS18003, 0 test files         |
 
 **Known-red:** `bun run typecheck` and `bun test` by hand, until the first package exists.
 
