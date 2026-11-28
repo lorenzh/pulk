@@ -2,7 +2,7 @@
 
 **Origin:** minor-lane request (issue #11, https://github.com/lorenzh/pulk/issues/11)
 **Path:** normal (minor lane, not fast) — more than two files and a constitution amendment. Lane triage (constitution section 5): documents, two issue forms and one workflow comment; no public or shared contract, auth, data, migration, concurrency or money is touched and no gate is lowered, so rule 14 needs no ADR. One rule gains a clause (rule 13), which is a permanent policy decision of the owner.
-**Status:** verified, delivering
+**Status:** delivered, ready for the owner's merge
 **Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K7 (`ee296b2`)
 **Complexity:** low — wording and small additions in about twelve files, no logic; the main session rates it because the minor lane has no plan
@@ -210,3 +210,5 @@ The "workspace" lines of the `git grep` (CLAUDE.md 9, 24, 26, 30, 31, 32; code-c
 ## Outcome
 
 Task 01 is verified at attempt 1 of 3 (one verifier fix in `CLAUDE.md` under P2), the task review passes, and the branch review (`review.md`, cycle 1) is `approve` with no finding. Execution decisions: none. Next: deliver per constitution section 6 and K7.
+
+**Delivery:** pull request #36 marked ready at head `47c3310f1bc6b9bd7d32e85fc3992880097bf1ce`. CI run 46198693032, job `ci` `success` (steps `check`, `typecheck`, `test` `success`); Audit run 46198693010, job `audit` `success`. The draft runs of the same head (46198686412, 46198686256) were `skipped`. `main` unchanged at `ee296b2`; no merge attempted.

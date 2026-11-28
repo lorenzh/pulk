@@ -18,7 +18,7 @@ Delivered, ready for the owner's merge. The minor contract was approved by Loren
 
 - Contract: [docs/specs/011-docs-naming-gaps/task.md](https://github.com/lorenzh/pulk/blob/011-docs-naming-gaps/docs/specs/011-docs-naming-gaps/task.md#minor-lane-approval-contract)
 - Review: [review.md](https://github.com/lorenzh/pulk/blob/011-docs-naming-gaps/docs/specs/011-docs-naming-gaps/review.md)
-- The hosted CI and Audit results after "ready" are recorded in the delivery row of `log.md`.
+- After "ready", head `47c3310f1bc6b9bd7d32e85fc3992880097bf1ce`: CI run 46198693032 job `ci` `success`, Audit run 46198693010 job `audit` `success` (delivery row of `log.md`).
 
 ## What changes
 
