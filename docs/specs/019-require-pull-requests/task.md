@@ -2,8 +2,8 @@
 
 **Origin:** minor-lane request (issue #19, https://github.com/lorenzh/pulk/issues/19)
 **Path:** normal (minor lane, not fast) — a repository setting changes and three documents are rewritten. Lane triage (constitution section 5 forces the full lane for "public or shared contracts"): this change is kept on the minor lane because it is not code, a protocol, an API or data; it tightens a path that every change already takes (every change after the initial commit has been a pull request), and it is applied with one command, read back before and after, with a documented rollback. It differs from change 006, which introduced the workflows and the first protection. The Spec approver may demand the full lane; it would add a plan, an independent plan review and a separate branch review pass
-**Status:** open
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended by changes 004, 006, 007 and 017 (`e5cbf88`)
 **Complexity:** medium — it changes the protection of the default branch; the main session rates it, because the minor lane has no plan
 **Implement tier:** standard (Opus 5.5) · **Verify and task review tier:** standard (Opus 5.5; the one-task verifier row of the role table, medium)
@@ -124,15 +124,15 @@ None.
 
 ## Acceptance criteria
 
-- [ ] 1. The setting is applied and nothing else changed: the task record holds the readback before (`gh api repos/lorenzh/pulk/branches/main/protection`) and after; the after readback shows `required_pull_request_reviews` with `required_approving_review_count` 0, `dismiss_stale_reviews` false, `require_code_owner_reviews` false, `require_last_push_approval` false, `bypass_pull_request_allowances` absent; every other field equals the readback before (check `ci` with `app_id` 15368, `strict` true, `enforce_admins` true, force pushes false, deletions false, linear history false, conversation resolution false, signatures false, `restrictions` absent); `gh api repos/lorenzh/pulk/rulesets` returns `[]` (the verifier re-reads the live settings with the same command and compares)
-- [ ] 2. `docs/ci.md` states the applied protection and every statement matches the live settings; it contains each statement of P4; the one JSON body in the document (the single code block with `gh api -X PUT`) equals the body of P1 character for character (extract both and `cmp`); the document no longer says that a direct push of a commit with a green `ci` is accepted or that "in practice every change needs a pull request"; frontmatter: only the `description` may change, tags and keywords stay, `Status: current` stays; one tag and one keyword each still return the file with the `managing-docs` script (`query -t`, `query -k`, `--limit 1000`)
-- [ ] 3. `docs/CONSTITUTION.md`: exactly the sentence of the "PR requirements" row changes as P2 states, the Source cell of that row appends `; proposal approved with change 019`, section 8 gains one row for K4 dated 2026-11-28 with approver Lorenz Hilpert and a short Change and Reason text that states only what K4 does, the K3 row stays; every hunk of `git diff -w --word-diff $(git merge-base HEAD origin/main) -- docs/CONSTITUTION.md` maps to these or to Biome table re-alignment; frontmatter unchanged
-- [ ] 4. `CLAUDE.md`: the sentence of P3 replaces the sentence of change 017 and nothing else changes
+- [x] 1. The setting is applied and nothing else changed: the task record holds the readback before (`gh api repos/lorenzh/pulk/branches/main/protection`) and after; the after readback shows `required_pull_request_reviews` with `required_approving_review_count` 0, `dismiss_stale_reviews` false, `require_code_owner_reviews` false, `require_last_push_approval` false, `bypass_pull_request_allowances` absent; every other field equals the readback before (check `ci` with `app_id` 15368, `strict` true, `enforce_admins` true, force pushes false, deletions false, linear history false, conversation resolution false, signatures false, `restrictions` absent); `gh api repos/lorenzh/pulk/rulesets` returns `[]` (the verifier re-reads the live settings with the same command and compares)
+- [x] 2. `docs/ci.md` states the applied protection and every statement matches the live settings; it contains each statement of P4; the one JSON body in the document (the single code block with `gh api -X PUT`) equals the body of P1 character for character (extract both and `cmp`); the document no longer says that a direct push of a commit with a green `ci` is accepted or that "in practice every change needs a pull request"; frontmatter: only the `description` may change, tags and keywords stay, `Status: current` stays; one tag and one keyword each still return the file with the `managing-docs` script (`query -t`, `query -k`, `--limit 1000`)
+- [x] 3. `docs/CONSTITUTION.md`: exactly the sentence of the "PR requirements" row changes as P2 states, the Source cell of that row appends `; proposal approved with change 019`, section 8 gains one row for K4 dated 2026-11-28 with approver Lorenz Hilpert and a short Change and Reason text that states only what K4 does, the K3 row stays; every hunk of `git diff -w --word-diff $(git merge-base HEAD origin/main) -- docs/CONSTITUTION.md` maps to these or to Biome table re-alignment; frontmatter unchanged
+- [x] 4. `CLAUDE.md`: the sentence of P3 replaces the sentence of change 017 and nothing else changes
 - [ ] 5. The pull request of this change stays mergeable after the setting is applied. This is checked by delivery, after the PR is marked ready, on a head commit whose `ci` is green, and recorded in `## Outcome`: `gh pr view <n> --json isDraft,mergeable,mergeStateStatus,reviewDecision` shows `isDraft` false, `mergeable` MERGEABLE, `mergeStateStatus` CLEAN (UNSTABLE only if caused by the not required `audit`; BEHIND only if `main` moved) and `reviewDecision` empty or null, never REVIEW_REQUIRED; a REVIEW_REQUIRED or review-blocked state triggers the restore of the execution agreement
-- [ ] 6. No document and no setting contains an exemption or a bypass: `gh api repos/lorenzh/pulk/rulesets` is `[]`, the readback has no `bypass_pull_request_allowances`, and `git grep -n -i -E 'bypass|exempt|exemption' -- docs ':!docs/specs' CLAUDE.md` finds only sentences that say there is none, plus the expected unrelated match in rule 9 of the constitution ("documentation and configuration changes are exempt", meaning exempt from tests)
-- [ ] 7. Documentation (constitution rule 12; the final criterion): `docs/README.md`, `docs/tech-stack.md`, `docs/security.md`, `docs/architecture.md`, `docs/code-conventions.md`, `SECURITY.md` and `.github/` contain no statement that says or implies that a direct push is possible or that a pull request is not required; the greps `git grep -n -i -E 'direct push|pushed directly|in practice every change|needs a pull request' -- . ':!docs/specs'` and `git grep -n -i protect -- . ':!docs/specs'` are repeated and their output is recorded; the first grep finds no hit outside the section 8 history rows, and every hit of the second grep is listed with a judgment (expected unrelated hits: the CSRF rule in `docs/security.md`, the word in `LICENSE`)
-- [ ] 8. `bun run fix` leaves `git diff` unchanged, `bun run check` exits 0, and every relative link of the three files resolves (shell loop and output recorded)
-- [ ] 9. Outside `docs/specs/019-require-pull-requests/` only these three files changed: after `git add -A` (or on the committed head) `git diff --cached --name-status $(git merge-base HEAD origin/main) -- . ':!docs/specs/019-require-pull-requests'` lists exactly `M docs/CONSTITUTION.md`, `M docs/ci.md` and `M CLAUDE.md`, and `git status --porcelain --untracked-files=all -- . ':!docs/specs/019-require-pull-requests'` shows no other file
+- [x] 6. No document and no setting contains an exemption or a bypass: `gh api repos/lorenzh/pulk/rulesets` is `[]`, the readback has no `bypass_pull_request_allowances`, and `git grep -n -i -E 'bypass|exempt|exemption' -- docs ':!docs/specs' CLAUDE.md` finds only sentences that say there is none, plus the expected unrelated match in rule 9 of the constitution ("documentation and configuration changes are exempt", meaning exempt from tests)
+- [x] 7. Documentation (constitution rule 12; the final criterion): `docs/README.md`, `docs/tech-stack.md`, `docs/security.md`, `docs/architecture.md`, `docs/code-conventions.md`, `SECURITY.md` and `.github/` contain no statement that says or implies that a direct push is possible or that a pull request is not required; the greps `git grep -n -i -E 'direct push|pushed directly|in practice every change|needs a pull request' -- . ':!docs/specs'` and `git grep -n -i protect -- . ':!docs/specs'` are repeated and their output is recorded; the first grep finds no hit outside the section 8 history rows, and every hit of the second grep is listed with a judgment (expected unrelated hits: the CSRF rule in `docs/security.md`, the word in `LICENSE`)
+- [x] 8. `bun run fix` leaves `git diff` unchanged, `bun run check` exits 0, and every relative link of the three files resolves (shell loop and output recorded)
+- [x] 9. Outside `docs/specs/019-require-pull-requests/` only these three files changed: after `git add -A` (or on the committed head) `git diff --cached --name-status $(git merge-base HEAD origin/main) -- . ':!docs/specs/019-require-pull-requests'` lists exactly `M docs/CONSTITUTION.md`, `M docs/ci.md` and `M CLAUDE.md`, and `git status --porcelain --untracked-files=all -- . ':!docs/specs/019-require-pull-requests'` shows no other file
 - [ ] 10. After the push, the job `ci` of the head commit of the pull request is `success` (`gh pr checks <n>`, `gh run view <id> --json jobs`); observed by the verifier or by delivery, recorded in `## Outcome`; a red `audit` job is named in the delivery report and does not block
 
 ## Baseline commands for this surface
@@ -160,17 +160,199 @@ The verifier writes both verdicts after independent reports exist, appends the l
 
 Filled by the implementer: the readback before, the command output, the readback after, the comparison.
 
+### Readback before (baseline)
+
+Captured 2026-11-28 by the implementer, before any change, with `gh api repos/lorenzh/pulk/branches/main/protection` (exit 0):
+
+```json
+{
+	"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection",
+	"required_status_checks": {
+		"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/required_status_checks",
+		"strict": true,
+		"contexts": ["ci"],
+		"contexts_url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/required_status_checks/contexts",
+		"checks": [
+			{
+				"context": "ci",
+				"app_id": 15368
+			}
+		]
+	},
+	"required_signatures": {
+		"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/required_signatures",
+		"enabled": false
+	},
+	"enforce_admins": {
+		"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/enforce_admins",
+		"enabled": true
+	},
+	"required_linear_history": {
+		"enabled": false
+	},
+	"allow_force_pushes": {
+		"enabled": false
+	},
+	"allow_deletions": {
+		"enabled": false
+	},
+	"block_creations": {
+		"enabled": false
+	},
+	"required_conversation_resolution": {
+		"enabled": false
+	},
+	"lock_branch": {
+		"enabled": false
+	},
+	"allow_fork_syncing": {
+		"enabled": false
+	}
+}
+```
+
+`gh api repos/lorenzh/pulk/rulesets` (exit 0):
+
+```json
+[]
+```
+
+Comparison with "Current state": equal. Required check `ci` with `app_id` 15368, `strict` true, `enforce_admins` true, force pushes false, deletions false, `required_linear_history` false, `required_conversation_resolution` false, `required_signatures` false, `block_creations` false, `lock_branch` false, `allow_fork_syncing` false; the keys `required_pull_request_reviews` and `restrictions` are absent; rulesets `[]`.
+
+Restore body of P5 (the body of `docs/ci.md` at `e5cbf88`, extracted with `git show e5cbf88:docs/ci.md`):
+
+```json
+{
+	"required_status_checks": { "strict": true, "checks": [{ "context": "ci" }] },
+	"enforce_admins": true,
+	"required_pull_request_reviews": null,
+	"restrictions": null,
+	"allow_force_pushes": false,
+	"allow_deletions": false
+}
+```
+
+### Command (P1)
+
+Run once by the implementer on 2026-11-28, after the baseline was saved:
+
+```text
+gh api -X PUT repos/lorenzh/pulk/branches/main/protection --input - <<'JSON'
+{"required_status_checks":{"strict":true,"checks":[{"context":"ci"}]},"enforce_admins":true,"required_pull_request_reviews":{"required_approving_review_count":0},"restrictions":null,"allow_force_pushes":false,"allow_deletions":false}
+JSON
+```
+
+Output summary: exit 0, no error. The response echoes the new protection: required check `ci` (`app_id` 15368), `strict` true, `required_pull_request_reviews` with `required_approving_review_count` 0, `dismiss_stale_reviews` false, `require_code_owner_reviews` false, `require_last_push_approval` false, `enforce_admins` true, every other flag false, no `restrictions` key.
+
+### Readback after
+
+`gh api repos/lorenzh/pulk/branches/main/protection` (exit 0):
+
+```json
+{
+	"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection",
+	"required_status_checks": {
+		"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/required_status_checks",
+		"strict": true,
+		"contexts": ["ci"],
+		"contexts_url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/required_status_checks/contexts",
+		"checks": [
+			{
+				"context": "ci",
+				"app_id": 15368
+			}
+		]
+	},
+	"required_pull_request_reviews": {
+		"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/required_pull_request_reviews",
+		"dismiss_stale_reviews": false,
+		"require_code_owner_reviews": false,
+		"require_last_push_approval": false,
+		"required_approving_review_count": 0
+	},
+	"required_signatures": {
+		"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/required_signatures",
+		"enabled": false
+	},
+	"enforce_admins": {
+		"url": "https://api.github.com/repos/lorenzh/pulk/branches/main/protection/enforce_admins",
+		"enabled": true
+	},
+	"required_linear_history": {
+		"enabled": false
+	},
+	"allow_force_pushes": {
+		"enabled": false
+	},
+	"allow_deletions": {
+		"enabled": false
+	},
+	"block_creations": {
+		"enabled": false
+	},
+	"required_conversation_resolution": {
+		"enabled": false
+	},
+	"lock_branch": {
+		"enabled": false
+	},
+	"allow_fork_syncing": {
+		"enabled": false
+	}
+}
+```
+
+`gh api repos/lorenzh/pulk/rulesets` (exit 0):
+
+```json
+[]
+```
+
+### Comparison
+
+Method: `jq -S 'del(.required_pull_request_reviews)'` on both readbacks, then `cmp`: equal. Field by field:
+
+| Field                              | Before                                        | After                                                                                                                                               | Result              |
+| ---------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `required_status_checks`           | `strict` true, check `ci` with `app_id` 15368 | the same                                                                                                                                            | equal               |
+| `enforce_admins`                   | true                                          | true                                                                                                                                                | equal               |
+| `allow_force_pushes`               | false                                         | false                                                                                                                                               | equal               |
+| `allow_deletions`                  | false                                         | false                                                                                                                                               | equal               |
+| `required_linear_history`          | false                                         | false                                                                                                                                               | equal               |
+| `required_conversation_resolution` | false                                         | false                                                                                                                                               | equal               |
+| `required_signatures`              | false                                         | false                                                                                                                                               | equal               |
+| `block_creations`                  | false                                         | false                                                                                                                                               | equal               |
+| `lock_branch`                      | false                                         | false                                                                                                                                               | equal               |
+| `allow_fork_syncing`               | false                                         | false                                                                                                                                               | equal               |
+| `restrictions`                     | absent                                        | absent                                                                                                                                              | equal               |
+| `required_pull_request_reviews`    | absent                                        | count 0, `dismiss_stale_reviews` false, `require_code_owner_reviews` false, `require_last_push_approval` false, no `bypass_pull_request_allowances` | the intended change |
+| rulesets                           | `[]`                                          | `[]`                                                                                                                                                | equal               |
+
+Result: only the pull request part changed. No restore was needed.
+
 ## Verify log
 
-| Attempt | Criteria met | Baseline held | Notes |
-| ------- | ------------ | ------------- | ----- |
+| Attempt | Criteria met                                                   | Baseline held | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ------- | -------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1       | yes (1–4, 6–9; 5 and 10 are observed at delivery, see Outcome) | yes           | Checked head `72e0220` plus uncommitted edits, blobs `docs/ci.md` `becbb224b9cb`, `docs/CONSTITUTION.md` `66de75017c98`, `CLAUDE.md` `003c61303a5b`. C1: own live readback of the protection, `jq -S 'del(.required_pull_request_reviews)'` on it and on the recorded baseline, `cmp` equal; recorded "after" equals the live readback (`jq -S`, `cmp`); live `required_pull_request_reviews` has count 0, the three flags false, no `bypass_pull_request_allowances`; no `restrictions` key; rulesets `[]`; the recorded baseline shows every field of "Current state"; the recorded P5 body equals line 131 of `git show e5cbf88:docs/ci.md` byte for byte (`jq -c`). C2: one `gh api -X PUT` block, its body `cmp`-equal to the P1 body; every P4 statement present (P4's "a direct push is rejected" is written as "A commit pushed to `main` without a pull request is rejected for everyone, administrators and the owner included", the same statement; P4 fixes content, wording of `docs/ci.md` is technical); frontmatter and `Status: current` unchanged; `query -t quality-gates` and `query -k "branch protection"` return `docs/ci.md`. C3: word diff has two hunks, the P2 sentence plus Source suffix (with Biome table re-alignment) and the K4 row; K3 row stays; the P2 sentence matches with `grep -F` (1 hit). C4: the P3 sentence matches with `grep -F` (1 hit), the diff is that one line. C6: hits are rule 9 ("exempt" from tests) and `docs/ci.md:123` ("There is no bypass list and no ruleset"). C7: first grep has no hit (exit 1); second grep hits listed in Outcome, all expected. C8: `bun run fix` exit 0, `git diff` byte-equal before and after, `bun run check` exit 0 (57 files), five relative links resolve (`docs/CONSTITUTION.md` has none). C9: `M CLAUDE.md`, `M docs/CONSTITUTION.md`, `M docs/ci.md`, no other path |
 
-**Verifier:** pending
-**Verdict:** pending
+**Verifier:** requested `opus` (native Agent tool, Anthropic, inherited effort); effective Opus 5.5 (`claude-opus-5-5`), self-reported
+**Verdict:** met
 
 ## Task review
 
-Pending.
+| #   | Question                               | Answer | Evidence                                                                                                                                                                                                                                                                                                                                                                               |
+| --- | -------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Rules in force obeyed?                 | yes    | §3.1 English in the three documents; §3.3 only Bun used; §3.5 `bun run check` exit 0 after `bun run fix`; §3.18 `docs/ci.md` frontmatter unchanged and found by `managing-docs`; contract rule: no machine path or company name in the diff (`grep -i -E '/home/\|paragon'` on the diff: no hit); only the one PUT of P1 was run (observation record; live readback equals the record) |
+| 2   | Stayed inside the surface?             | yes    | `docs/ci.md`, `docs/CONSTITUTION.md`, `CLAUDE.md`, the task record; the setting changed only in the pull request part; rulesets `[]`                                                                                                                                                                                                                                                   |
+| 3   | Work finished?                         | yes    | criteria 1–4 and 6–9 met; 5 and 10 are delivery observations by contract                                                                                                                                                                                                                                                                                                               |
+| 4   | Diff legible without author reasoning? | yes    | each hunk maps to one of P2, P3, P4; the observation record gives before, command, after and comparison                                                                                                                                                                                                                                                                                |
+
+**Verdict:** clean
+
+| Note                                                                                                                                                  | Mark | Why                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---------------------------------------------------------------------------------------- |
+| P4's "a direct push is rejected" is phrased without the words "direct push", so the criterion 7 grep finds nothing; the sentence states the same rule | info | judged faithful: same content, and the contract leaves wording of `docs/ci.md` technical |
 
 ## Outcome
 
