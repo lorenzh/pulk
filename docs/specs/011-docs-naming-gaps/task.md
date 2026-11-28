@@ -1,7 +1,14 @@
-# Task 01: Clarify naming and small gaps in the project documentation (draft, Specify in progress)
+# Task 01: Clarify naming and small gaps in the project documentation
 
 **Origin:** minor-lane request (issue #11, https://github.com/lorenzh/pulk/issues/11)
-**Status:** open
+**Path:** normal (minor lane, not fast) — more than two files and a constitution amendment. Lane triage (constitution section 5): documents, two issue forms and one workflow comment; no public or shared contract, auth, data, migration, concurrency or money is touched and no gate is lowered, so rule 14 needs no ADR. One rule gains a clause (rule 13), which is a permanent policy decision of the owner.
+**Status:** open (Specify)
+**Verify attempts:** 0 / 3
+**Compiled against constitution ratified:** 2026-11-27, amended through K7 (`ee296b2`)
+**Complexity:** low — wording and small additions in about twelve files, no logic; the main session rates it because the minor lane has no plan
+**Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** standard (Opus 5.5)
+**Routes:** cold spec challenge and one-task verifier: native Agent tool / Anthropic / Opus 5.5 (`opus`) / inherited effort. Implement: native Agent tool / Anthropic / Sonnet 5.5 (`sonnet`) / inherited effort.
+**Fallbacks and limits:** Sonnet → Opus; Opus → Fable (unavailable until 2026-12-01); Fable → Opus with the limitation recorded; then terminal failure. 3 task attempts, 3 branch cycles, 3 publication attempts per checkpoint. Terminal failure: the PR stays a draft marked incomplete.
 
 ## Goal
 
@@ -32,9 +39,111 @@ Issue #11 has a body (six points) and three comments (leftovers of the comprehen
 | 17  | `docs/ci.md` names `repos/lorenzh/pulk` in the command                                               | open               | `docs/ci.md` lines 126, 141, 164, 168                                                                                                                                                                                                                                                                                |
 | 18  | Who updates a pull request's branch: the agent while it is a draft, only the owner after "ready"     | open               | confirmed by the owner on 2026-11-28; the constitution's section 6 row "PR mode" says nothing about it                                                                                                                                                                                                               |
 
-Resolved items (9, 15) are recorded here and need no change. The other sixteen items are in scope.
+Resolved items (9, 15) are recorded here and need no change. The other sixteen items are in scope. Item 17 is decided as: keep, and say why (see proposal P12).
 
 ## Resolved decisions
 
-| #   | Question | Answer | Source | Acceptance impact |
-| --- | -------- | ------ | ------ | ----------------- |
+| #   | Question                                                       | Answer                                                                                                                                                                                                                                                                                                                     | Source                                                                 | Acceptance impact |
+| --- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ----------------- |
+| 1   | Rule 13: what when a dependency in use later fails a threshold | The thresholds apply when a package is added or raised. A later change blocks nothing. A new advisory shows in the daily `audit`; it is fixed in a change of its own by raising or replacing the package (replacing a choice of `docs/tech-stack.md` needs an ADR, rule 14). A license change is checked at the next raise | user answer 2026-11-28 (option "Schwellen nur beim Aufnehmen/Anheben") | criterion 5       |
+| 2   | Branch authority in "PR mode"                                  | The agent updates a draft pull request's branch from `main` (normal merge, no force-push); after "ready" only the owner does                                                                                                                                                                                               | user statement 2026-11-28 (comment on issue #11)                       | criterion 8       |
+| 3   | Everything else                                                | Author proposals P1 to P12, confirmed by Spec approval                                                                                                                                                                                                                                                                     | issue #11                                                              | criteria 1 to 12  |
+
+## In one minute
+
+- Das Issue #11 sammelt 18 kleine Punkte aus drei Reviews. Zwei sind längst erledigt, 16 sind offen. Alles sind Texte, keine Logik: Namen vereinheitlichen, Lücken in Regeln schließen, Doku erklären.
+- Ein Begriff pro Ding: Die Verbindung zwischen Daemon und Hub heißt künftig überall „pulk protocol" (im Paket `@pulk/protocol`). „Workspace" ist jedes Verzeichnis unter `apps/*` und `packages/*`, „package" nur unter `packages/*`, „app" nur unter `apps/*`.
+- Regel 13 (Pakete): Die Schwellen gelten beim Aufnehmen und Anheben. Wird ein eingesetztes Paket später auffällig, blockiert das nichts. Der tägliche `audit` zeigt neue Lücken, behoben wird in einer eigenen Änderung. Das ist deine Entscheidung von heute.
+- Regel 14 (ADR) nennt künftig auch die offenen Punkte der Sicherheitsdoku. Regel 9 wird verständlich umformuliert, ohne ihren Sinn zu ändern.
+- Neu in „PR mode": Solange der PR Draft ist, aktualisiert der Agent den Branch von `main`; nach „ready" nur du. Das ist die Klarstellung von heute.
+- Kleinkram: ein Satz zum Frontmatter im ADR-README; Pflichtfelder in den Formularen für Fehler und Feedback; ein Standard-Label für geplante Arbeit; die CI-Doku erklärt Issue-Nummern, „Lieferprotokoll", „record-only commit", Schrittnamen und `TS18003`; ein Kommentar zu `!cancelled()` in `ci.yml`; ein Zeilenumbruch in Abschnitt 4 und ein Satz zu den Kürzeln A und K in Abschnitt 8.
+- Neue Constitution-Ergänzung K8 (Regel 13, Regel 14, Regel 9, „PR mode", Abschnitt 4, Abschnitt 8).
+- Unverändert: alle Gates, Workflows (bis auf einen Kommentar), Verhalten von CI und Schutz. Der feste Name `lorenzh/pulk` in den Befehlen bleibt, mit einem Hinweis, dass ein Umbenennen ihn ändert.
+- Bitte prüfen: der Wortlaut von Regel 13, die Pflichtfelder der Formulare und die Begriffe aus Punkt 1 und 2.
+
+## Minor-lane approval contract
+
+**Proposals** (author, confirmed by Spec approval):
+
+| #   | Proposal                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P1  | Canonical term "pulk protocol": the message set between daemon and hub, implemented in the package `@pulk/protocol`. Replace "daemon–hub protocol (design)", "daemon–hub messages" and "pulk protocol design" by it in `docs/architecture.md`, `docs/README.md`, `docs/adr/README.md`, `docs/security.md` and the constitution (rule 14, the project disqualifiers line). The section title "Daemon–hub connection" stays (it names the link, not the message set); its first sentence says that the pulk protocol runs over it.                                                                                               |
+| P2  | Terms: "workspace" is any directory under `apps/*` or `packages/*`; "package" is a directory under `packages/*`; "app" is a directory under `apps/*`. `docs/architecture.md` gets a short "Terms" paragraph in its dependency-rules section. The other documents use the terms as defined (`CLAUDE.md`, `docs/code-conventions.md`, `docs/templates/package-readme.md`: "workspace" where both apps and packages apply, "package" where only a package applies). No other behaviour changes.                                                                                                                                   |
+| P3  | `docs/adr/README.md`: one sentence that every ADR opens with the frontmatter block of constitution rule 18, the template carries a placeholder block, and the `managing-docs` skill finds the ADR by its tags and keywords.                                                                                                                                                                                                                                                                                                                                                                                                    |
+| P4  | Rule 14 names the open points of `docs/architecture.md` and of `docs/security.md`; `docs/adr/README.md` quotes the rule again, so it is updated with it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| P5  | Rule 13 gains the sentence: "The thresholds apply when a package is added or raised to a new version. A package already in use that later fails a threshold is not removed for that reason alone: the job `audit` reports a new advisory, and the package is raised or replaced in a change of its own (replacing a choice of `docs/tech-stack.md` needs an ADR under rule 14); a license change is checked at the next raise." Source cell appends `; proposal approved with change 011`.                                                                                                                                     |
+| P6  | Rule 9: the garbled clause is replaced by two sentences with the same meaning: "…not for each function. For a criterion that is observable only through the web UI, the failing-first test is the Playwright test of rule 10: the implementer writes it first, records its failure, then makes it pass." Source cell appends `; change 011`.                                                                                                                                                                                                                                                                                   |
+| P7  | Forms: `bug_report.yml` requires the fields `happened` and `steps` (`validations: required: true`); `feedback.yml` requires the field `feedback`; `planned_work.yml` gets no default label (a form cannot offer a choice of labels; its description already says the author adds `enhancement` or `documentation`). The documentation (`docs/README.md` or the constitution rule 8, wherever the forms are listed) is unchanged unless it says otherwise.                                                                                                                                                                      |
+| P8  | `docs/ci.md`: the local-run table gets a column "Step" with `check`, `typecheck`, `test` and `audit`; a sentence that the check name of the job `audit` is its job id because the job sets no `name:`; "TS18003" is explained once ("`tsc` finds no input file"); the terms "delivery log" (the log row of the delivery step in `docs/specs/<NNN>-<slug>/log.md`) and "record-only commit" (the commit that adds only the delivery row, `log.md` and `pr.md`, and no other file) are explained where they first appear; the issue numbers #6 and #14 are given with their title or removed in favour of one tracking sentence. |
+| P9  | `.github/workflows/ci.yml`: one comment above the first of the three `if: ${{ !cancelled() }}` lines: "Run every step even when an earlier step failed, so one run reports all three results; a cancelled run stops." Nothing else in the file changes.                                                                                                                                                                                                                                                                                                                                                                        |
+| P10 | Constitution section 4: the CI sentence and the Lefthook sentence are two paragraphs; the text is unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| P11 | Constitution section 8: one sentence above the table: "Prefixes: A1 to A12 belong to the first documentation change (004); K1 and later number the amendments of later changes in order, K for Konstitution." The new row is K8.                                                                                                                                                                                                                                                                                                                                                                                               |
+| P12 | "PR mode" gets: "While the PR is a draft, the agent updates its branch from `main` with a normal merge (never a force-push); once the PR is ready, only the owner updates the branch." `docs/ci.md` keeps the hard-coded `lorenzh/pulk` in its commands and gains one sentence that a rename of the repository changes it.                                                                                                                                                                                                                                                                                                     |
+
+**Open questions:** None.
+
+**Execution agreement:** **Inherited policy:** `docs/CONSTITUTION.md` at `ee296b2`, sections 3 to 7; the rules of section 3 apply, notably rule 12 (documentation is the final criterion), rule 14 (no ADR: no gate is lowered), rule 17 (review via `lorenzh:reviewing-changes`, saved as `review.md`), rule 18 (frontmatter). Decide and document: 3 task attempts, 3 branch cycles. Hosted runs: the draft runs are skipped by K7; hosted evidence comes after "ready".
+**New policy answers and permanence:** K8 (proposals P5, P6, P4, P11, P12) is permanent constitution text once approved.
+**Cold spec verdict:** pending
+**Gate state:** draft, not yet requested
+**Presented version:** none
+**Publication evidence:** none
+**Approved by:** none
+
+# Context packet
+
+## Rules in force
+
+| Source             | Rule, verbatim                                                                                                                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Constitution §3.1  | Code comments, commit messages, branches, PR title, body and comments use English.                                                                                                                                              |
+| Constitution §3.3  | Use Bun for install, scripts and tests. Do not use npm, pnpm or yarn.                                                                                                                                                           |
+| Constitution §3.5  | Biome formats and lints every file it covers, including Markdown. Changed files pass `bun run check`. The `pre-commit` hook does not cover Markdown, so run `bun run fix` on changed Markdown files.                            |
+| Constitution §3.7  | Do not skip git hooks (`--no-verify`).                                                                                                                                                                                          |
+| Constitution §3.18 | Project documents are found and written with the `managing-docs` skill where it is installed; every document under `docs/` except `docs/specs/` opens with a frontmatter block.                                                 |
+| Contract           | Anything beyond the lines and sentences named in this contract is not yours to decide: stop and report it. Never write a local machine path or a company name, nor a fragment of one, into any file, command pattern or record. |
+
+## Files to read
+
+`docs/CONSTITUTION.md`, `docs/architecture.md`, `docs/README.md`, `docs/adr/README.md`, `docs/security.md`, `docs/code-conventions.md`, `docs/templates/package-readme.md`, `docs/ci.md`, `CLAUDE.md`, `.github/ISSUE_TEMPLATE/*.yml`, `.github/workflows/ci.yml`.
+
+## Files this task may change
+
+The files above except `docs/specs/`, plus `docs/specs/011-docs-naming-gaps/` (task, log, pr, review).
+**Out of bounds:** every other file; the workflow code, triggers, permissions and steps; any rule other than 9, 13, 14, "PR mode", section 4 formatting and section 8.
+**Workspace:** the repository root of the worktree on branch `011-docs-naming-gaps`. Do not commit; leave edits in the working tree.
+
+## Acceptance criteria
+
+- [ ] 1. Naming (P1): `git grep -n -i -E "daemon.hub protocol|daemon.hub messages|pulk protocol design" -- . ':!docs/specs'` returns nothing; "pulk protocol" appears in `docs/architecture.md` and `docs/README.md`; the section title "Daemon–hub connection" remains.
+- [ ] 2. Terms (P2): `docs/architecture.md` defines workspace, package and app once; `git grep -n -i "workspace" -- CLAUDE.md docs/code-conventions.md docs/templates/package-readme.md` shows each use consistent with the definitions (the verifier lists each use with its verdict).
+- [ ] 3. ADR README (P3, P4): contains the frontmatter sentence; its quotation of rule 14 equals the constitution's rule 14 text.
+- [ ] 4. Rule 14 (P4) names `docs/security.md` open points; no other word of rule 14 changes.
+- [ ] 5. Rule 13 (P5): the sentence is present verbatim, the Source cell appends the change; no other word of rule 13 changes (`git diff` for the row shows only the added sentence and source).
+- [ ] 6. Rule 9 (P6): the clause is replaced by the two sentences; the other sentences of rule 9 are identical.
+- [ ] 7. Forms (P7): `Bun.YAML.parse` of each form succeeds; `bug_report.yml` has `required: true` on `happened` and `steps` only; `feedback.yml` on `feedback` only; `planned_work.yml` is unchanged.
+- [ ] 8. "PR mode" (P12) and section 4 (P10): the row carries the branch-authority sentence; section 4's CI and Lefthook sentences are separate paragraphs with unchanged words (`git diff --word-diff` shows only the line break).
+- [ ] 9. `docs/ci.md` (P8, P12): the local-run table has the Step column; each sentence of P8 and the rename sentence exists; frontmatter intact; one tag and one keyword each still find the file with the `managing-docs` script.
+- [ ] 10. `ci.yml` (P9): `git diff` shows only the added comment lines; the file parses as YAML and equals the old file apart from comments.
+- [ ] 11. Section 8 (P11, K8): the prefix sentence precedes the table; one K8 row dated 2026-11-28 with approver Lorenz Hilpert, naming rules 9, 13, 14, "PR mode", section 4 and section 8; sources of changed rules say "change 011".
+- [ ] 12. Documentation (rule 12; final): `docs/README.md` index lines and `docs/architecture.md` remain correct; every relative link of the changed Markdown files resolves; `bun run fix` leaves `git diff` unchanged, `bun run check` and `bunx lefthook run pre-push --force` exit 0.
+- [ ] 13. Scope: outside `docs/specs/011-docs-naming-gaps/`, only the files listed under "Files this task may change" differ from `origin/main` (`git diff --name-status`).
+
+## Baseline commands for this surface
+
+**Captured at:** `ee296b2`
+
+| Command                                 | Can this task break it? | Baseline result                  |
+| --------------------------------------- | ----------------------- | -------------------------------- |
+| `bun run check`                         | yes                     | exit 0                           |
+| `bunx lefthook run pre-push --force`    | no                      | exit 0                           |
+| `bun audit`                             | no                      | exit 0                           |
+| `bun run typecheck`, `bun test` by hand | no                      | known-red: TS18003, 0 test files |
+
+**Known-red:** `bun run typecheck` and `bun test` by hand, until the first package exists.
+
+## On success
+
+The verifier writes both verdicts, appends the log row, commits the changed files, this task file, `log.md`, `review.md` and `pr.md`, and delivers (one-task lane).
+
+- **Message:** `011-docs-naming-gaps task 01: Clarify naming and small gaps in the project documentation`
