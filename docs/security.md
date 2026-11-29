@@ -71,3 +71,4 @@ Each point is decided in a future ADR.
 - Sandboxing of agents on the machine (future ADR).
 - An audit log of approvals (future ADR).
 - Multi-user roles (future ADR).
+- Signing of release artifacts and the security of the update path of the daemon (future ADR).

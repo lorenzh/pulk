@@ -103,6 +103,16 @@ major version. Every other entry says "pinned when added".
 | ---------------------------- | ------------------------------------------------------------------------------- | ------- |
 | SonarQube, pinned when added | After a server exists; adds duplication, coverage history and security analysis | planned |
 
+### Releases
+
+| Choice                                                       | Purpose                                                                                              | Status  |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------- |
+| SemVer, one version for the product                          | One version for hub and daemon; see [ADR 0001](adr/0001-one-semver-version-and-changesets.md)        | planned |
+| changesets with the release pull request action              | Changelog and release by pull request; see [ADR 0001](adr/0001-one-semver-version-and-changesets.md) | planned |
+| Container image in the GitHub Container Registry for the hub | Distribution of the hub; see [ADR 0002](adr/0002-hub-image-and-daemon-binary.md)                     | planned |
+| `bun build --compile` single binary for the daemon           | Distribution of the daemon; see [ADR 0002](adr/0002-hub-image-and-daemon-binary.md)                  | planned |
+| Nightly build of `main`                                      | A build of every new state of `main`; see [ADR 0003](adr/0003-nightly-build-of-main.md)              | planned |
+
 ## Founding decisions
 
 | Decision                                     | Reason                                                                                                                    |

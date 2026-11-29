@@ -27,6 +27,9 @@ A document with the line `Status: target state` describes what will be built, no
 - [adr/](adr/): the architecture decision records.
   - [adr/README.md](adr/README.md): when pulk needs an architecture decision record.
   - [adr/0000-template.md](adr/0000-template.md): the template for an architecture decision record.
+  - [adr/0001-one-semver-version-and-changesets.md](adr/0001-one-semver-version-and-changesets.md): one SemVer version for the product, changesets and the release pull request.
+  - [adr/0002-hub-image-and-daemon-binary.md](adr/0002-hub-image-and-daemon-binary.md): the hub as a container image and the daemon as a single binary.
+  - [adr/0003-nightly-build-of-main.md](adr/0003-nightly-build-of-main.md): the nightly build of every new state of `main`.
 - [templates/](templates/): the templates.
   - [templates/package-readme.md](templates/package-readme.md): the template for the README of a workspace.
 - [specs/](specs/): the specs of changes.
