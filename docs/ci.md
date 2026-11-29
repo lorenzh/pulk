@@ -44,12 +44,14 @@ Then three named steps:
 
 | Step        | Runs                                                                                                                                                                                                                                                  |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `check`     | `bun run check`                                                                                                                                                                                                                                       |
+| `check`     | `bun run check`: Biome, then the boundary script `bun run boundaries`                                                                                                                                                                                 |
 | `typecheck` | `bun run typecheck`, only when git tracks a `.ts`, `.tsx`, `.mts` or `.cts` file under `apps` or `packages` (the condition of the `pre-push` hook, which mirrors `include` in `tsconfig.json`); otherwise the step succeeds and prints why it skipped |
 | `test`      | `bun test --pass-with-no-tests`                                                                                                                                                                                                                       |
 
 The steps `check`, `typecheck` and `test` carry `if: ${{ !cancelled() }}`, so each runs when an
 earlier one failed. The job fails when any of them fails.
+
+The hook `pre-push` also runs `bun run boundaries`, and a Biome failure stops `bun run check` before the script runs.
 
 The condition of the step `typecheck` is the same in the `pre-push` hook and in the workflow. It changes together with `include` in `tsconfig.json`.
 
@@ -66,7 +68,7 @@ to reach the npm registry.
 
 | Job     | Step                                 | Command                         | Note                                                                                                                             |
 | ------- | ------------------------------------ | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `ci`    | `check`                              | `bun run check`                 | Lint and format check, including Markdown and YAML                                                                               |
+| `ci`    | `check`                              | `bun run check`                 | Biome lint and format check, including Markdown and YAML, then the boundary script `bun run boundaries`                          |
 | `ci`    | `typecheck`                          | `bun run typecheck`             | Only when git tracks such a `.ts`, `.tsx`, `.mts` or `.cts` file; otherwise `tsc` fails with TS18003 (`tsc` finds no input file) |
 | `ci`    | `test`                               | `bun test --pass-with-no-tests` | Passes when no test file exists                                                                                                  |
 | `audit` | Run bun audit (the step has no name) | `bun audit`                     | Needs the network; fails for a finding of any severity                                                                           |

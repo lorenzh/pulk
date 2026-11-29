@@ -70,7 +70,7 @@ Coverage is a floor, never the reason for a test.
 
 - A function stays at or below cognitive complexity 15 (enforced by [`biome.json`](../biome.json)).
 - Each file that a test loads keeps at least 80 % of its lines and functions covered (enforced by [`bunfig.toml`](../bunfig.toml)).
-- Another workspace is imported by its package name, never by a relative path; [`biome.json`](../biome.json) enforces this for paths that contain `packages/` or `apps/`, and the task review covers the rest until issue #10 is done.
+- Another workspace is imported by its package name, never by a relative path; the boundary script `bun run boundaries` ([`packages/check-boundaries`](../packages/check-boundaries/README.md), part of `bun run check`) enforces this.
 
 ## Dependencies
 

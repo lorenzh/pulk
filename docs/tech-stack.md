@@ -32,10 +32,11 @@ major version. Every other entry says "pinned when added".
 
 ### Lint and format, git hooks
 
-| Choice          | Purpose                                                                         | Status |
-| --------------- | ------------------------------------------------------------------------------- | ------ |
-| Biome 2 (2.6.9) | Lint and format, including Markdown                                             | in use |
-| Lefthook 2.2.4  | Git hooks: `pre-commit` runs Biome, `pre-push` runs the typecheck and the tests | in use |
+| Choice                      | Purpose                                                                                                                                              | Status |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Biome 2 (2.6.9)             | Lint and format, including Markdown                                                                                                                  | in use |
+| Lefthook 2.2.4              | Git hooks: `pre-commit` runs Biome, `pre-push` runs the typecheck, the tests and the boundary script                                                 | in use |
+| `packages/check-boundaries` | Script that checks relative imports and workspace dependencies against the import matrix; see [ADR 0004](adr/0004-check-boundaries-with-a-script.md) | in use |
 
 ### CI
 
