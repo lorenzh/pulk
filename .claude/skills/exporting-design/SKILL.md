@@ -118,4 +118,19 @@ Run `bun run fix` on the new Markdown file before committing.
 5. If the artifact renamed or added a promoted class, update the class map in
    `packages/design-export/src/class-map.ts` and the digest in its test `class-map.test.ts`, then
    run `bun test packages/design-export`.
-6. Name the artifact version in the commit message.
+6. Copy the design system's files into the Screens artifact. Its artboards link the design
+   system's own files under `ds/pulk/`, so every sync replaces them there too:
+   - List the Screens artifact's files first (`action: "list"`, `scope: "files"`, `url` of the
+     Screens artifact) and check that `project/ds/pulk/tokens.json`, `project/ds/pulk/tokens.css`
+     and `project/ds/pulk/components/bundle.css` exist. Use the paths as the listing spells them.
+     Then read it (`action: "read"`, same `url`): the tool refuses a publish to an artifact the
+     session has not read.
+   - Publish to that `url` only these three files, with a `files` map from each published path to
+     its repository file: `project/ds/pulk/tokens.json` → `docs/design/tokens.json`,
+     `project/ds/pulk/components/bundle.css` → `docs/design/bundle.css` (the byte copies of
+     step 2) and `project/ds/pulk/tokens.css` → `docs/design/tokens.css` (generated with
+     `tokens-css` in step 3). The tool needs a `file_path` on every publish: pass
+     `docs/design/tokens.json`, which is also in the `files` map, so no fourth file is served.
+     Never publish an artboard or any other file.
+   - Note the new Screens version that the tool reports.
+7. Name the Design System version and the new Screens version in the commit message.

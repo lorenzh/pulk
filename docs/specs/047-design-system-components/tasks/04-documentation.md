@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** pending
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K11 (`origin/main` `f1d9c8d`)
 **Complexity:** medium — three documents and one new workflow step (refresh `ds/pulk/` in the Screens artifact); no code, no contract value (plan, "Execution routing")
 **Implement tier:** standard (Opus 5.5) · **Verify and task review tier:** standard (Opus 5.5)
@@ -114,16 +114,20 @@ You do not call the Artifact tool.
 
 ## Observation record
 
+- **Implementer (Opus 5.5):** three files: `docs/design-system.md` ("Changing the design" step 4: the Screens artifact links `ds/pulk/`, a sync replaces those files there too; step 5 names both versions), `packages/design-export/README.md` (class map of version 31, 114 entries; `render` writes each class once, example `sh-seg hx-seg` → `hx-seg hx-seg--fill`), `.claude/skills/exporting-design/SKILL.md` (Sync step 6: refresh `ds/pulk/` in the Screens artifact; step 7 names both versions). Checked and unchanged with evidence: `docs/README.md` (names no version), `docs/screens/README.md` (already `data-device`, no Screens version named), `CLAUDE.md` Design (still true); `git grep 'horst\|data-dev\b\|version 30\|1795917045-e190'` outside `docs/specs` prints nothing.
+- **Verifier finding F1 (fixed by the main session before the commit):** the skill's publish step did not say to read the artifact first, to use a `files` map from the `project/ds/pulk/…` paths to the `docs/design/` files, or which `file_path` keeps the publish to three files; step 6 now says all three.
+
 ## Verify log
 
-| Attempt | Criteria met | Baseline held | Notes |
-| ------- | ------------ | ------------- | ----- |
+| Attempt | Criteria met | Baseline held                                                                               | Notes                                                                                       |
+| ------- | ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1       | 1–7          | yes: check exit 0 (184 files, boundaries ok), typecheck exit 0, `bun test` 126 pass, 0 fail | Cold verifier (Opus 5.5); F1 on the skill step's publishing detail, fixed before the commit |
 
 ## Task review
 
-| Question                                              | Answer | Evidence |
-| ----------------------------------------------------- | ------ | -------- |
-| Were copied rules obeyed?                             |        |          |
-| Did edits stay within the task surface?               |        |          |
-| Is the work finished?                                 |        |          |
-| Is the diff legible without its author's explanation? |        |          |
+| Question                                                | Answer | Evidence                                                                      |
+| ------------------------------------------------------- | ------ | ----------------------------------------------------------------------------- |
+| Were copied rules obeyed?                               | Yes    | English, frontmatter loop empty, no local path                                |
+| Did edits stay within the task surface?                 | Yes    | `git status`: the three allowed files plus `docs/specs/`                      |
+| Is the work finished?                                   | Yes    | Criteria 1–7 green; F1 fixed                                                  |
+| Is the result legible without its author's explanation? | Yes    | The skill step names the paths, the read, the `files` map and the `file_path` |
