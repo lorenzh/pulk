@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** pending
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K11 (`origin/main` `f1d9c8d`)
 **Complexity:** high — the 339 live artboards show the contract; about 20,600 inline styles and 7,070 device attributes change; the result is a published artifact that cannot be withdrawn (plan, "Execution routing")
 **Implement tier:** competition, requested Fable 5.2 and Opus 5.5, effective two cold Opus 5.5 contexts while Fable is unavailable (until 2026-12-01) · **Judge:** deep, requested Fable 5.2, effective Opus 5.5 · **Verify and task review tier:** standard (Opus 5.5)
@@ -214,16 +214,26 @@ Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 
 ## Observation record
 
+- **Winner:** entry B of `competition-03.md` (16:15), attempt 1; fix round of 7 commits (script changes, `tools/apply` re-run), re-review APPROVE; published head `509f35b`.
+- **Tools:** `tools/apply <project> <ds31> <repo>` (refuses to run without `ds/horst/`; writes `ds/pulk/`, deletes `ds/horst/`, runs `screens.py`); `tools/screens.py` (links, `data-dev(?![\w-])` → `data-device`, local CSS removals and replacements with leftover guards, table I and U rules, dual classes, C10/C11/C13 structures, tag renames, script holes removed with per-artboard checks); `tools/table_i.py` regenerates `table-i.tsv` (133 rows).
+- **Owner decision E18 (2026-11-29):** the visible and invisible differences outside E0–E6 and R1 that both competitors found were accepted (rows E7–E11 of `expected-e18.json`: rail group shift of 8px in tablet bots, machines and settings; 68px loading grid rows on tablet and phone; X1 on the Shuffle button; phone language menu 16px; nowrap and font differences of `hx-shell-title`, `hx-composer-ctx`, `hx-sr-only`, the meter container, chevron centring); K8, K45 and K25 display measured on renders with the element (`k-e18.json`); R1 exception for criterion 6's copy check on `signup-*-avatar`.
+- **Criteria before the publish (verifier, `<verify>/03/c1–c9.txt`):** 1 339 artboards, `canvas.json` equal, only `ds/horst` → `ds/pulk`; 2 `violations 0 patterns 0`, 133 rows accounted, ten rows quoted; 3 `PASS`, unclassed `violations 2389 patterns 90` (snapshot 11,952; patterns with counts for the follow-up issue); 4 all checks empty, both hrefs 339 times; 5 empty (also with the loop's start pattern corrected to the real script tag); 6 339 renders exit 0, 78 `.err` lines as the baseline, no class twice, copy differs only on the three R1 avatar artboards (random label); 7 `checks 100, failed 0` with `k-e18.json` (`k.json`: the 4 E18 rows); 8 presence `[]` `[]`, the four required local rules `same`, 22 non-same entries all audit notation entries, `live_diff` `differences 0` with `expected-e18.json` (370 with `expected.json`, all in E7–E11), touch `rows 0, elements 0`; 9 `tools/apply` byte-identical.
+- **Criterion 10, publishing:** listing before P1 at `1795806652-dbb4`, 343 paths under `project/` equal to `base`; P1 version 41 `1795984145-a860` (`ds/pulk/`), P2 version 42 `1795984242-9f07` (196 artboards), P3 version 43 `1795984320-aad5` (143 artboards); `grep -l 'ds/horst'` before P4 printed nothing; P4 version 44 **`1795984361-438f`** (`ds/horst/` set to `null`; the tool requires a `file_path`, so `ds/pulk/tokens.json` was sent again unchanged; a first P4 call without it was refused and published nothing). The main session's row that allowed P1 is in `log.md`.
+- **Criterion 11:** `<screens-new>` read at `1795984361-438f` (343 paths under `project/`, no `ds/horst/`); `diff -r <winner>/project <screens-new>/project` prints nothing; criteria 2–8 green again (`<verify>/03/post-*.txt`).
+- **Packet notes for later changes:** criterion 5's script loop matches `<script type="text/x-dc">` exactly, but the tag carries more attributes, so the loop as written checks nothing; `inventory.py` needs its output folder created first. Two pre-existing local-rule differences go beyond notation (`.ch-body` overflow-wrap, `.mg-handle--err code` display): for the follow-up issue.
+
 ## Verify log
 
-| Attempt | Where | Criteria met | Notes |
-| ------- | ----- | ------------ | ----- |
+| Attempt | Where                                                        | Criteria met | Notes                                                                       |
+| ------- | ------------------------------------------------------------ | ------------ | --------------------------------------------------------------------------- |
+| 1       | winner folder at `509f35b` (`<verify>/03/c1–c9.txt`)         | 1–9          | Cold verifier (Opus 5.5); 6, 7 and 8 under E18, original files recorded too |
+| 1       | `<screens-new>` `1795984361-438f` (`<verify>/03/post-*.txt`) | 11, 2–8      | Cold verifier (Opus 5.5); byte-identical to the winner folder               |
 
 ## Task review
 
-| Question                                                | Answer | Evidence |
-| ------------------------------------------------------- | ------ | -------- |
-| Were copied rules obeyed?                               |        |          |
-| Did edits stay within the task surface?                 |        |          |
-| Is the work finished?                                   |        |          |
-| Is the result legible without its author's explanation? |        |          |
+| Question                                                | Answer | Evidence                                                                                                                                                                                |
+| ------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Were copied rules obeyed?                               | Yes    | No Artifact call before "publish" (listing at `1795806652-dbb4` before P1); every edit by `tools/apply` (criterion 9); placement kept inline; no screen script run outside the exporter |
+| Did edits stay within the task surface?                 | Yes    | Criterion 1: only artboards, `ds/pulk/` added, `ds/horst/` removed; `canvas.json` unchanged                                                                                             |
+| Is the work finished?                                   | Yes    | Four publishes done; criteria 2–8 and 11 green on the published version                                                                                                                 |
+| Is the result legible without its author's explanation? | Yes    | Every rule in `screens.py` names its table I row or spec row; the judge and the verifier traced the changes cold                                                                        |
