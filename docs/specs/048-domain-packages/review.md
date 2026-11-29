@@ -143,3 +143,102 @@ Blocking: finding 1 (should fix)
 Next: Fix the blocking findings, then request a re-review of the delta b60b17e9494e2beb5eb5e67c4bed4c071d9339a5..HEAD
 
 fix first
+
+## Branch review, cycle 2
+
+Reviewed commit: `68b47e76ff97cb187977b8094d6f1ea2f6cf49dc` (`048-domain-packages`, 2026-11-29)
+Base (merge-base): `a25b23614402933a6c9f09251f3b04d4e9d91c9b`
+CI run belongs to: `68b47e76ff97cb187977b8094d6f1ea2f6cf49dc` SAME, CI and Audit `skipped` (draft pull request #52, K7)
+
+Lane: full, one task. Branch reviewer, cycle 2 of 3 (constitution rule 17), cold context, skill `lorenzh:reviewing-changes`; wrote none of the change. Scope: `git diff a25b23614402933a6c9f09251f3b04d4e9d91c9b 68b47e76ff97cb187977b8094d6f1ea2f6cf49dc`, delta since cycle 1 `b60b17e9494e2beb5eb5e67c4bed4c071d9339a5..68b47e76ff97cb187977b8094d6f1ea2f6cf49dc` (`5c17525`, `753b846`, `68b47e7`).
+
+settings: small-diff=50/3 (default)
+settings: ci-local-minutes=15 (default)
+settings: comparable-places=3 (default)
+settings: reviewer-router=ask (default)
+
+### One Minute
+
+**approve with suggestions.** All four findings of cycle 1 are resolved: E1 stands in the spec's decision record, the `send` bullet carries the owner check of ADR 0005 decision 4, the kernel entry no longer lets domain packages build on `acp`, and every log row has six cells. Spec criteria 1 to 9 and the task criteria the fixes touch hold at head; the local gates are green. Nothing in the branch contradicts ADR 0005, `docs/security.md` or the open changes 049 and 050. The suggestions come only from criterion 10 (delivery) and CI that has not run.
+
+- Findings: 0 needs fix · 0 should fix · 0 can fix
+- CI: GitHub Actions, runs 46268147089 (CI) and 46268147131 (Audit) at `68b47e76ff97cb187977b8094d6f1ea2f6cf49dc`, both `completed/skipped` (draft, K7); local gates green
+- Rules read: `CLAUDE.md`; `docs/CONSTITUTION.md` rule 17 and the decision-record row of §6; `docs/security.md` rules 1 and 2; `spec.md` (acceptance criteria, `## Execution decisions`); `plan.md` (E1, delivery step 7); `tasks/01-documentation.md` criteria 1–17; ADR 0005; `security-review.md`; on `origin/049-code-conventions` `docs/code-conventions.md`, `docs/architecture.md`, `docs/tech-stack.md`, `CLAUDE.md`; on `origin/050-web-stack` ADR 0007 and `task.md`
+- Security: the delta adds one trust-boundary sentence (owner check before `send`), equal in substance to ADR 0005 line 102; `docs/security.md` and `docs/CONSTITUTION.md` unchanged against the base; the rule-20 review at `753b84680fe8e972d6910169a6ceed609c35dfa5` covers every document of the delta (`git diff --name-only 753b846 68b47e7` lists only `log.md` and `security-review.md`) and has no proven finding
+- Criteria: 9 of 10 [OK]; criterion 10 [NOT-CHECKABLE] before delivery
+- Reviewed by: Opus 5.5 (`claude-opus-5-5`, self-reported), branch reviewer
+- Not checked: spec criterion 10; CI on any commit of the branch; E1 in the PR text
+
+### CI result
+
+Source: GitHub Actions · `gh run list --commit 68b47e76ff97cb187977b8094d6f1ea2f6cf49dc` → 46268147089 CI `completed/skipped`, 46268147131 Audit `completed/skipped` · `gh api repos/lorenzh/pulk/pulls/52` → `draft` true, head `68b47e76ff97cb187977b8094d6f1ea2f6cf49dc`. Local gates at the clean working tree, equal to the reviewed commit:
+
+| Job                                  | Result                                                                                         | Duration |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------- | -------- |
+| `bun run check`                      | [OK] exit 0, "Checked 162 files … No fixes applied", `boundaries: ok (2 workspaces, 37 files)` | < 1 s    |
+| `bun run typecheck`                  | [OK] exit 0                                                                                    | < 1 s    |
+| `bun test`                           | [OK] exit 0, 125 pass, 0 fail, 195 expect() calls, 13 files                                    | 2.1 s    |
+| `bunx lefthook run pre-push --force` | [OK] exit 0, typecheck, test, boundaries                                                       | 2.3 s    |
+| `bun audit`                          | [OK] exit 0, "No vulnerabilities found (checked 50 packages)"                                  | < 1 s    |
+
+Reports: test count equals the baseline of `log.md` (125 pass at `a25b236`); `git diff --name-only a25b236 68b47e7 | grep -v '\.md$'` prints nothing (no code changed).
+
+### Acceptance criteria
+
+Spec criteria, run at head from the repository root with `ADR=docs/adr/0005-cut-workspaces-by-domain.md`; commands verbatim in `spec.md`.
+
+| #   | Criterion (verbatim)                                                                                   | Status          | Evidence                                                                                                         |
+| --- | ------------------------------------------------------------------------------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1   | The ADR has the template's sections and, after approval, the status `accepted`                         | [OK]            | `grep -c` → 6; `awk` → `accepted`; `git log 0a2151d..HEAD -- "$ADR"` empty                                       |
+| 2   | The ADR states C1 to C5 with the owner as source and the six alternatives                              | [OK]            | 5; 1; 6                                                                                                          |
+| 3   | The machine-read matrix is the one of B2, and the script reads it                                      | [OK]            | `bun run boundaries` exit 0; `diff` exit 0, 14 lines                                                             |
+| 4   | The role table is the same in both files                                                               | [OK]            | `diff` exit 0, 8 lines                                                                                           |
+| 5   | `docs/architecture.md` holds C1 to C5, the new open point and no daemon packages                       | [OK]            | 5; 2; 0                                                                                                          |
+| 6   | `CLAUDE.md`, `docs/tech-stack.md`, `docs/code-conventions.md` and `docs/README.md` carry B3 and B4     | [OK]            | `grep -l` lists all four                                                                                         |
+| 7   | Every relative Markdown link in the changed files resolves (no output)                                 | [OK]            | no output                                                                                                        |
+| 8   | `bun run check` exits 0; `bun run typecheck` and `bun test` give the baseline result (no code changed) | [OK]            | see CI result                                                                                                    |
+| 9   | Frontmatter (rule 18) of the ADR and of each changed document under `docs/` (no output)                | [OK]            | no output                                                                                                        |
+| 10  | B5 at delivery                                                                                         | [NOT-CHECKABLE] | runs at delivery after the comments on #34, #49, #50 (plan step 7, E1); `grep -c '#54' docs/architecture.md` → 1 |
+
+Task 01 criteria touched by the fixes, with `B=a25b236`: 8 → `2`, `2`, `0`, added `TanStack` `0`; 10 → `0`, `1`, `2`, and `git diff -w $B HEAD -- docs/README.md` shows only the description, the ADR 0005 index line and the `domain` and `kernel` entries; 12 and 13 no output; 14 exit 1; 15 `git diff --exit-code $B HEAD -- docs/security.md docs/CONSTITUTION.md` exit 0, ADR log since `0a2151d` empty; 17 `bun run fix` leaves `git status --short` empty.
+
+### Checked
+
+- Open changes: `git merge-tree --write-tree HEAD origin/049-code-conventions` and `… origin/050-web-stack` exit 0 (no conflict). In the merged tree with 049, `packages/ui` keeps "Must not: import any workspace other than `packages/shared`", and the role table gives `<d>-ui` the `ui` column `yes`, so 049's "only `packages/ui` sets the look" holds for domain UI packages. ADR 0007 of 050 replaces only "with TanStack Router" in ADR 0005 (its line 41); the words stand in ADR 0005 line 167 and nowhere else the branch adds (`git diff -w a25b236 HEAD -- docs/tech-stack.md | grep -ci 'tanstack\|vite'` → 0; the two raw `+` lines are Biome's realignment).
+- Kernel entry against the matrix: the `acp` column is `yes` only for `apps/daemon`, and `no` in all three `<d>-*` rows of the role table; every other kernel library has a `yes` in at least one `<d>-*` row.
+- Local paths: the only added line matching `/home/\|/tmp/\|/root/\|/Users/\|scratchpad` is the grep pattern quoted in `tasks/01-documentation.md`.
+- 4 suspicions without proof discarded.
+
+### Not checked
+
+- Spec criterion 10: runs at delivery (plan step 7, E1).
+- E1 in the PR text: `pr.md` still reads "None yet" under `## Execution decisions` (draft text of `67ee9fe`); plan step 7 writes the final `pr.md` at delivery, and constitution §6 asks the record to be "visible in the PR".
+- CI: no run on any commit of the branch; CI starts after ready (K7).
+
+### Re-review (`b60b17e9494e2beb5eb5e67c4bed4c071d9339a5`..`68b47e76ff97cb187977b8094d6f1ea2f6cf49dc`)
+
+| Finding                                         | Status     | Proof                                                                                                                                                         |
+| ----------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. E1 not in the spec's decision record         | [RESOLVED] | `grep -n -A2 '^## Execution decisions' spec.md` no longer prints `None yet.`; the E1 row of `spec.md` equals the E1 row of `plan.md` line 45 (`5c17525`)      |
+| 2. `send` bullet drops the owner check          | [RESOLVED] | `grep -c 'acting owner' docs/architecture.md` → 1 (lines 309–310), the sentence of ADR 0005 line 102 with the link to `security.md` rules 1 and 2 (`753b846`) |
+| 3. Glossary lets domain packages build on `acp` | [RESOLVED] | `docs/README.md` line 52: "The domain packages build on all of them except `acp`, which only `apps/daemon` uses."; matrix and role table agree (see Checked)  |
+| 4. Three log rows with three cells              | [RESOLVED] | `awk -F'\|' 'NR>2 && NF-2!=6{print NR}' log.md` prints nothing (18 rows, 6 cells each)                                                                        |
+
+New from the fixes: nothing.
+
+### Models and effort
+
+| Role            | Model (runtime-verified)                                 | Effort    | Family    |
+| --------------- | -------------------------------------------------------- | --------- | --------- |
+| Implementer     | Opus 5.5 (`claude-opus-5-5`, per the Observation record) | inherited | Anthropic |
+| Branch reviewer | Opus 5.5 (`claude-opus-5-5`, self-reported)              | unknown   | Anthropic |
+
+Cross-family rule: NOT MET (Anthropic only; same model as the implementer, separate cold context)
+Round 2 · Base `a25b23614402933a6c9f09251f3b04d4e9d91c9b`
+
+### VERDICT: APPROVE WITH SUGGESTIONS
+
+Blocking: none
+Next: Merge allowed. 0 can-fix findings may become follow-up issues.
+
+approve with suggestions
