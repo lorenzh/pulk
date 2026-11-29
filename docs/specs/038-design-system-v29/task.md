@@ -3,8 +3,8 @@
 **Origin:** minor-lane request (issue #38, https://github.com/lorenzh/pulk/issues/38)
 **Lane triage:** minor lane. No product code, no dependency, no workflow, no constitution text and no trust boundary changes; two existing documentation files follow a newer artifact version along an existing workflow.
 **Path:** normal (minor lane, not fast). Two existing files change; the fast path is for additive changes only.
-**Status:** approved, in implementation
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended up to change 011 (`b4eca00`)
 **Complexity:** low. It is a bounded copy and translation along an existing workflow (the skill `exporting-design`, workflow (b)). The main session rates it.
 **Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** standard (Opus 5.5; the one-task verifier row, low)
@@ -171,4 +171,62 @@ The verifier writes the verdicts and the log row, and commits the two files, thi
 
 ## Observation record
 
-Filled by the implementer.
+- P1: `cp` of version-30 `tokens.json`; `tokens-css ... --out docs/design/tokens.css` left `tokens.css` unchanged in git.
+- Criterion 1: `cmp docs/design/tokens.json <v30>/project/tokens.json` passes, sha256 `cd0f50a8...28b5`; `cmp` of `bundle.css` against `<v30>/project/components/bundle.css` passes; `git diff BASE -- docs/design/bundle.css` empty.
+- Criterion 2: `tokens-css docs/design/tokens.json | cmp - docs/design/tokens.css` passes; `tokens.css` unchanged against BASE.
+- Criterion 3: all 15 listed tokens plus the shadow note translated; `body` row `22px`; Button, Dialog, Select, Tabs sections updated (names `Approve`, `shadow-dialog`, `hx-shell-layer`, `OptionCard`, `Composer`, `SegmentedControl`, `hx-need-tabs`); `grep -inF` for the ten stale phrases finds nothing; version sentence names `1795917045-e190` (version 30); `git diff -w BASE` shows only those rows, the shadow note, the four sections, the version sentence and realigned separator lines.
+- Criterion 4: `git diff --name-only BASE -- . ':!docs/specs/038-design-system-v29'` lists exactly `docs/design-system.md` and `docs/design/tokens.json`; `git status --porcelain` shows no untracked file.
+- Criterion 5: `bun run fix` leaves the diff unchanged (second run: no fixes); `bun run check`, `bun run typecheck` exit 0; `bun test`: 44 pass, 0 fail.
+- Judgement calls: (1) the Tabs segment HTML example used aria-label "Effort" (Low/Medium/High), which contradicts the new guide (effort is in the Composer); replaced by a neutral two-view segment, "Status" with Open / Done. (2) The guide's Button, Dialog, Select and Tabs wording was translated; the Select and Tabs do-and-don't lines were rewritten from the new guide bullets. (3) The `space-8` and `space-6` notes widened the spacing table, so Biome realigned that table's separator line. (4) The state table in "Bot states" already had the version-30 marks; left untouched.
+
+## Verify log
+
+Attempt 1, 2026-11-29. Checked head `1c4b9249352612eadbf0bd23e115e73d695708ba` plus the uncommitted implementation, then two verifier corrections (below); final blobs `docs/design-system.md` `706d294487e1`, `docs/design/tokens.json` `e851ce72ec3a`. BASE `b4eca0059f3a7f769189aecc87928b647f93ba87` after `git fetch origin main`. `<v30>` read as data.
+
+| #   | Met     | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| --- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | yes     | `cmp docs/design/tokens.json <v30>/project/tokens.json` exit 0, sha256 `cd0f50a8c2fc2446523bae5f8efcd3aebe3645154dd67bf524c01b4765c528b5`; `cmp docs/design/bundle.css <v30>/project/components/bundle.css` exit 0; `git diff --quiet BASE -- docs/design/bundle.css docs/design/tokens.css` exit 0.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| 2   | yes     | `bun packages/design-export/src/cli.ts tokens-css docs/design/tokens.json \| cmp - docs/design/tokens.css` exit 0; `tokens.css` unchanged against BASE (same command as criterion 1).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| 3   | yes     | `git diff -U0 BASE -- docs/design/tokens.json` lists exactly the 15 usages, the shadow `note` and `lineHeight` 24px → 22px of "Current state". Each English note compared with its German version-30 usage: same content, no addition, no omission (after correction 1). `body` row `22px`. Sections compared line by line with `<v30>/project/components/{Button,Dialog,Select,Tabs}/README.md`: Dialog names `shadow-dialog` and `div.hx-shell-layer`; Button "Create bot" / "Approve" in the sentence and the example; Select names `OptionCard`, `Composer`, `SegmentedControl`; Tabs names `SegmentedControl`, `OptionCard`, `hx-need-tabs` and "two to four views". `grep -icF` of the ten stale phrases: 0 each. Version sentence names `1795917045-e190` (version 30). `git diff -w BASE -- docs/design-system.md`: 52 changed lines, all in the listed rows, the shadow note, the four sections, the version sentence and the separator lines of the color, shadow and spacing tables. |
+| 4   | yes     | `git diff --name-only BASE -- . ':!docs/specs/038-design-system-v29'` → `docs/design-system.md`, `docs/design/tokens.json`; `git status --porcelain` shows no untracked file.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| 5   | yes     | `bun run fix` run twice after the corrections, `git diff` byte-equal between runs; `bun run check` exit 0 (107 files, no fixes); `bun run typecheck` exit 0; `bun test` exit 0, 44 pass, 0 fail.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 6   | pending | observed at delivery after ready (K7).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+Verifier corrections, inside the two allowed files:
+
+1. `state-idle` row: "Mark for the state idle" → "Mark for idle". Version 30 dropped "Zustand" ("Marke für idle"), and the other state rows read "Mark for thinking", "Mark for working".
+2. Tabs segment example (implementer judgement call 1): "Status" with Open / Done → "View" with Overview / Workspace. The old "Effort" example contradicts version 30 and had to go, but Open / Done is not in the guide, reuses the fixed bot-state word "done", and is a filter, which version 30 gives to line tabs with `hx-need-tabs`. The guide names Overview / Workspace ("Übersicht / Workspace") as views of the same thing; the segment form shows the same two views.
+
+Not changed: the Select example (a "Model" select depending on the harness) stays, because the version-30 guide keeps "the model depends on the harness" as its dependent-list example. The Dialog line on `hx-popover` and the do-and-don't lines of Button and Dialog are unchanged from BASE.
+
+Privacy: no local path (`/tmp/`, `/home/`, `/root/`) in the two files.
+
+**Verifier:** requested `opus` (native Agent tool, Anthropic, inherited effort); effective Opus 5.5 (`claude-opus-5-5`), self-reported
+**Verdict:** met (criteria 1–5; 6 pending at delivery)
+
+## Task review
+
+| #   | Question                               | Answer | Evidence                                                                                                                                                        |
+| --- | -------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Rules in force obeyed?                 | yes    | §3.5 check exit 0, `fix` idempotent; §3.7 hooks run at commit; contract: translated, not redesigned (after two corrections); no local path in a repository file |
+| 2   | Stayed inside the surface?             | yes    | criterion 4                                                                                                                                                     |
+| 3   | Work finished?                         | yes    | criteria 1–5 met; 6 is observed after ready by contract                                                                                                         |
+| 4   | Diff legible without author reasoning? | yes    | every changed line maps to a token usage or guide sentence of version 30                                                                                        |
+
+**Verdict:** clean
+
+| Note                                                       | Mark  | Why                                        |
+| ---------------------------------------------------------- | ----- | ------------------------------------------ |
+| `state-idle` note kept "the state" that version 30 dropped | fixed | review.md finding 1, verifier correction 1 |
+| Tabs segment example invented Open / Done                  | fixed | review.md finding 2, verifier correction 2 |
+
+## Outcome
+
+Branch review cycle 1, full report in [review.md](review.md).
+
+**Verdict:** clean (review verdict `approve`: 0 needs fix, 0 should fix, 2 can fix, both corrected by the verifier)
+**Cycle count:** 1 of 3
+**Checked state:** head `1c4b9249352612eadbf0bd23e115e73d695708ba` plus the implementation and the two corrections (blobs in the Verify log); committed as the task commit
+**Passes:** criteria 1–5 met in attempt 1 of 3
+**Head gates:** `bun run check` exit 0; `bun run typecheck` exit 0; `bun test` exit 0 (44 pass)
+**Criterion 6:** pending; observed by delivery after ready (K7)
