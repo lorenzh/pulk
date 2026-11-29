@@ -84,7 +84,7 @@ Reproduced by the main session on 2026-11-29:
   - The agent does not merge unless the owner asks.
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
-**Cold spec verdict:** not-ready at `be82e1d` (requested Opus 5.5, effective Opus 5.5). Blocking: criterion 3 could not pass, because Bun's read error names the path itself. Resolved by P3 (error code instead of the message) and the reworded criterion 3. Non-blocking: `parseValues("null")` added to criterion 1; the spawn test resolves the CLI from `import.meta.dir` with `process.execPath`; lone surrogates and `&#0;` decode without throwing and are accepted as they are; a Recovery line added. Focused recheck: pending.
+**Cold spec verdict:** not-ready at `be82e1d` (requested Opus 5.5, effective Opus 5.5). Blocking: criterion 3 could not pass, because Bun's read error names the path itself. Resolved by P3 (error code instead of the message) and the reworded criterion 3. Non-blocking: `parseValues("null")` added to criterion 1; the spawn test resolves the CLI from `import.meta.dir` with `process.execPath`; lone surrogates and `&#0;` decode without throwing and are accepted as they are; a Recovery line added. Focused recheck at `9317b20` (Opus 5.5): ready; P3 tried on a scratch copy gave the exact expected message for `tokens-css` and `copy`; two nits worked in (the surrogate note moved to criterion 2; the one-prefix check marked as a regression guard).
 **Gate state:** pending
 **Presented version:** pending
 **Publication evidence:** pending
@@ -131,9 +131,9 @@ Reproduced by the main session on 2026-11-29:
 `BASE` is `$(git merge-base HEAD origin/main)`.
 
 1. `parseValues(undefined)`, `parseValues("undefined")`, `parseValues("null")`, `parseValues("[1]")` and `parseValues("not json")` throw an error whose message is `renderVals() did not return an object`; `parseValues('{"a":1}')` returns `{ a: 1 }`. `src/cli.ts` reports it as `error: <input>: renderVals() did not return an object` (code reading; the browser path is not run in tests).
-2. `listCopy("<p>a &#99999999; b &#x110000; c &#x2192;</p>")` returns `["a &#99999999; b &#x110000; c →"]` without throwing.
-3. `tokens-css` and `copy` on a missing file exit 1, and standard error is exactly `error: <path>: cannot read (ENOENT)` followed by a newline: the path once. An invalid `tokens.json` still fails with its Zod path, once prefixed. Lone surrogates and `&#0;` are out of scope: they decode without throwing.
-4. Each of criteria 1–3 has a test that failed before the fix and passes after it; the Observation record shows both runs.
+2. `listCopy("<p>a &#99999999; b &#x110000; c &#x2192;</p>")` returns `["a &#99999999; b &#x110000; c →"]` without throwing. Lone surrogates and `&#0;` are out of scope: they decode without throwing.
+3. `tokens-css` and `copy` on a missing file exit 1, and standard error is exactly `error: <path>: cannot read (ENOENT)` followed by a newline: the path once. An invalid `tokens.json` still fails with its Zod path, once prefixed.
+4. Each of criteria 1–3 has a test that failed before the fix and passes after it; the Observation record shows both runs. The check that an invalid `tokens.json` keeps one prefix already passes today and is a regression guard, not a failing-first test.
 5. `git diff --name-only BASE -- . ':!docs/specs/037-cli-error-messages'` lists only files from "Files this task may change", and `git status --porcelain` shows no untracked file outside them and the change folder.
 6. `bun run fix` leaves `git diff` unchanged; `bun run check`, `bun run typecheck` and `bun test` (with the coverage threshold) exit 0; `bunx lefthook run pre-push --force` exits 0.
 7. Documentation (final criterion): the README states P5, and its sentence about errors naming the file and the cause is true for the three cases.
