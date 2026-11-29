@@ -3,8 +3,8 @@
 **Origin:** minor-lane request (issue #37, https://github.com/lorenzh/pulk/issues/37), the can-fix findings of the branch review of change 028
 **Lane triage:** minor lane. One development-tool workspace (`packages/design-export`), no product code, no dependency, no protocol, pairing, command approval or agent start, no shared contract outside the tool. Not the fast path: control flow changes.
 **Path:** normal (minor lane, not fast).
-**Status:** approved, in implementation
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended up to change 011 (`a4d4611`)
 **Complexity:** low. Three local fixes with a unit test each, in an existing workspace. The main session rates it.
 **Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** standard (Opus 5.5; the one-task verifier row, low)
@@ -152,3 +152,77 @@ The verifier writes the Verify log, Task review and Outcome, and the log row, an
 ## Observation record
 
 Filled by the implementer.
+
+Criteria 1 to 3 (and 4: red then green):
+
+- Red, `bun test packages/design-export/src/serialize-values.test.ts`: `SyntaxError: Export named 'parseValues' not found`, 0 pass, 1 fail.
+- Red, `src/copy.test.ts`: `RangeError: Arguments contain a value that is out of range of code points` at `listCopy`, 5 pass, 1 fail.
+- Red, `src/cli.test.ts`: received `error: <tmp>/missing.json: <tmp>/missing.json: cannot read: ENOENT: no such file or directory, open '<tmp>/missing.json'` for `tokens-css`, `error: <tmp>/missing.json: cannot read: ENOENT: no such file or directory, open '<tmp>/missing.json'` for `copy`, expected `error: <tmp>/missing.json: cannot read (ENOENT)`; 1 pass (the one-prefix regression guard), 2 fail.
+- Green after the fix: serialize-values 9 pass, copy 6 pass, cli 3 pass, 0 fail.
+- Criterion 1, `src/cli.ts` by reading: `runRender` wraps `parseValues(sandbox.json)` and throws `${input}: ${message}`, printed as `error: <input>: renderVals() did not return an object`.
+
+Criterion 5: `git diff --name-only BASE -- . ':!docs/specs/037-cli-error-messages'` lists the 8 modified files (README, cli.ts, copy.ts, copy.test.ts, index.ts, sandbox.ts, serialize-values.ts, serialize-values.test.ts), all allowed. `git status --porcelain` shows these plus the untracked `src/cli.test.ts` only.
+
+Criterion 6: `bun run fix` run twice, the second run left `git diff` unchanged; `bun run check` exit 0 (112 files, no fixes); `bun run typecheck` exit 0; `bun test` 54 pass, 0 fail, coverage 100.00 % functions, 99.39 % lines; `bunx lefthook run pre-push --force` exit 0 (typecheck and test passed).
+
+Criterion 7: README `copy` item says a numeric entity outside Unicode stays as text; the export list names `parseValues`; the sentence about errors naming file and cause holds for the three cases (checked by the cli tests and the copy and parseValues tests).
+
+Judgement calls:
+
+- `parseValues` has an explicit return type `Record<string, JsonValue>` and an inner `fail()` helper returning `never`, so the message exists once.
+- `copy.ts` uses a `fromCode` helper with `maxCodePoint = 0x10ffff`, applied to both decimal and hex.
+- The `cli.test.ts` temp dir is removed at the end of the last test.
+- Fallback in `readInput` is the error message when `code` is undefined.
+
+## Verify log
+
+Attempt 1, 2026-11-29. Checked head `e29b5c704b0cfd09482a140d01639913ab1604a8` plus the uncommitted implementation, then two verifier corrections (below); final blobs `README.md` `7993b281ce08`, `src/cli.ts` `1db4e05800ab`, `src/cli.test.ts` `ffd2640a3f90`, `src/copy.ts` `585e2cd42d80`, `src/serialize-values.ts` `093bb9ef387e`. BASE `a4d46112a7245cdff56fdacea24b0cb569da974c` after `git fetch origin main`. The Observation record was not reused; every row below is the verifier's own run.
+
+| #   | Met     | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | yes     | `src/serialize-values.test.ts`: `parseValues('{"a":1}')` → `{ a: 1 }`; `undefined`, `"undefined"`, `"null"`, `"[1]"`, `"not json"` each throw `renderVals() did not return an object` (6 pass). Extra probes by script: `'"s"'`, `"1"`, `"true"`, `"Infinity"` throw the same; `"{}"` and `{"a":{"$fn":true}}` pass. `parseValues` validates with the existing `valuesSchema`. By reading, `src/cli.ts:69-74` wraps `parseValues(sandbox.json)` and rethrows `${input}: ${message}`, printed once as `error: <input>: renderVals() did not return an object`. |
+| 2   | yes     | `src/copy.test.ts` new test passes. Probes: `&#x10FFFF;` and `&#1114111;` decode to U+10FFFF; `&#x110000;`, `&#1114112;`, a 23-digit decimal and a 24-digit hex (parsed to a huge float) stay as text; `&#X41;` and `&#65;` decode to `A`; `&#0;` and `&#xD800;` decode without throwing.                                                                                                                                                                                                                                                                     |
+| 3   | yes     | `src/cli.test.ts` (3 pass): `tokens-css` and `copy` on a missing file exit 1 with stderr exactly `error: <path>: cannot read (ENOENT)\n`; `tokens-css` on `{}` names the path once. By hand: `render` on a missing file → `error: <path>: cannot read (ENOENT)`, exit 1; `copy` on a directory → `cannot read (EISDIR)`, exit 1; `tokens-css` on `{}` → `error: <path>: invalid tokens.json at color: …`.                                                                                                                                                     |
+| 4   | yes     | Red reproduced in a scratch worktree at BASE with the three new test files copied in: serialize-values `SyntaxError: Export named 'parseValues' not found`, 0 pass 1 fail; copy `RangeError: … out of range of code points`, 5 pass 1 fail; cli 1 pass (the regression guard) 2 fail, received `error: <tmp>/missing.json: <tmp>/missing.json: cannot read: ENOENT: …` (tokens-css) and `error: <tmp>/missing.json: cannot read: ENOENT: …` (copy). Green in the working tree (criterion 6). Worktree removed afterwards.                                     |
+| 5   | yes     | `git diff --name-only BASE -- . ':!docs/specs/037-cli-error-messages'` → the 8 allowed files (README, cli.ts, copy.ts, copy.test.ts, index.ts, sandbox.ts, serialize-values.ts, serialize-values.test.ts); `git status --porcelain` adds only the untracked `src/cli.test.ts`. `sandbox.ts` changes the type of `SandboxResult.json` only.                                                                                                                                                                                                                    |
+| 6   | yes     | After the corrections: `bun run fix` run twice, `git diff` byte-equal between runs, "No fixes applied"; `bun run check` exit 0 (112 files); `bun run typecheck` exit 0; `bun test` exit 0, 54 pass, 0 fail, all files 100.00 % functions, 99.39 % lines; `bunx lefthook run pre-push --force` exit 0 (typecheck, test).                                                                                                                                                                                                                                       |
+| 7   | yes     | README `copy` item: "A numeric entity outside Unicode, such as `&#99999999;`, stays as text."; the export list names `parseValues`; frontmatter unchanged. The sentence "exits 1 with a message that names the file and the cause on invalid input" now holds for the three cases (criteria 1–3).                                                                                                                                                                                                                                                             |
+| 8   | pending | observed at delivery after ready (K7).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+
+Verifier corrections, inside the allowed files:
+
+1. `src/cli.test.ts`: the temp directory was removed at the end of the last test, so it leaked whenever that test failed or was filtered out. The red run at BASE left a `design-export-cli-…` directory in the system temp directory (observed, then deleted). Cleanup moved to `afterAll`; `bun test src/cli.test.ts -t "names a missing"` now leaves no directory.
+2. `README.md`: the export list line grew to 113 characters; rewrapped to the file's width of about 100. Wording unchanged.
+
+Privacy: no local path (`/tmp/`, `/home/`, `/root/`) in any changed repository file; the tests build paths from `tmpdir()`.
+
+**Verifier:** requested `opus` (native Agent tool, Anthropic, inherited effort); effective Opus 5.5 (`claude-opus-5-5`), self-reported
+**Verdict:** met (criteria 1–7; 8 pending at delivery)
+
+## Task review
+
+| #   | Question                               | Answer | Evidence                                                                                                                                                        |
+| --- | -------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Rules in force obeyed?                 | yes    | §3.5 check exit 0, `fix` idempotent; §3.7 hooks run at commit; §3.9 red then green reproduced (criterion 4); rule 19: every new test serves criterion 1, 2 or 3 |
+| 2   | Stayed inside the surface?             | yes    | criterion 5                                                                                                                                                     |
+| 3   | Work finished?                         | yes    | criteria 1–7 met; 8 is observed after ready by contract                                                                                                         |
+| 4   | Diff legible without author reasoning? | yes    | each hunk maps to P1–P5; one message string in `parseValues`; one `fromCode` helper for decimal and hex                                                         |
+
+**Verdict:** clean
+
+| Note                                                    | Mark  | Why                                        |
+| ------------------------------------------------------- | ----- | ------------------------------------------ |
+| `cli.test.ts` cleanup depended on the last test running | fixed | review.md finding 1, verifier correction 1 |
+| README export list line over the file's width           | fixed | review.md finding 2, verifier correction 2 |
+
+## Outcome
+
+Branch review cycle 1, full report in [review.md](review.md).
+
+**Status:** done
+**Verify attempts:** 1 / 3
+**Verdict:** clean (review verdict `approve`: 0 needs fix, 0 should fix, 2 can fix, both corrected by the verifier)
+**Cycle count:** 1 of 3
+**Checked state:** head `e29b5c704b0cfd09482a140d01639913ab1604a8` plus the implementation and the two corrections (blobs in the Verify log); committed as the task commit
+**Head gates:** `bun run check` exit 0; `bun run typecheck` exit 0; `bun test` exit 0 (54 pass); pre-push exit 0
+**Criterion 8:** pending; observed by delivery after ready (K7)

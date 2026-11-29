@@ -27,6 +27,14 @@ describe("listCopy", () => {
 	});
 });
 
+describe("listCopy numeric entities", () => {
+	test("keeps a numeric entity outside Unicode as text", () => {
+		expect(listCopy("<p>a &#99999999; b &#x110000; c &#x2192;</p>")).toEqual([
+			"a &#99999999; b &#x110000; c →",
+		]);
+	});
+});
+
 describe("copyTable", () => {
 	test("writes a Markdown table with English and empty German cells", () => {
 		expect(copyTable("<p>Sign in</p><a title='a | b'>Go</a>")).toBe(

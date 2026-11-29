@@ -6,7 +6,7 @@ import { copyTable } from "./copy.ts";
 import { readDcFile } from "./dc-file.ts";
 import { type RenderResult, renderTemplate } from "./render.ts";
 import { runScreenScript } from "./sandbox.ts";
-import { valuesSchema } from "./serialize-values.ts";
+import { parseValues } from "./serialize-values.ts";
 import { tokensCss } from "./tokens-css.ts";
 
 const usage = `Usage: bun packages/design-export/src/cli.ts <command> …
@@ -38,7 +38,8 @@ function readInput(path: string): string {
 	try {
 		return readFileSync(path, "utf8");
 	} catch (error) {
-		throw new Error(`${path}: cannot read: ${(error as Error).message}`);
+		const { code, message } = error as NodeJS.ErrnoException;
+		throw new Error(`${path}: cannot read (${code ?? message})`);
 	}
 }
 
@@ -49,9 +50,9 @@ function write(text: string, out: string | undefined): void {
 
 function runTokensCss(argv: string[]): void {
 	const { input, options } = parseArgs(argv, ["--out"]);
-	let json: unknown;
+	const text = readInput(input);
 	try {
-		json = JSON.parse(readInput(input));
+		const json: unknown = JSON.parse(text);
 		write(tokensCss(json), options.get("--out"));
 	} catch (error) {
 		throw new Error(`${input}: ${(error as Error).message}`);
@@ -65,16 +66,19 @@ async function runRender(argv: string[]): Promise<void> {
 		throw new Error(`${input}: ${(error as Error).message}`);
 	});
 	for (const line of sandbox.log) process.stderr.write(`sandbox: ${line}\n`);
-	const parsed = valuesSchema.safeParse(JSON.parse(sandbox.json));
-	if (!parsed.success)
-		throw new Error(`${input}: renderVals() did not return an object`);
+	let values: ReturnType<typeof parseValues>;
+	try {
+		values = parseValues(sandbox.json);
+	} catch (error) {
+		throw new Error(`${input}: ${(error as Error).message}`);
+	}
 	const bundle = readInput(
 		new URL("../../../docs/design/bundle.css", import.meta.url).pathname,
 	);
 	const select = options.get("--select");
 	let result: RenderResult;
 	try {
-		result = renderTemplate(dc.template, parsed.data, {
+		result = renderTemplate(dc.template, values, {
 			classMap,
 			defined: definedClasses(bundle),
 			...(select === undefined ? {} : { select }),

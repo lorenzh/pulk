@@ -7,5 +7,9 @@ export { expandTemplate } from "./expand.ts";
 export { formatHtml, parseHtml } from "./html.ts";
 export { renderTemplate } from "./render.ts";
 export { runScreenScript } from "./sandbox.ts";
-export { serializeValues, valuesSchema } from "./serialize-values.ts";
+export {
+	parseValues,
+	serializeValues,
+	valuesSchema,
+} from "./serialize-values.ts";
 export { parseTokens, TokensError, tokensCss } from "./tokens-css.ts";
