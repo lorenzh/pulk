@@ -1,8 +1,9 @@
 pre-commit:
   parallel: true
   jobs:
+    # No glob: every staged file goes to Biome, which checks the files `bun run check` checks (its
+    # languages, `files.includes`, `.gitignore`) and skips the rest.
     - name: biome
-      glob: "*.{js,jsx,ts,tsx,json,jsonc,css}"
       run: bunx biome check --write --no-errors-on-unmatched --files-ignore-unknown=true {staged_files}
       stage_fixed: true
 
