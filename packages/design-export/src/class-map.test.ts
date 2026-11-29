@@ -16,7 +16,7 @@ describe("classMap", () => {
 			.update(JSON.stringify(classMap, null, 1))
 			.digest("hex");
 		expect(digest).toBe(
-			"337786915b47c7068ff3616b5bf0356d2355c3a66382e6f38f3ccf637c3afee3",
+			"ee7a37c172699244554150e1715cd4b5e133f31e87b2d2daf04ca75db8afed85",
 		);
 	});
 

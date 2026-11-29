@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** pending
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K11 (`origin/main` `f1d9c8d`)
 **Complexity:** high — the class map and the class translation are the exporter's side of the contract, and `docs/design-system.md` is the contract that `packages/ui` implementers read (plan, "Execution routing")
 **Implement tier:** competition, requested Fable 5.2 and Opus 5.5, effective two cold Opus 5.5 contexts while Fable is unavailable (until 2026-12-01) · **Judge:** deep, requested Fable 5.2, effective Opus 5.5 · **Verify and task review tier:** standard (Opus 5.5)
@@ -144,16 +144,23 @@ Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 
 ## Observation record
 
+- **Winner:** entry A of `competition-02.md` (19:16), attempt 1; reviewed head plus a fix round of 4 commits (SidebarItem team row, GridList row, phone-only menu foot, desktop-sizes sentence), re-review APPROVE; brought in with `git diff 105c6eb <winner head> | git apply`.
+- **Criterion 4 (winner's run):** new digest `ee7a37c172699244554150e1715cd4b5e133f31e87b2d2daf04ca75db8afed85` in the test, old map: `Expected: "ee7a37c1…" Received: "337786915b47c7068ff3616b5bf0356d2355c3a66382e6f38f3ccf637c3afee3"`, `(fail) classMap > holds the 114 entries of the reviewed class map`, 3 pass, 1 fail; after the map change 4 pass, 0 fail. The verifier reproduced it in a scratch worktree (`bun test packages/design-export`: 54 pass, 1 fail on the digest only; then 55 pass).
+- **Criterion 6 (winner's run):** against the unchanged `classes.ts` the new case prints `+ "<dl class="hx-dl hx-dl--end hx-dl"></dl>` and `+ <dl class="hx-dl--end hx-dl hx-dl--end hx-btn hx-dl"></dl>`, 0 pass, 1 fail; after `mapClassList` collects into a `Set` (order of first appearance, warning unchanged) 1 pass. Reproduced by the verifier (55 pass, 1 fail; then 56 pass).
+- **Note:** one test file run alone exits 1 because `bunfig.toml` sets an 80% coverage threshold (also at the base); the package and full runs exit 0.
+- **Judgement calls:** the empty-state title 18/26 is a sentence under the type table (a component value, not a text style of `tokens.json`); examples that carried inline styles beyond Composer, AuthCard and Logo (Checkbox, GridList, Settings) lost them; the Menu section shows the guide's example plus three class-only variant examples (`--list`, `--compact` with `hx-menu-foot`, `--mention`).
+
 ## Verify log
 
-| Attempt | Criteria met | Baseline held | Notes |
-| ------- | ------------ | ------------- | ----- |
+| Attempt | Criteria met | Baseline held                                                                                                  | Notes                                                                                                                                                                                  |
+| ------- | ------------ | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | 1–13         | yes: check exit 0 (182 files, boundaries ok), typecheck exit 0, `bun test` 126 pass, 0 fail (125 + 1 new case) | Cold verifier (Opus 5.5) on the change's worktree; 4 and 6 reproduced; translation spot-check of six guides and a value script over all 20 changed or new guides found nothing missing |
 
 ## Task review
 
-| Question                                              | Answer | Evidence |
-| ----------------------------------------------------- | ------ | -------- |
-| Were copied rules obeyed?                             |        |          |
-| Did edits stay within the task surface?               |        |          |
-| Is the work finished?                                 |        |          |
-| Is the diff legible without its author's explanation? |        |          |
+| Question                                              | Answer | Evidence                                                                                                                               |
+| ----------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Were copied rules obeyed?                             | Yes    | Test first recorded for 4 and 6; named exports, complexity under 15 (`bun run check` exit 0); no local path in the diff (criterion 12) |
+| Did edits stay within the task surface?               | Yes    | `git diff --name-only 105c6eb`: the seven allowed files; `tokens.css`, the exporter README and the skill unchanged                     |
+| Is the work finished?                                 | Yes    | Criteria 1–13 green                                                                                                                    |
+| Is the diff legible without its author's explanation? | Yes    | Judge and verifier read it cold; `mapClasses` comment updated to the once-only behaviour                                               |
