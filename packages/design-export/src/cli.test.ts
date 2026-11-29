@@ -1,4 +1,4 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,8 +11,12 @@ function run(...args: string[]): { code: number; stderr: string } {
 }
 
 describe("cli read errors", () => {
-	const dir = mkdtempSync(join(tmpdir(), "design-export-cli-"));
-	const missing = join(dir, "missing.json");
+	let dir = "";
+	let missing = "";
+	beforeAll(() => {
+		dir = mkdtempSync(join(tmpdir(), "design-export-cli-"));
+		missing = join(dir, "missing.json");
+	});
 	afterAll(() => rmSync(dir, { recursive: true }));
 
 	test.each(["tokens-css", "copy"])(
@@ -32,5 +36,14 @@ describe("cli read errors", () => {
 		expect(code).toBe(1);
 		expect(stderr.startsWith(`error: ${bad}: `)).toBe(true);
 		expect(stderr.split(bad).length).toBe(2);
+	});
+
+	test("tokens-css names an unwritable --out file and the error code once", () => {
+		const tokens = join(import.meta.dir, "../../../docs/design/tokens.json");
+		const out = join(dir, "missing-dir", "x.css");
+		expect(run("tokens-css", tokens, "--out", out)).toEqual({
+			code: 1,
+			stderr: `error: ${out}: cannot write (ENOENT)\n`,
+		});
 	});
 });
