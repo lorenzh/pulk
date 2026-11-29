@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 pulk is a self-hosted platform for AI bots. A daemon on each machine starts coding agents (Claude Code, Codex, Cursor) over the Agent Client Protocol. A hub serves the web UI, which shows the bot list, the chat and a detail panel. Users pair machines with the hub, create bots on them and approve the commands a bot wants to run.
 
-The repository is a fresh monorepo skeleton. No workspace exists yet, so nothing below describes code architecture.
+The repository is a monorepo skeleton with one development tool, the workspace `packages/design-export`. No product workspace exists yet, so nothing below describes the product's code architecture.
 
 ## Commands
 
@@ -23,7 +23,7 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 | Tests matching a name             | `bun test -t "name pattern"`          |
 | Add a dependency to one workspace | `bun add <pkg> --cwd packages/<name>` |
 
-`bun run typecheck` and `bun test` run by hand fail while the repo has no TypeScript file and no test file. Both pass once the first workspace has them. The `pre-push` hook is more lenient, see below.
+`bun run typecheck` and `bun test` run over the workspaces in `apps/` and `packages/`. The `pre-push` hook is more lenient, see below.
 
 ## Layout
 
@@ -55,7 +55,7 @@ The documentation lives in `docs/`. Start with [docs/README.md](docs/README.md).
 
 ## Design
 
-The design system is [docs/design-system.md](docs/design-system.md), with its files in `docs/design/`. Build UI against them.
+The design system is [docs/design-system.md](docs/design-system.md), with its files in `docs/design/`. Build UI against them. Exporting screens and syncing the design system follow the skill `exporting-design` (`.claude/skills/exporting-design/SKILL.md`).
 
 Screens are in `docs/screens/<area>.md`, in the format of [docs/screens/README.md](docs/screens/README.md). Not all screens are final, so screens enter the repository per feature:
 

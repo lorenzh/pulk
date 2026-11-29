@@ -12,6 +12,8 @@ Status: current
 
 This folder holds the screens of pulk features, exported from the Screens artifact ("pulk Web UI – Screens"). Screens are added per feature, as [`CLAUDE.md`](../../CLAUDE.md) describes in its section Design: whoever creates the issue for a feature exports its screens here, at the latest in the Specify step of the feature's change. An implementer builds against the screen files and [`design-system.md`](../design-system.md), and does not read the artifact.
 
+Exporting screens and syncing the design system follow the skill `exporting-design` (`.claude/skills/exporting-design/SKILL.md`).
+
 No screen file exists yet.
 
 ## Files and areas

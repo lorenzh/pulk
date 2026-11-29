@@ -1,0 +1,114 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
+import { classMap } from "./class-map.ts";
+import { definedClasses } from "./classes.ts";
+import { copyTable } from "./copy.ts";
+import { readDcFile } from "./dc-file.ts";
+import { type RenderResult, renderTemplate } from "./render.ts";
+import { runScreenScript } from "./sandbox.ts";
+import { valuesSchema } from "./serialize-values.ts";
+import { tokensCss } from "./tokens-css.ts";
+
+const usage = `Usage: bun packages/design-export/src/cli.ts <command> …
+
+  tokens-css <tokens.json> [--out <file>]
+  render <screen.dc.html> [--select <css selector>] [--out <file>]
+  copy <rendered.html>`;
+
+class UsageError extends Error {}
+
+type Args = { input: string; options: Map<string, string> };
+
+function parseArgs(argv: string[], allowed: string[]): Args {
+	const [input, ...rest] = argv;
+	if (!input || input.startsWith("--"))
+		throw new UsageError("missing input file");
+	const options = new Map<string, string>();
+	for (let i = 0; i < rest.length; i += 2) {
+		const flag = rest[i] ?? "";
+		const value = rest[i + 1];
+		if (!allowed.includes(flag) || value === undefined)
+			throw new UsageError(`unexpected argument ${flag}`);
+		options.set(flag, value);
+	}
+	return { input, options };
+}
+
+function readInput(path: string): string {
+	try {
+		return readFileSync(path, "utf8");
+	} catch (error) {
+		throw new Error(`${path}: cannot read: ${(error as Error).message}`);
+	}
+}
+
+function write(text: string, out: string | undefined): void {
+	if (out === undefined) process.stdout.write(text);
+	else writeFileSync(out, text);
+}
+
+function runTokensCss(argv: string[]): void {
+	const { input, options } = parseArgs(argv, ["--out"]);
+	let json: unknown;
+	try {
+		json = JSON.parse(readInput(input));
+		write(tokensCss(json), options.get("--out"));
+	} catch (error) {
+		throw new Error(`${input}: ${(error as Error).message}`);
+	}
+}
+
+async function runRender(argv: string[]): Promise<void> {
+	const { input, options } = parseArgs(argv, ["--select", "--out"]);
+	const dc = readDcFile(readInput(input), basename(input));
+	const sandbox = await runScreenScript(dc.script).catch((error: unknown) => {
+		throw new Error(`${input}: ${(error as Error).message}`);
+	});
+	for (const line of sandbox.log) process.stderr.write(`sandbox: ${line}\n`);
+	const parsed = valuesSchema.safeParse(JSON.parse(sandbox.json));
+	if (!parsed.success)
+		throw new Error(`${input}: renderVals() did not return an object`);
+	const bundle = readInput(
+		new URL("../../../docs/design/bundle.css", import.meta.url).pathname,
+	);
+	const select = options.get("--select");
+	let result: RenderResult;
+	try {
+		result = renderTemplate(dc.template, parsed.data, {
+			classMap,
+			defined: definedClasses(bundle),
+			...(select === undefined ? {} : { select }),
+		});
+	} catch (error) {
+		throw new Error(`${input}: ${(error as Error).message}`);
+	}
+	for (const warning of result.warnings) process.stderr.write(`${warning}\n`);
+	write(result.html, options.get("--out"));
+}
+
+function runCopy(argv: string[]): void {
+	const { input } = parseArgs(argv, []);
+	write(copyTable(readInput(input)), undefined);
+}
+
+async function main(argv: string[]): Promise<void> {
+	const [command, ...rest] = argv;
+	if (command === "tokens-css") return runTokensCss(rest);
+	if (command === "render") return runRender(rest);
+	if (command === "copy") return runCopy(rest);
+	throw new UsageError(
+		command ? `unknown command ${command}` : "missing command",
+	);
+}
+
+try {
+	await main(process.argv.slice(2));
+} catch (error) {
+	const message = (error as Error).message;
+	process.stderr.write(
+		error instanceof UsageError
+			? `${message}\n\n${usage}\n`
+			: `error: ${message}\n`,
+	);
+	process.exit(1);
+}

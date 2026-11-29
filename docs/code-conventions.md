@@ -104,7 +104,7 @@ These are rules for code; the threat model and the fixed rules of the system are
 - Secrets come from the environment or a secret file and are never committed.
 - Tokens are compared in constant time.
 - Errors and logs carry no secret and no personal data.
-- Do not use `eval` or any other dynamic code.
+- Do not use `eval` or any other dynamic code. Exception: `packages/design-export` runs a screen's script with `new Function` inside its offline browser page (`src/sandbox.ts`), never in Bun; the line carries a code comment with this reason.
 - HTML from agents or users is never injected into the page.
 
 ## UI

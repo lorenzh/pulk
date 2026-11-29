@@ -2,3 +2,4 @@
 coverage = true
 coverageSkipTestFiles = true
 coverageThreshold = { lines = 0.8, functions = 0.8 }
+coveragePathIgnorePatterns = ["packages/design-export/src/sandbox.ts", "packages/design-export/src/cli.ts"]

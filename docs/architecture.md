@@ -97,18 +97,24 @@ Terms: a workspace is any directory under `apps/*` or `packages/*`. An app is a 
 The matrix shows which workspace may import which library (row imports column). Every import that
 is not marked `yes` is forbidden.
 
-|                     | protocol | db  | acp | ui  | shared |
-| ------------------- | -------- | --- | --- | --- | ------ |
-| `apps/hub`          | yes      | yes | no  | no  | yes    |
-| `apps/web`          | yes      | no  | no  | yes | yes    |
-| `apps/daemon`       | yes      | no  | yes | no  | yes    |
-| `packages/protocol` | —        | no  | no  | no  | yes    |
-| `packages/db`       | no       | —   | no  | no  | yes    |
-| `packages/acp`      | no       | no  | —   | no  | yes    |
-| `packages/ui`       | no       | no  | no  | —   | yes    |
-| `packages/shared`   | no       | no  | no  | no  | —      |
+|                          | protocol | db  | acp | ui  | shared |
+| ------------------------ | -------- | --- | --- | --- | ------ |
+| `apps/hub`               | yes      | yes | no  | no  | yes    |
+| `apps/web`               | yes      | no  | no  | yes | yes    |
+| `apps/daemon`            | yes      | no  | yes | no  | yes    |
+| `packages/protocol`      | —        | no  | no  | no  | yes    |
+| `packages/db`            | no       | —   | no  | no  | yes    |
+| `packages/acp`           | no       | no  | —   | no  | yes    |
+| `packages/ui`            | no       | no  | no  | —   | yes    |
+| `packages/shared`        | no       | no  | no  | no  | —      |
+| `packages/design-export` | no       | no  | no  | no  | no     |
 
 No workspace imports an app.
+
+### Development tools
+
+`packages/design-export` is a development tool: it imports no workspace, no workspace imports it,
+and it declares `zod` and `playwright-core`.
 
 Lint rules in `biome.json` enforce part of the matrix. An import of a package that the
 workspace's `package.json` does not declare fails (`noUndeclaredDependencies`). A relative import
