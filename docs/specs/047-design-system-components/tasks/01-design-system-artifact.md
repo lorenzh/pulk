@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** pending
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K11 (`origin/main` `f1d9c8d`)
 **Complexity:** high — defines the shared contract: every new `hx-` class, its structure and values, the touch rule and the cascade order that the screens, the exporter, `docs/design-system.md` and `packages/ui` depend on (plan, "Execution routing")
 **Implement tier:** competition, requested Fable 5.2 and Opus 5.5, effective two cold Opus 5.5 contexts while Fable is unavailable (until 2026-12-01) · **Judge:** deep, requested Fable 5.2, effective Opus 5.5 · **Verify and task review tier:** standard (Opus 5.5)
@@ -188,18 +188,25 @@ Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 
 ## Observation record
 
-(Winner, attempt, folder, criteria outputs, judgement calls, publish result with version id and number.)
+- **Winner:** entry A of `competition-01.md` (17:15), attempt 1; fix round of 3 commits, re-review APPROVE.
+- **Folder:** a git folder made from `<ds30>` with the tag `base`; published head `45298c9`.
+- **Criteria (main session, both entries; verifier, winner):** 1 prints nothing; 2 lists six files; 3 prints the seven expected field lines, no `CHANGED`, no `sample`; 4 lists 20 changed files and the three new folders; 5 braces 611/611, the two subsumed rules gone, the tablet `hx-settings-nav` rule at 44px, every B1.2/B1.3 row placed; 6 only allowed `style` attributes; 7 "Touch-Größen" under "Abstände, Radius, Maße", type scale `label` 400, `heading` 15/20, `mono-sm` 12/16, empty-state title 18/26; 8 probe 38 matched, 0 FAIL.
+- **Judgement calls accepted by the main session (E17):** two rules beyond the wording of B1 that keep a spec value: `.hx-auth[data-device] .hx-auth-card .hx-input--code { font-size: 20px; }` keeps C13's 20px under the X1 extension to `.hx-input`; `[data-device="mobile"] .hx-chat-foot.hx-chat-foot--team { padding-bottom: 16px; }` keeps C11's phone value under the compounded team foot. `hx-cmd-foot` "desktop only" is left to the markup (CommandMenu guide). The brand book's restated type values match `tokens.json` (verifier).
+- **Publish:** list and read before publishing at `1795917045-e190`, 75 paths under `project/` equal to `base`; one publish of 26 paths (`tokens.json`, `bundle.css`, `README.md`, 17 guides, six files of the three new folders); result **version 31, `1795973506-2e88`**. A first call without `file_path` was refused by the tool and published nothing.
+- **Post-publish:** `<ds31>` read (81 files under `project/`); `diff -r <winner>/project <ds31>/project` prints nothing; criteria 1–7 on `<ds31>` green (probe also 38/0).
 
 ## Verify log
 
-| Attempt | Where | Criteria met | Notes |
-| ------- | ----- | ------------ | ----- |
+| Attempt | Where                                               | Criteria met | Notes                                                                   |
+| ------- | --------------------------------------------------- | ------------ | ----------------------------------------------------------------------- |
+| 1       | winner folder at `45298c9` (`<verify>/01/pre.txt`)  | 1–8          | Cold verifier (Opus 5.5); notes N1–N4, none failing; N1 accepted as E17 |
+| 1       | `<ds31>` `1795973506-2e88` (`<verify>/01/post.txt`) | 1–7          | Byte-identical to the winner folder                                     |
 
 ## Task review
 
-| Question                                                | Answer | Evidence |
-| ------------------------------------------------------- | ------ | -------- |
-| Were copied rules obeyed?                               |        |          |
-| Did edits stay within the task surface?                 |        |          |
-| Is the work finished?                                   |        |          |
-| Is the result legible without its author's explanation? |        |          |
+| Question                                                | Answer | Evidence                                                                                                                                        |
+| ------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Were copied rules obeyed?                               | Yes    | No Artifact call before "publish" (the artifact stayed at `1795917045-e190` until the publish); German text; no repository change by any worker |
+| Did edits stay within the task surface?                 | Yes    | Criterion 4 on `<ds31>`: only the 20 allowed files and the three new folders; `design-system.json` and existing previews unchanged              |
+| Is the work finished?                                   | Yes    | Version 31 published and verified after the publish                                                                                             |
+| Is the result legible without its author's explanation? | Yes    | Judge and verifier placed every B1 row from the files alone; touch section and cascade order commented in German                                |
