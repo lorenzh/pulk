@@ -34,7 +34,7 @@ A script in the private development-tool workspace `packages/check-boundaries` c
 
 The script reads the matrix from the table in the section "Dependency rules" of `docs/architecture.md`, so the document and the check cannot differ. It reports a violation when:
 
-1. An import with a relative, absolute or `file:` path leaves the workspace that holds the importing file. The path resolves lexically against the directory of the file and must stay inside the directory of the workspace. A path inside one workspace may pass through folders named `packages` or `apps`. The script reads the value imports, the type-only imports, `export … from`, the dynamic `import("…")` and `require("…")` with a string argument; bare package names stay with `noUndeclaredDependencies` and rule 2.
+1. An import with a relative, absolute or `file:` path leaves the workspace that holds the importing file. The path resolves lexically against the directory of the file and must stay inside the directory of the workspace. A path inside one workspace may pass through folders named `packages` or `apps`. The script reads the value imports, the type-only imports, `export … from`, the dynamic `import("…")`, `require("…")` and `import x = require("…")` with a string argument; bare package names stay with `noUndeclaredDependencies` and rule 2.
 2. A `package.json` of a workspace declares a dependency (`dependencies`, `devDependencies`, `peerDependencies` or `optionalDependencies`) on a `@pulk/` package that the matrix does not mark `yes` for it. A name that is not a column of the matrix, such as an app, a development tool or an unknown name, is never allowed.
 3. A workspace has no row in the matrix, or its `package.json` name is not `@pulk/<directory name>`.
 
@@ -45,7 +45,7 @@ The Biome rule `noRestrictedImports` with its pattern is removed from `biome.jso
 - The matrix table in `docs/architecture.md` is now read by a program: its format (the header with the library names, one row per workspace path, cells `yes`, `no` or `—`) must stay as it is. The script fails with a clear message when it cannot read the table.
 - A new workspace needs a row in the matrix before its first commit passes `bun run check`.
 - A relative import across workspaces is no longer marked in the editor by Biome; it shows up when `bun run check` runs.
-- The deep import by package name past the `exports` field is still not checked; Bun rejects it at run time.
+- Still not checked: the deep import by package name past the `exports` field (Bun rejects it at run time), `/// <reference path>`, the type-position `import("…").T` and an import with a non-literal argument.
 - When Biome fails, `bun run check` stops before the script, so the CI step `check` then hides the boundary result until Biome is green.
 - Documents that describe the gap or the Biome rule change: `docs/architecture.md`, `docs/code-conventions.md`, `docs/ci.md`, `docs/tech-stack.md`, `docs/README.md`, `docs/CONSTITUTION.md` (section 4, amendment K9) and `CLAUDE.md`.
 
