@@ -2,8 +2,9 @@
 
 **Change request:** issue #47, "Bring the design system in line with the shared components of the screens". https://github.com/lorenzh/pulk/issues/47
 **Lane:** full (draft), rated high. The `hx-` classes, their structure and their values are a shared contract: the screens, the exporter's class map, `docs/design-system.md` and `packages/ui` (#34) depend on them. `packages/ui` builds its components with shadcn/ui and Tailwind v4 and uses `bundle.css` and the `hx-` classes as the reference it is checked against (#34, #49), not as its runtime CSS. The change edits two artifacts, `docs/design/`, the class map and the class translation in `packages/design-export` and the documentation, in four dependent tasks.
-**Cold spec challenge:** not ready at `cda102e` (3 findings, 8 smaller points); all resolved in this revision; focused recheck pending.
-**Compiled against constitution:** ratified 2026-11-27, amended up to change 022 (K10), at `445ff4f`.
+**Cold spec challenge:** not ready at `cda102e` (3 findings, 8 smaller points); resolved in `25fad47`.
+**Focused recheck:** not ready at `fa967cf` (2 blocking items, 2 should-fix, 4 minor points, publishing); all resolved in this revision; second focused recheck pending.
+**Compiled against constitution:** ratified 2026-11-27, amended up to K10 (with K9 of change 010), at `a25b236`.
 
 ## In one minute
 
@@ -37,7 +38,7 @@
   - Kopf der Shell-Seiten 10 statt 12 px Abstand;
   - auf Tablet und Handy 44 px statt kleiner: Composer-Knöpfe (40, „Antwort abbrechen“ 28), Segmente (40), Zeilenaktionen (36), Chat-Knopf der Need-Karte (28), Anhänge (36), Zitate (40), Checkboxen der Registrierung auf dem Tablet (40), sichtbar in 67 Artboards; Schalter, Breadcrumb-Links und Textlinks im Satz bekommen eine unsichtbare 44-px-Trefffläche, der Text bleibt gleich (42 Artboards, 31 davon ohne sichtbare Änderung); größere Ziele (Anmeldung auf dem Handy 48, Optionen 56, Tabellenzeilen 68 px) bleiben;
   - Fokusring blau.
-- **Bewertung:** hoch (die Klassen sind ein gemeinsamer Vertrag). Darum Plan und die Aufgaben 01–03 als Wettbewerb. Fable 5.2 ist bis 1.12. nicht verfügbar; bis dahin übernimmt Opus 5.5 die tiefen Rollen, mit vermerkter Einschränkung.
+- **Bewertung:** hoch (die Klassen sind ein gemeinsamer Vertrag). Darum Plan und die Aufgaben 01–03 als Wettbewerb, in der Reihenfolge Design System, Repository, Screens, Doku. Fable 5.2 ist bis 1.12. nicht verfügbar; bis dahin übernimmt Opus 5.5 die tiefen Rollen, mit vermerkter Einschränkung.
 - **Nicht dabei:**
   - die React-Komponenten (#34);
   - der Export von Feature-Screens;
@@ -49,7 +50,7 @@ The design system says it describes the building blocks of the screens, but many
 
 ## Current behaviour
 
-**Read at:** `445ff4f` (`origin/main`). Inputs, read outside the worktree as data:
+**Read at:** `a25b236` (`origin/main`, the merge base; first read at `445ff4f`, change 010 in between changed nothing under `docs/design/`, `docs/design-system.md` or `packages/design-export/`). Inputs, read outside the worktree as data:
 
 - `<screens>`: Screens artifact ("pulk Web UI – Screens") at version `1795806652-dbb4`, 339 artboards `project/*.dc.html` in 8 areas (`bots`, `chat`, `login`, `machines`, `needs`, `settings`, `shell`, `signup`) × 3 devices, 33 of them dark.
 - `<audit>`: the audit report of 2026-11-29 and its working files and scripts (`inventory.py`, `compare.py`, `inline_dist.py`, `structure.py`, 339 exporter renders in `render/` with their standard error in `render/<name>.err`).
@@ -94,7 +95,7 @@ Facts (audit IDs F1–F21 in brackets):
 - `docs/design/tokens.css` does not contain text styles: `tokens-css` emits colors, families, spacing, radius and shadows only. A change of a text style in `tokens.json` leaves `tokens.css` unchanged.
 - The Design System artifact keeps one folder per component, `project/components/<Name>/` with `README.md` (the guide) and `preview.html`.
 - The exporter renders all 339 artboards with exit 0. The 15 renders `shell-{desktop,tablet,mobile}-command{,-add,-empty,-mcp,-query}` report 78 unresolved holes (`{{cmd.g.*}}`) on standard error; the other 324 report nothing. The exporter copies every class it maps, so an element that carries a local class and its target (`sh-seg hx-seg`) would render with a repeated class.
-- Gates at `445ff4f`: `bun run check` exit 0 (132 files), `bun run typecheck` exit 0, `bun test` 55 pass, 0 fail.
+- Gates at `a25b236`: `bun run check` exit 0 (Biome over 156 files, then the workspace boundary check: ok), `bun run typecheck` exit 0, `bun test` 125 pass, 0 fail in 13 files.
 
 ## Behaviour after the change
 
@@ -189,12 +190,12 @@ Every artboard is changed in a local copy of the Screens artifact at `1795806652
    - the focus ring in the 86 chat and shell artboards, and the navigation focus ring everywhere, become primary blue;
    - the shadow tint follows the tokens;
    - the empty states take the C10 layout: machines 4px between title and text instead of 12, chat gap 12 instead of 20, needs keeps its centred layout as `hx-empty--center`;
-   - the head of the shell artboards: gap 10px instead of 12px;
+   - the page head of the 43 shell heads and the panel head of the 46 chat artboards, which use the local 12px rule today: gap 10px instead of 12px;
    - touch targets on tablet and phone (decision 10), from the `touch.ts` audit of `<screens>`:
 
      | #   | Element (artboards)                                                                   | Before    | After                       |
      | --- | ------------------------------------------------------------------------------------- | --------- | --------------------------- |
-     | S1  | Composer pickers, send, stop, approval buttons (25 chat artboards)                    | 40px      | 44px                        |
+     | S1  | Composer pickers, send, stop, approval buttons (26 chat artboards)                    | 40px      | 44px                        |
      | S2  | Composer cancel-reply icon (`chat-{tablet,mobile}-bot-compose`)                       | 28×28px   | 44×44px                     |
      | S3  | Segment buttons (account menu, appearance settings; 4 artboards)                      | 40px      | 44px                        |
      | S4  | Row actions in machine detail, needs, security and connection settings (26 artboards) | 36px      | 44px                        |
@@ -207,18 +208,18 @@ Every artboard is changed in a local copy of the Screens artifact at `1795806652
      | S11 | Inline text links `hx-link` in hints (24 bots artboards)                              | 15px high | same text, 44px hit area    |
 
      Visible in 67 artboards; S9–S11 change only the hit area (42 artboards, 31 of them without a visible change); 98 artboards in all.
-6. **Publication order.** A publish takes at most 255 files, and the artifact holds more, so task 02 publishes in steps, each a new version:
-   1. All checks of criteria 2–8 pass on the local copy first.
+6. **Who publishes, and in which order.** Whoever publishes artifact files must have read them. The worker that wrote the artboards (the winner of the task 03 competition) publishes them: after the verdict the main session gives that worker the Artifact tool for publishing only. The 339 artboards are about 19.4 MB, so the main session does not read them all into its context; it reads the checker outputs of criteria 2–8 and a sample of at least one artboard per area and device before it allows the first publish. A publish takes at most 255 files, and the artifact holds more, so the worker publishes in steps, each a new version:
+   1. The verifier of task 03 runs criteria 2–8 on the winner's local copy, with the repository at the head of task 02 (dependencies below); all pass, and the main session has read the outputs and the sample.
    2. Add `ds/pulk/` (three files). The artboards still link `ds/horst/`, so nothing changes visibly.
    3. Publish the artboards in batches of at most 255 files, whole areas per batch (for example `bots`, `chat`, `login`, `machines`, then `needs`, `settings`, `shell`, `signup`).
    4. After a local check that no artboard of the last published state links `ds/horst/` (`grep -l 'ds/horst' *.dc.html` lists nothing), remove `ds/horst/` in the last publish.
-   5. The main session reads the last version as `<screens-new>` and the verifier runs criteria 2–8 on it.
-   - **Rollback.** If a publish fails partway or `<screens-new>` fails a criterion that a further version cannot fix within the task attempts, the files of version `1795806652-dbb4` are published again from the local copy read before task 02 (HTML pages cannot be copied server side), `ds/horst/` first, then the artboards in the same batches. The task record lists every version published.
+   5. The main session reads the last version into a folder outside the worktree as `<screens-new>` (a file download, not into its context), and the verifier runs criteria 2–8 on it again.
+   - **Rollback.** If a publish fails partway or `<screens-new>` fails a criterion that a further version cannot fix within the task attempts, the files of version `1795806652-dbb4` are published again by the same worker from the local copy of `1795806652-dbb4` it started from and has read (HTML pages cannot be copied server side), `ds/horst/` first, then the artboards in the same batches. The task record lists every version published.
 
 ### B3 · Repository sync (skill `exporting-design`, workflow (b))
 
 - `docs/design/tokens.json` and `docs/design/bundle.css` become byte copies of `<ds31>`.
-- `docs/design/tokens.css` is generated again with `tokens-css`; it stays byte-equal to the version at `445ff4f`, because only text styles change.
+- `docs/design/tokens.css` is generated again with `tokens-css`; it stays byte-equal to the version at `a25b236`, because only text styles change.
 - `docs/design-system.md` is updated from the guides of `<ds31>`:
   - the sections of C1–C15, the new sections EmptyState, KeyboardShortcuts and Menu in alphabetical order, and the touch subsection;
   - the type scale and table (T1–T3; 18/26 empty-state title);
@@ -330,7 +331,7 @@ A violation is one element. At `<screens>` it reports 8,607 violations in 133 pa
 | I67  | 15    | D       | `button.hx-btn.hx-btn--sm`                            | `gap: 8px`                                                                                                                                                                                                                   | C11: `hx-composer-send`                                                                        |
 | I68  | 15    | P       | `div.ch-list`                                         | `padding: 16px 16px 20px`                                                                                                                                                                                                    | C11: `hx-chat-list` padding                                                                    |
 | I69  | 15    | T       | `textarea.ch-in`                                      | `min-height: 44px`                                                                                                                                                                                                           | C11: `hx-composer-input` min-height                                                            |
-| I70  | 15    | T       | `button.hx-btn.hx-btn--sm`                            | `gap: 8px; height: 40px`                                                                                                                                                                                                     | G1 (was 40px)                                                                                  |
+| I70  | 15    | T       | `button.hx-btn.hx-btn--sm`                            | `gap: 8px; height: 40px`                                                                                                                                                                                                     | C11: `hx-composer-send`; height by G1 (was 40px)                                               |
 | I71  | 15    | D       | `button.hx-btn`                                       | `justify-content: center; text-decoration: none`                                                                                                                                                                             | G3 (`text-decoration: none`); dropped: `justify-content: center`                               |
 | I72  | 15    | P       | `button.hx-btn`                                       | `height: 48px; font-size: 16px; justify-content: center; text-decoration: none`                                                                                                                                              | X1 (AuthCard size and text); dropped: `justify-content: center`                                |
 | I73  | 15    | T       | `button.hx-btn`                                       | `height: 44px; font-size: 15px; justify-content: center; text-decoration: none`                                                                                                                                              | X1 (AuthCard size and text); dropped: `justify-content: center`                                |
@@ -454,11 +455,14 @@ The shell first-run page (`shell-*-empty`, "Connect your first machine") is not 
 
 ### B6 · Computed-style check
 
-A scratch script, `<checks>/computed.ts`, run with Bun and `playwright-core` from `packages/design-export` (no new dependency), checks the values:
+`<checks>/computed.ts` checks the values, run as `PULK_REPO=<repo> bun <checks>/computed.ts <renders> <checks>/k.json [--design <dir>]` with `playwright-core` from `packages/design-export` (no new dependency). It exists in the scratchpad with `k.json`, which encodes K1–K45 as 100 checks.
 
-- It loads an exporter render (B2 screens, `render` without `--select`) into Chromium offline with JavaScript disabled. The page holds only `docs/design/tokens.css`, `docs/design/bundle.css` and the rendered markup.
-- Viewport: desktop 1440×900, tablet 820×1180, phone 390×844.
-- It reads `getComputedStyle` of the first element that matches the selector.
+- It loads an exporter render (B2 screens, `render` without `--select`, from the checkout at the head of task 02) into Chromium offline with JavaScript disabled. The page holds only `tokens.css` and `bundle.css` of `<repo>/docs/design` (or of `--design`) and the rendered markup. Criterion 7 runs it with the repository at the head of task 02, so the files are those of `<ds31>`.
+- Viewport by the device in the file name: desktop 1440×900, tablet 820×1180, phone 390×844.
+- Each check names one or more renders; the first that exists and has an element matching the selector is used, and any other is printed as a substitution.
+- Properties: any CSS property from `getComputedStyle` (of `::before` where the check says so), `@height` and `@width` (layout size, unaffected by `transform`) and `@tracks` (number of grid columns). Operations: `eq` (strings; px values after rounding to 0.5px), `ne`, `gte`, `gt`, `var` (a custom property equals another) and `color-var` (a color equals the computed color of a token). A check may set inline styles first (`force`, the 120px width of K19 and K39).
+- Output: one line per check (`ok` or `FAIL`, the value read), then `checks 100, failed <n>`; exit 0 when none fails.
+- Self-test: on the baseline renders `<audit>/render/` with version 30 it runs all 100 checks and fails 93 (the 7 passes are values that do not change: K4, K23, the desktop sizes of K35, K36 and K37). On a sample stylesheet that adds four rules, the checks of K1 and K44 pass, a substitution is reported and a forced width makes a button grow.
 - Renders carry no inline styles, so every value comes from the design system.
 
 | #   | Render (`<name>.html`)                                                     | Selector                                                                 | Property → value                                                                                                                          |
@@ -522,16 +526,16 @@ B6 checks renders, which carry no local CSS. The screens themselves keep their l
 - Afterwards `--ring` and `--sidebar-ring` equal `--primary` in every artboard.
 - Exit 0 and `differences 0` pass.
 
-| #   | Files (regular expression on the file name)                                                                      | Allowed to change                              | Why                                            |
-| --- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
-| E0  | every artboard                                                                                                   | `box-shadow`                                   | shadow tint (F15)                              |
-| E1  | `(machines\|needs)-*-empty`, `chat-*-bot-empty` (light and dark)                                                 | `box`, `padding-top`, `padding-left`           | EmptyState layout (C10)                        |
-| E2  | `shell-*`                                                                                                        | `box`                                          | head gap 10px (C1)                             |
-| E3  | `chat-{tablet,mobile}-*`                                                                                         | `box`                                          | S1, S2, S6, S7                                 |
-| E4  | `shell-{tablet,mobile}-account-menu`, `settings-{tablet,mobile}-appearance*`                                     | `box`                                          | S3                                             |
-| E5  | `machines-{tablet,mobile}-detail`, `settings-{tablet,mobile}-{security,connections}*`, `needs-{tablet,mobile}-*` | `box`                                          | S4, S5                                         |
-| E6  | `signup-tablet-*`                                                                                                | `box`                                          | S8                                             |
-| R1  | `signup-{desktop,tablet,mobile}-avatar`                                                                          | `LOST`, `border-top-color`, `border-top-width` | the screen script picks an accessory at random |
+| #   | Files (regular expression on the file name)                                                                               | Allowed to change                              | Why                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ---------------------------------------------- |
+| E0  | every artboard                                                                                                            | `box-shadow`                                   | shadow tint (F15)                              |
+| E1  | `(machines\|needs)-*-empty`, `chat-*-bot-empty` (light and dark)                                                          | `box`, `padding-top`, `padding-left`           | EmptyState layout (C10)                        |
+| E2  | `shell-*`                                                                                                                 | `box`                                          | head gap 10px (C1)                             |
+| E3  | `chat-*`                                                                                                                  | `box`                                          | S1, S2, S6, S7; chat panel head gap 10px (C1)  |
+| E4  | `shell-{tablet,mobile}-account-menu`, `settings-{tablet,mobile}-appearance*`                                              | `box`                                          | S3                                             |
+| E5  | `machines-{tablet,mobile}-{detail,remove}`, `settings-{tablet,mobile}-{security,connections}*`, `needs-{tablet,mobile}-*` | `box`                                          | S4, S5                                         |
+| E6  | `signup-tablet-*`                                                                                                         | `box`                                          | S8                                             |
+| R1  | `signup-{desktop,tablet,mobile}-avatar`                                                                                   | `LOST`, `border-top-color`, `border-top-width` | the screen script picks an accessory at random |
 
 Two snapshots of `<screens>` taken one after the other differ only in the R1 artboards; with the table above `live_diff.py --no-ring` reports `differences 0` for them. A difference outside the table is either fixed in the screens (B2 step 4) or, if it is a visible change this spec does not name, asked (unexpected decisions).
 
@@ -566,7 +570,7 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
 
 ## Acceptance criteria
 
-`BASE` is `$(git merge-base HEAD origin/main)`. `<ds31>` and `<screens-new>` are the artifact folders the main session reads after tasks 01 and 02 and hands to the verifiers. `<renders>` holds the output of `bun packages/design-export/src/cli.ts render <screens-new>/project/<name>.dc.html --out <renders>/<name>.html` for all 339 artboards, with standard error in `<renders>/<name>.err`.
+`BASE` is `$(git merge-base HEAD origin/main)`. `<ds31>` and `<screens-new>` are the artifact folders the main session reads after tasks 01 and 03 and hands to the verifiers. `<renders>` holds the output of `bun packages/design-export/src/cli.ts render <screens-new>/project/<name>.dc.html --out <renders>/<name>.html` for all 339 artboards, with standard error in `<renders>/<name>.err`, run from a checkout of the change's branch at the head of task 02 (the exporter then knows the classes of `<ds31>` and writes each class once). Before the first publish of task 03, `<screens-new>` is the winner's local copy (B2 step 6).
 
 1. **Design System artifact.** `<ds31>/project/components/bundle.css` defines every class that B1.2 and B1.3 call new. The guides of the three new components exist with `README.md` and `preview.html`. `<ds31>/project/tokens.json` differs from version 30 exactly in T1–T3: a JSON diff lists only those values and usage notes.
 2. **Inline check, design-system elements.** `check_inline.py <screens-new>/project packages/design-export/src/class-map.ts` reports `violations 0`, and every pattern of table I is accounted for: its target class is on the element or the declaration was dropped as the table says.
@@ -588,9 +592,9 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
    - No `class` attribute in `<renders>/*.html` names a class twice.
    - For every artboard, `copy` of the new render equals `copy` of the render at `<audit>/render/` (the copy did not change).
    - `grep -l 'data-dev=' <renders>/*.html` lists nothing.
-7. **Computed check.** `bun <checks>/computed.ts <renders>` passes K1–K45 (substitutions recorded).
+7. **Computed check.** With the repository at the head of task 02, `PULK_REPO=<repo> bun <checks>/computed.ts <renders> <checks>/k.json` prints `failed 0` for all 100 checks of K1–K45 (substitutions recorded).
 8. **Local CSS and live screens.**
-   - Local CSS: `inventory.py <screens-new>/project <out>`, then `compare.py <screens-new>/project <repo> <out>` with its second bundle path changed from `ds/horst/` to `ds/pulk/` (repository after task 03):
+   - Local CSS: `inventory.py <screens-new>/project <out>`, then `compare.py <screens-new>/project <repo> <out>` with its second bundle path changed from `ds/horst/` to `ds/pulk/` (repository after task 02):
      - `presence.json` shows `hx_used_not_in_repo: []` and `map_targets_not_in_repo: []`;
      - `.hx-root` has no `--ring` difference;
      - `.st-body`, `.lg-link`, `.sh-head` and the tablet `.st-nav .hx-sidebar-item` rule report `same`;
@@ -598,7 +602,7 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
    - Live screens (B7):
      - `live.ts` on the local copy of `1795806652-dbb4` (before) and on `<screens-new>` (after), then `live_diff.py before.json after.json <checks>/expected.json`: exit 0, `differences 0`, focus-ring tokens equal `--primary` in all 339 artboards.
      - `touch.ts <screens-new>/project` reports no element (at `<screens>`: 333 elements in 98 artboards).
-     - Task 02 runs both on its local copy before the first publish (B2 step 6) and records the output; the verifier repeats them on `<screens-new>`.
+     - Task 03 runs both on its local copy before the first publish (B2 step 6) and records the output; the verifier repeats them on `<screens-new>`.
 9. **Repository copies.**
    - `cmp docs/design/tokens.json <ds31>/project/tokens.json` and `cmp docs/design/bundle.css <ds31>/project/components/bundle.css` pass.
    - `bun packages/design-export/src/cli.ts tokens-css docs/design/tokens.json | cmp - docs/design/tokens.css` passes, and `git diff --quiet BASE -- docs/design/tokens.css` exits 0.
@@ -624,7 +628,7 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
 ## Out of scope
 
 - `packages/ui` (#34): its shadcn/ui and Tailwind components, and its drift check against `bundle.css`. This change makes the classes the reference those components are checked against; it does not prescribe a 1:1 implementation. Exporting feature screens to `docs/screens/` is out of scope too.
-- Inline styles on elements without a class that table U does not name. They are page content of one area: chat messages, the bots identity row, item descriptions, connection cards, the signup avatar crop, the shell first-run page. Task 02 records their count, and delivery files one follow-up issue that lists them.
+- Inline styles on elements without a class that table U does not name. They are page content of one area: chat messages, the bots identity row, item descriptions, connection cards, the signup avatar crop, the shell first-run page. Task 03 records their count, and delivery files one follow-up issue that lists them.
 - Replacing the local class names of the screens (`sh-*`, `mg-*`, …) by `hx-` classes. The class map keeps translating them; B2 step 4 only adds `hx-` classes next to them where `bundle.css` must reach the live artboard (and replaces `mg-3` in the notification settings).
 - An inline-style command in `@pulk/design-export`. The checks of B5–B7 stay scratch scripts; a later change may promote them.
 - The Klick-Dummy artifact, colors, spacing, radius and shadow tokens.
@@ -656,7 +660,7 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
 | P4  | Menu rows stay `hx-sidebar-item`; the sign-in language menu gets its own `hx-menu-item` because the screens give it other values (radius 4, padding 10, 13/20, check at the end).                                                                                                                                                                                                    | C6                      |
 | P5  | EmptyState takes the chat's structure (media, body, actions), the machines' spacing (gap 12, padding 40px 0, at most 520px) and the chat's 4px between title and text; chat suggestions become `hx-empty-actions--stack`; the needs page keeps 72px and its centred layout through `hx-empty--center` (decision 9).                                                                  | C10                     |
 | P6  | T2: `heading` becomes the page title in the head (15/20), because no screen uses 20/28; T3: `mono-sm` 12/16, the value the screens and `bundle.css` use; T1: `label` 400.                                                                                                                                                                                                            | B1.1                    |
-| P7  | Where the screens disagree on a minor value, the majority wins: head gap 10px (179 heads; 27 shell heads have 12px); slash-list labels keep their 2px bottom padding as `hx-menu--list`; the team chat foot keeps 24px as `hx-chat-foot--team`; X7 takes the 44px that the screens show over the local 48px rule.                                                                    | C1, C6, C11, X7         |
+| P7  | Where the screens disagree on a minor value, the majority wins: head gap 10px (179 heads; 43 shell heads and 46 chat panel heads use the local 12px); slash-list labels keep their 2px bottom padding as `hx-menu--list`; the team chat foot keeps 24px as `hx-chat-foot--team`; X7 takes the 44px that the screens show over the local 48px rule.                                   | C1, C6, C11, X7         |
 | P8  | Inline code becomes the `code` element in the screens (semantic, as the doc examples), not `span` in the doc.                                                                                                                                                                                                                                                                        | C15                     |
 | P9  | Documentation: the skill's workflow (b) also refreshes `ds/pulk/` in the Screens artifact.                                                                                                                                                                                                                                                                                           | B4                      |
 | P10 | Dual classes in the screens (an element carries its local class and the map target where `bundle.css` must reach it), local rules brought to the values of `bundle.css` or removed where they would outrank it, and the exporter writing a repeated class once. The alternative, copying every new rule into the local CSS of 339 artboards, would leave two copies to keep in step. | B2 step 4, B3; 6, 8, 10 |
@@ -668,36 +672,37 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
 
 ## Execution agreement
 
-**Inherited policy:** `docs/CONSTITUTION.md` at `445ff4f` (ratified 2026-11-27, amended up to K10), sections 3 to 7.
+**Inherited policy:** `docs/CONSTITUTION.md` at `a25b236` (ratified 2026-11-27, amended up to K10), sections 3 to 7.
 
-- Rule 9: task 03 changes code (the class map and the class translation in `classes.ts`), so its tests are written first (criterion 10). The other tasks change artifacts, configuration and documentation and use executable observations (criteria 1–8, 11–12).
+- Rule 9: task 02 changes code (the class map and the class translation in `classes.ts`), so its tests are written first (criterion 10). The other tasks change artifacts, configuration and documentation and use executable observations (criteria 1–8, 11–12).
 - Rule 10: no web UI or hub path exists yet, so no Playwright end-to-end test applies. B6 and B7 use `playwright-core` only as an observation.
 - Rule 12: task 04 is last.
 - Rule 13: no new dependency.
 - Rule 14: no ADR; no choice of `docs/tech-stack.md` or `docs/architecture.md` changes.
 - Rule 15: no proposal to the project documents.
-- Rule 16: the change is rated high (below). The plan is written as a competition: two cold planners write competing plans, a cold judge scores both blind, the main session adopts the winner, and the plan review reviews it; the judge's report is `competition-plan.md`. Every task that Plan rates high is implemented as a competition: two implementers work from the same packet and base and cannot see each other's work, in separate temporary worktrees, or for an artifact task in separate temporary folders holding a downloaded copy of the artifact at its base version, without publishing. The judge scores both blind against the packet; only the winner's copy is published (by the main session with the Artifact tool, in the order of B2 step 6) or brought into the worktree; the loser's folder or worktree is deleted; the report is `competition-<task>.md`.
+- Rule 16: the change is rated high (below). The plan is written as a competition: two cold planners write competing plans, a cold judge scores both blind, the main session adopts the winner, and the plan review reviews it; the judge's report is `competition-plan.md`. Every task that Plan rates high is implemented as a competition: two implementers work from the same packet and base and cannot see each other's work, in separate temporary worktrees, or for an artifact task in separate temporary folders holding a downloaded copy of the artifact at its base version, without publishing. The judge scores both blind against the packet; only the winner's copy is published (by the winner itself, given the Artifact tool for publishing only after the verdict; for task 03 in the order of B2 step 6) or brought into the worktree; the loser's folder or worktree is deleted; the report is `competition-<task>.md`.
 - Rule 17: the branch review follows the `lorenzh:reviewing-changes` skill. The worker that owns correctness runs it in a cold context, never an implementer, after the last task's verification and before the PR is marked ready. Every finding carries a proof; the report holds the check results of the reviewed commit, the acceptance criteria with their evidence, the reviewing models and one verdict, and is saved as `review.md` in the change folder, each branch cycle appended under a heading with its cycle number. `fix first` sends its blocking findings back as `fix` or `gap` and starts a new branch cycle; `approve` and `approve with suggestions` count as clean, and can-fix findings become one follow-up issue.
 - Rule 18: frontmatter kept, with an updated description.
 - Rule 20: no trust boundary. The screen scripts run only inside the exporter's sandbox; B6 loads renders with JavaScript disabled, and B7 loads static pages without their scripts.
 
 **Lane and tasks:** full lane, four tasks in this order. **Rating: high.** Section 7 rates as high a change of dependent contracts, and the `hx-` classes, their structure and values and the class map are such a contract (Lane): the screens, the exporter, `docs/design-system.md` and `packages/ui` depend on them. The draft at `cda102e` rated medium because two implementers could not edit one live artifact in isolation; that does not hold, since competitors work on downloaded copies and only the winner publishes. Plan rates each task; tasks 01–03 change the contract (its definition, the screens that show it, the class map and translation) and are expected to be rated high, task 04 medium.
 
-| Task | Title                                  | Covers                    | Who edits                                                                                                                                                                              |
-| ---- | -------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 01   | Design System artifact, version 31     | B1; criterion 1           | Competitors on downloaded copies (rule 16); the main session publishes the winner's files as `<ds31>`                                                                                  |
-| 02   | Screens artifact, new version          | B2, B5, B7; criteria 2–8  | As task 01, from a copy of `1795806652-dbb4` and `<ds31>`; mechanical edits by script over all 339 files are expected; the main session publishes the winner in the order of B2 step 6 |
-| 03   | Sync into the repository and class map | B3; criteria 9–11, 13, 14 | Competitors in temporary worktrees (rule 16); no Artifact tool, they get `<ds31>` from the main session                                                                                |
-| 04   | Documentation                          | B4; criteria 12–14        | One implementer on the standard tier (Opus 5.5) if Plan rates it medium                                                                                                                |
+| Task | Title                                  | Covers                    | Needs                                           | Who edits                                                                                                                                              |
+| ---- | -------------------------------------- | ------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 01   | Design System artifact, version 31     | B1; criterion 1           | —                                               | Competitors on downloaded copies (rule 16); the winner, given the Artifact tool for publishing only, publishes its files as `<ds31>`                   |
+| 02   | Sync into the repository and class map | B3; criteria 9–11, 13, 14 | `<ds31>`                                        | Competitors in temporary worktrees (rule 16); no Artifact tool, they get `<ds31>` from the main session                                                |
+| 03   | Screens artifact, new version          | B2, B5, B7; criteria 2–8  | `<ds31>`; the repository after task 02          | Competitors on copies of `1795806652-dbb4`; mechanical edits by script over all 339 files are expected; the winner publishes in the order of B2 step 6 |
+| 04   | Documentation                          | B4; criteria 12–14        | the version ids of `<ds31>` and `<screens-new>` | One implementer on the standard tier (Opus 5.5) if Plan rates it medium                                                                                |
 
-- After tasks 01 and 02, the main session reads the published artifact versions with the Artifact tool into folders outside the worktree and hands them to the verifiers as data. Competitors, verifiers and the workers of tasks 03 and 04 do not call the Artifact tool.
-- The verifiers of tasks 01 and 02 run the checks of B5–B7 and the audit scripts; the main session gives them `<checks>` and `<audit>`.
-- Commit messages of tasks 03 and 04 name `<ds31>`'s and `<screens-new>`'s version ids.
+- **Order and dependencies.** 01 → 02 → 03 → 04. Task 03 runs after task 02 because its checks use the repository: the exporter accepts only classes defined in the repository's `docs/design/bundle.css` and translates them with `classes.ts` (criterion 6), `computed.ts` loads `docs/design/bundle.css` (criterion 7), and `compare.py` reads the repository's `bundle.css` and class map (criterion 8). Before task 02, a dual class such as `st-seg hx-seg hx-menu` renders as `hx-seg hx-seg hx-menu` with `unknown class: hx-menu`. Task 03's competitors, its verifier and the checks of B2 step 6 therefore run with a checkout of the change's branch at the head of task 02.
+- After tasks 01 and 03, the main session downloads the published artifact versions with the Artifact tool into folders outside the worktree (as files, not into its context) and hands them to the verifiers as data. Apart from the two winners' publishing, competitors, verifiers and the workers of tasks 02 and 04 do not call the Artifact tool.
+- The verifiers of tasks 01 and 03 run the checks of B5–B7 and the audit scripts; the main session gives them `<checks>` and `<audit>`.
+- Commit messages of task 02 name `<ds31>`'s version id, those of tasks 03 (its task record) and 04 also `<screens-new>`'s.
 
-| Surface / provider            | Model / effort                                       | Status and evidence                                                                     | Access and isolation                                       |
-| ----------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Native Agent tool / Anthropic | Sonnet 5.5 (`sonnet`), Opus 5.5 (`opus`) / inherited | used in changes 028, 038 and 041; revalidated on resume                                 | fresh context per worker; no worker gets the Artifact tool |
-| Native Agent tool / Anthropic | Fable 5.2 (`fable`) / inherited                      | unavailable until 2026-12-01 (recorded 2026-11-29); revalidated when a deep role starts | as above                                                   |
+| Surface / provider            | Model / effort                                       | Status and evidence                                                                     | Access and isolation                                                                                            |
+| ----------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Native Agent tool / Anthropic | Sonnet 5.5 (`sonnet`), Opus 5.5 (`opus`) / inherited | used in changes 028, 038 and 041; revalidated on resume                                 | fresh context per worker; only the winners of tasks 01 and 03 get the Artifact tool, to publish their own files |
+| Native Agent tool / Anthropic | Fable 5.2 (`fable`) / inherited                      | unavailable until 2026-12-01 (recorded 2026-11-29); revalidated when a deep role starts | as above                                                                                                        |
 
 | Rule                           | Agreed value                                                                                                                                                                                                                                                                                                                                                                                                                   | Source          |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
@@ -717,7 +722,7 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
 
 **Risks and limitations:**
 
-- Size: task 02 rewrites the inline styles of about 20,600 elements and 7,070 device attributes in 339 live artboards. Criteria 6 and 7 guard against broken scripts and lost copy; criterion 8 compares the computed styles of every live artboard before and after (B7), but only of elements with text or an `aria-label`, and only in the state each artboard shows.
+- Size: task 03 rewrites the inline styles of about 20,600 elements and 7,070 device attributes in 339 live artboards. Criteria 6 and 7 guard against broken scripts and lost copy; criterion 8 compares the computed styles of every live artboard before and after (B7), but only of elements with text or an `aria-label`, and only in the state each artboard shows.
 - Between the batches of B2 step 6 the published Screens artifact mixes artboards on `ds/horst/` and on `ds/pulk/`; the batches are published one after the other without other work in between.
 - An artifact version cannot be withdrawn. Mistakes are fixed by a newer version or by the rollback of B2 step 6, and the task records list every version.
 - The `signup-*-avatar` artboards pick an accessory at random, so B7 compares them only partly (R1).
@@ -727,7 +732,7 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
 ## Cold spec challenge
 
 **Reviewer:** cold context, native Agent tool (the requested and effective model are recorded in `log.md`).
-**Verdict:** not ready at `cda102e`: 3 findings and 8 smaller points; all resolved in this revision; focused recheck pending.
+**Verdict:** not ready at `cda102e`: 3 findings and 8 smaller points; all resolved in `25fad47`.
 
 | #   | Finding                                                                                                                                                                                                                                 | Resolution                                                                                                                                                                                                                           |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -742,6 +747,19 @@ Two snapshots of `<screens>` taken one after the other differ only in the R1 art
 | 9   | Exact style strings in table U                                                                                                                                                                                                          | `check_u.py` compares normalised declaration sets (`exact`, `contains`)                                                                                                                                                              |
 | 10  | #34 now uses shadcn/ui and Tailwind with `bundle.css` as the reference                                                                                                                                                                  | Lane, decision 6 and Out of scope: the classes are the reference, not a 1:1 implementation                                                                                                                                           |
 | 11  | Branch review missing from the agreement                                                                                                                                                                                                | Rule 17 and the "Branch review" row                                                                                                                                                                                                  |
+
+### Focused recheck
+
+**Reviewer:** Opus 5.5, cold context (fallback for Fable 5.2, recorded in `log.md`).
+**Verdict:** not ready at `fa967cf`: the three earlier blocking items are fixed (the live diff finds planted changes and stays quiet on unchanged artboards; 8,607 / 133, 11,952 / 154 and 333 targets in 98 artboards reproduced); 2 new blocking items, 2 should-fix, 4 minor points and a publishing point; all resolved in this revision; second focused recheck pending.
+
+| #   | Finding                                                                                                                                                                                                                                                                                                                                                                    | Resolution                                                                                                                                                                                                                                                   |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| R1  | Blocking: task 02 (screens) had to pass criteria 6–8 before its first publish, but they depend on the repository sync: the exporter checks classes against the repository's `bundle.css` (version 30 until the sync), so `st-seg hx-seg hx-menu` rendered as `hx-seg hx-seg hx-menu` with `unknown class: hx-menu`; `computed.ts` and `compare.py` read the repository too | Tasks reordered: 01 Design System, 02 repository sync, 03 screens, 04 documentation; task 03 and its checks run on the branch at the head of task 02; "Order and dependencies" in the agreement; criteria 6–8 and B6 name the checkout                       |
+| R2  | Blocking: `computed.ts` did not exist                                                                                                                                                                                                                                                                                                                                      | Written in the scratchpad with `k.json` (K1–K45 as 100 checks); B6 describes its arguments, operations and output; self-test on the baseline renders (93 of 100 fail as expected) and on a sample stylesheet (pass, substitution, forced width); criterion 7 |
+| R3  | E5 missed `machines-{tablet,mobile}-remove` (36px row actions); I70's target is `hx-composer-send`                                                                                                                                                                                                                                                                         | E5 widened; I70 corrected                                                                                                                                                                                                                                    |
+| R4  | Minor: S1 covers 26 chat artboards; 43 shell heads and 46 chat panel heads use the local 12px; base `a25b236`; log row 9 malformed                                                                                                                                                                                                                                         | S1 26; P7 and B2 step 5 name both head groups and E3 covers all chat artboards; base, constitution and gates at `a25b236` (156 files plus the boundary check, 125 tests in 13 files); log row fixed and moved                                                |
+| R5  | Publishing: whoever publishes artifact files must have read them; 339 artboards are about 19.4 MB                                                                                                                                                                                                                                                                          | B2 step 6: the winner who wrote the files publishes them in batches after the checks pass; the main session reads the checker outputs and a sample per area and device, and downloads the published version as files                                         |
 
 ## Execution decisions
 
