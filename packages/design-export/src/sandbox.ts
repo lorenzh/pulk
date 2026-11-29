@@ -9,7 +9,7 @@ const timeoutMs = 10_000;
 const csp = "default-src 'none'; script-src 'unsafe-eval'";
 const page = `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}">`;
 
-export type SandboxResult = { json: string; log: string[] };
+export type SandboxResult = { json: string | undefined; log: string[] };
 
 type PageInput = { script: string; serializer: string };
 

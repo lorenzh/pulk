@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { serializeValues, valuesSchema } from "./serialize-values.ts";
+import {
+	parseValues,
+	serializeValues,
+	valuesSchema,
+} from "./serialize-values.ts";
 
 describe("serializeValues", () => {
 	test("turns a function into the marker {$fn: true}", () => {
@@ -28,4 +32,19 @@ describe("serializeValues", () => {
 			c: "s",
 		});
 	});
+});
+
+describe("parseValues", () => {
+	test("returns the values of a JSON object", () => {
+		expect(parseValues('{"a":1}')).toEqual({ a: 1 });
+	});
+
+	test.each([undefined, "undefined", "null", "[1]", "not json"])(
+		"throws one message for %p",
+		(json) => {
+			expect(() => parseValues(json)).toThrow(
+				"renderVals() did not return an object",
+			);
+		},
+	);
 });

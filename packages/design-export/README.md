@@ -58,15 +58,16 @@ bun packages/design-export/src/cli.ts <command> …
     or `[attr=value]`, for example `--select .hx-shell-main` or `--select main`.
 - `copy <rendered.html>` prints every visible text (text nodes, `aria-label`, `placeholder`,
   `title`, `alt`) in document order, without duplicates, as a Markdown table with the columns
-  English and German; the German cells stay empty.
+  English and German; the German cells stay empty. A numeric entity outside Unicode, such as
+  `&#99999999;`, stays as text.
 
 Every command prints its usage and exits 1 on an unknown command or a missing argument, and exits 1
 with a message that names the file and the cause on invalid input.
 
 `src/index.ts` exports the pure functions behind the commands: `tokensCss`, `parseTokens`,
 `parseHtml`, `formatHtml`, `readDcFile`, `expandTemplate`, `cleanMarkup`, `mapClasses`,
-`definedClasses`, `renderTemplate`, `serializeValues`, `valuesSchema`, `listCopy`, `copyTable`,
-`classMap` and `runScreenScript`.
+`definedClasses`, `renderTemplate`, `serializeValues`, `parseValues`, `valuesSchema`, `listCopy`,
+`copyTable`, `classMap` and `runScreenScript`.
 
 ### The class map
 

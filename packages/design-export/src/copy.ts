@@ -10,12 +10,18 @@ const named: Record<string, string> = {
 	nbsp: " ",
 };
 
+const maxCodePoint = 0x10ffff;
+
+// A numeric entity above the Unicode range stays as text, like an unknown named entity.
+const fromCode = (code: number, entity: string): string =>
+	code > maxCodePoint ? entity : String.fromCodePoint(code);
+
 const decode = (text: string): string =>
 	text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, body: string) => {
 		if (body.startsWith("#x") || body.startsWith("#X"))
-			return String.fromCodePoint(Number.parseInt(body.slice(2), 16));
+			return fromCode(Number.parseInt(body.slice(2), 16), entity);
 		if (body.startsWith("#"))
-			return String.fromCodePoint(Number.parseInt(body.slice(1), 10));
+			return fromCode(Number.parseInt(body.slice(1), 10), entity);
 		return named[body.toLowerCase()] ?? entity;
 	});
 
