@@ -2,8 +2,8 @@
 
 **Origin:** minor-lane request (issue #9, https://github.com/lorenzh/pulk/issues/9)
 **Path:** normal (minor lane, not fast) — documents only: three ADRs written in Specify, four document edits. Lane triage (constitution section 5): the change decides a distribution and release policy but builds none of it (out of scope of the issue), and it changes no pulk protocol message, pairing, approval or agent-process behaviour (how the hub learns a daemon's version is explicitly left to the protocol work), so the minor lane holds. Rule 14 applies in the other direction: this change is the ADR for the open point "How the daemon is distributed and updated" of `docs/architecture.md`.
-**Status:** approved, implementing
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K8 (`0405d18`)
 **Complexity:** low — three ADRs written in Specify and four small document edits; the main session rates it because the minor lane has no plan
 **Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** standard (Opus 5.5)
@@ -126,3 +126,61 @@ pulk has recorded decisions for its versioning, its changelog and release flow, 
 The verifier writes both verdicts, appends the log row, commits the changed files, this task file, `log.md`, `review.md` and `pr.md`, and delivers (one-task lane).
 
 - **Message:** `009-release-process task 01: Define the release process`
+
+## Verify log
+
+Attempt 1, 2026-11-29. Checked head `1510f1c` plus the uncommitted implementation; blobs `docs/architecture.md` `753af1e0d8f6`, `docs/tech-stack.md` `b2d7cd33a14c`, `docs/security.md` `ce94ba0d42bc`, `docs/README.md` `54b9bb0bc150`. BASE `0405d18` (`git merge-base HEAD origin/main`). `bun install --frozen-lockfile` ran first (no changes). Every row is the verifier's own run.
+
+| #   | Met | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --- | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | yes | The three files exist with the names of P1. `git diff d919d2a HEAD -- docs/adr` → 3 files, 3 insertions, 3 deletions, each `-proposed` / `+accepted` in `## Status`; the date stays 2026-11-29; the working tree does not touch them. Headings of each: Status, Date, Context, Decision, Consequences, Alternatives considered, the order of `0000-template.md`. `git grep -n '{{'` on the three → exit 1. managing-docs script `query -t adr` → 5 docs, among them 0001, 0002 and 0003; `-k changesets` → 0001; `-k "container image"` → 0002 and 0003; `-k nightly` → 0003. |
+| 2   | yes | `git grep -n "distributed and updated" docs/architecture.md` → exit 1. `## Distribution` is at line 191, after `## Data` (170) and before `## Open points` (195); two sentences, no image or binary name; links to 0001, 0002 and 0003 resolve. `git diff 0405d18 -- docs/architecture.md` → 4 added lines (section), 1 removed line (the open point); the other five open points unchanged.                                                                                                                                                                                  |
+| 3   | yes | `git diff 0405d18 -- docs/tech-stack.md` → 10 added lines, 0 removed: `### Releases` after "Code quality analysis", a table Choice, Purpose, Status with exactly the five rows of P4, each `planned`, each purpose ending with its ADR link. Frontmatter (lines 1 to 7) unchanged, 10 keywords.                                                                                                                                                                                                                                                                               |
+| 4   | yes | `git diff 0405d18 -- docs/security.md` → one added line at the end of the list under "Known limits and open points": `- Signing of release artifacts and the security of the update path of the daemon (future ADR).`, 0 removed.                                                                                                                                                                                                                                                                                                                                             |
+| 5   | yes | `git diff 0405d18 -- docs/README.md` → 3 added lines, 0 removed, one sub-item per ADR under the `adr/` entry in the style of the `0000-template.md` line; each link resolves.                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 6   | yes | `git grep -n -i windows -- docs/adr` → 0002:29 "Windows is not built. If Windows is needed, it gets an issue of its own." and 0002:46 (alternative "A Windows binary"). `git grep -n -E "v[0-9]+\.[0-9]+\.[0-9]+\|vX\.Y\.Z" -- docs/adr` → only `vX.Y.Z` (0001:27, 0001:33, 0003:29). `git grep -n "pulk-hub\|pulk-daemon" -- . ':!docs/adr' ':!docs/specs'` → exit 1.                                                                                                                                                                                                        |
+| 7   | yes | Links listed below, all resolve. `bun run fix` → "No fixes applied", `git diff` byte-equal before and after (`cmp`); `bun run check` exit 0 (118 files); `bunx lefthook run pre-push --force` exit 0 (typecheck, test: 54 pass across 8 files).                                                                                                                                                                                                                                                                                                                               |
+| 8   | yes | `git diff --name-status 0405d18` → `M docs/README.md`, `A` the three ADRs, `M docs/architecture.md`, `M docs/security.md`, `M docs/tech-stack.md`, plus `docs/specs/009-release-process/log.md` and `task.md`. Nothing else.                                                                                                                                                                                                                                                                                                                                                  |
+| 9   | yes | ADR 0001 states the facts with the date 2026-11-29. Re-read on 2026-11-29: registry `@changesets/cli` → created 2019-05-06, first version 1.0.0 on 2019-05-06, latest 3.1.0 on 2026-11-27, license MIT; downloads API `point/2026-11-22:2026-11-28` → 8,437,340 (also `last-week`, same window); `gh api '/advisories?ecosystem=npm&affects=@changesets/cli&severity=high'` → 0, `severity=critical` → 0 (no severity filter: 0). No difference to the ADR.                                                                                                                   |
+
+Relative links of the changed and new Markdown files (target checked with `test -e` from the file's folder; all resolve):
+
+- `docs/architecture.md` (new section): `adr/0001-one-semver-version-and-changesets.md`, `adr/0002-hub-image-and-daemon-binary.md`, `adr/0003-nightly-build-of-main.md`; the 2 other relative links of the file also resolve.
+- `docs/tech-stack.md` (new section): `adr/0001-one-semver-version-and-changesets.md` (twice), `adr/0002-hub-image-and-daemon-binary.md` (twice), `adr/0003-nightly-build-of-main.md`; the 3 other relative links of the file also resolve.
+- `docs/README.md` (new lines): `adr/0001-one-semver-version-and-changesets.md`, `adr/0002-hub-image-and-daemon-binary.md`, `adr/0003-nightly-build-of-main.md`; the 18 other relative links of the file also resolve.
+- `docs/security.md`: no new link; its 2 relative links resolve.
+- `docs/adr/0001-one-semver-version-and-changesets.md`: `0003-nightly-build-of-main.md`, `0002-hub-image-and-daemon-binary.md`.
+- `docs/adr/0002-hub-image-and-daemon-binary.md`: `0001-one-semver-version-and-changesets.md`.
+- `docs/adr/0003-nightly-build-of-main.md`: `0001-one-semver-version-and-changesets.md`, `0002-hub-image-and-daemon-binary.md`.
+- `docs/specs/009-release-process/task.md`: `review.md` (resolves once the report is saved); `log.md` and `review.md`: no relative link; `pr.md` uses absolute links.
+
+Verifier corrections: none.
+
+Privacy: `git diff 0405d18` has no `/home/`, `/root/`, `/tmp/`, `/Users/` or email address (grep exit 1).
+
+**Verifier:** requested `opus` (native Agent tool, Anthropic, inherited effort); effective Opus 5.5 (`claude-opus-5-5`), self-reported
+**Verdict:** met (criteria 1–9)
+
+## Task review
+
+| #   | Question                               | Answer | Evidence                                                                                                                                                                                          |
+| --- | -------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Rules in force obeyed?                 | yes    | §3.5 check exit 0, `fix` idempotent; §3.7 hooks run at commit; §3.18 frontmatter of the four documents unchanged and the ADRs found by the managing-docs script; ADR README: the ADRs not touched |
+| 2   | Stayed inside the surface?             | yes    | criterion 8; `CLAUDE.md`, constitution, workflows, `package.json` and lockfile unchanged                                                                                                          |
+| 3   | Work finished?                         | yes    | criteria 1–9 met; P7 and P8 need no action in this task                                                                                                                                           |
+| 4   | Diff legible without author reasoning? | yes    | each hunk maps to P3, P4, P5 or P6; the sentences are the ones the contract names                                                                                                                 |
+
+**Verdict:** clean. One can-fix finding on the accepted ADR 0003 for the owner, which does not block; full report in [review.md](review.md).
+
+## Outcome
+
+**Status:** done
+**Verify attempts:** 1 / 3
+**Verdict:** clean (review verdict `approve with suggestions`: 0 needs fix, 0 should fix, 1 can fix in accepted ADR 0003, for the owner)
+**Checked state:** head `1510f1c` plus the implementation (blobs in the Verify log), no correction; committed as the task commit
+**Head gates:** `bun run check` exit 0; pre-push exit 0 (typecheck, 54 tests); `bun audit` exit 0
+**CI:** not available for the draft (runs skipped by K7); observed by delivery after ready
+
+## Execution decisions
+
+- E1: `origin/main` moved to `0e5a3d9` (PRs #42 and #43) after the branch started. The branch is a draft, so the verifier merged `main` into it with a normal merge after the task commit; the two sides share no file.

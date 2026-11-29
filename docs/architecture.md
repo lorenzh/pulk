@@ -188,11 +188,14 @@ through the repository interface.
 
 Migrations only move forward and run automatically when the hub starts.
 
+## Distribution
+
+The hub ships as a container image and the daemon as a single binary, and both carry one product version ([ADR 0001](adr/0001-one-semver-version-and-changesets.md), [ADR 0002](adr/0002-hub-image-and-daemon-binary.md)). Every new state of `main` also produces a nightly build ([ADR 0003](adr/0003-nightly-build-of-main.md)).
+
 ## Open points
 
 Each point is decided in a future ADR.
 
-- How the daemon is distributed and updated (future ADR).
 - Multi-user roles (future ADR).
 - Retention of chat history (future ADR).
 - What happens to a pending approval and a running agent while the hub is unreachable (future
