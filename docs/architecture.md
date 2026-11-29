@@ -58,7 +58,7 @@ logic, or receive raw ACP messages.
 ### `apps/web`
 
 Responsibility: the React single-page app, as the composition root of the web UI. It passes the
-`*-ui` modules to `composeWeb` of `packages/web-kit` and holds no domain logic.
+`*-ui` modules to `composeWeb` of `packages/web-kit` and holds no domain logic. The English and German texts of the web UI are compiled by Paraglide JS; each workspace that renders text keeps its own messages ([ADR 0006](adr/0006-ui-texts-with-paraglide.md)).
 
 Must not: talk to anything other than the hub, import `packages/protocol`, `packages/db`,
 `packages/acp` or `packages/hub-kit`, import a `-core` or `-api` package, or hold domain logic.
@@ -398,6 +398,5 @@ Each point is decided in a future ADR.
 - What happens to an event when the hub stops between the commit and the listener (future ADR);
   proposed default: an outbox row written in the same SQLite transaction as the change.
 - Which protocol versions a hub accepts from older daemons (future ADR).
-- Which library carries the UI texts in German and English (future ADR).
 - Sheriff, a tool that checks module boundaries from a configuration file, for boundaries inside
   a workspace, once it supports TypeScript 7 (future ADR).

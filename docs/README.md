@@ -32,6 +32,8 @@ A document with the line `Status: target state` describes what will be built, no
   - [adr/0003-nightly-build-of-main.md](adr/0003-nightly-build-of-main.md): the nightly build of every new state of `main`.
   - [adr/0004-check-boundaries-with-a-script.md](adr/0004-check-boundaries-with-a-script.md): the script that checks relative imports and workspace dependencies against the import matrix, in place of a Biome path rule.
   - [adr/0005-cut-workspaces-by-domain.md](adr/0005-cut-workspaces-by-domain.md): the hub and web libraries cut by domain into `<domain>-core`, `<domain>-api` and `<domain>-ui` packages around a layered kernel, with the apps as composition roots and the daemon as one app.
+  - [adr/0006-ui-texts-with-paraglide.md](adr/0006-ui-texts-with-paraglide.md): the English and German texts of the web UI with Paraglide JS, compiled before the typecheck, messages per workspace.
+  - [adr/0007-web-ui-with-bun-and-react-router.md](adr/0007-web-ui-with-bun-and-react-router.md): the web UI bundled by Bun with React Router, an own component catalog instead of Storybook, no Vite.
 - [templates/](templates/): the templates.
   - [templates/package-readme.md](templates/package-readme.md): the template for the README of a workspace.
 - [specs/](specs/): the specs of changes.
