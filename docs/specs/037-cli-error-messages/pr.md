@@ -13,17 +13,37 @@ Closes #37
 
 ## Status
 
-Draft: the contract waits for Spec approval by Lorenz Hilpert. Nothing outside the change folder has changed yet.
+Delivered and marked ready after the local gates and the review (constitution K7). The contract was approved by Lorenz Hilpert on 2026-11-29 at `c977eb6`. CI runs now; the job `ci` must be green before the merge.
 
 - Contract: [docs/specs/037-cli-error-messages/task.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/037-cli-error-messages/task.md#minor-lane-approval-contract)
+- Review: [docs/specs/037-cli-error-messages/review.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/037-cli-error-messages/review.md)
 - Log: [docs/specs/037-cli-error-messages/log.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/037-cli-error-messages/log.md)
 
-## Checks so far
+## What changes
 
-- Cold spec challenge (Opus 5.5): not-ready at `be82e1d`. Blocking: Bun's read error names the path itself, so "the path once" could not pass. Resolved: P3 reports the error code instead of Bun's message.
-- Focused recheck at `9317b20` (Opus 5.5): ready; P3 tried on a scratch copy gave the exact expected message.
-- Baseline at `a4d4611`: check, typecheck, 44 tests and pre-push pass.
-- Cross-family rule not met: every worker is an Anthropic model, in separate contexts.
+- `src/serialize-values.ts`: `parseValues` turns the sandbox result into values or throws `renderVals() did not return an object`; exported from `src/index.ts`. `SandboxResult.json` is `string | undefined`.
+- `src/cli.ts`: `render` uses `parseValues`; `readInput` reports `<path>: cannot read (<code>)`; `tokens-css` reads before its `try`, so every error names the path once.
+- `src/copy.ts`: numeric entities above `0x10FFFF` stay as text.
+- Tests: `parseValues` and entity cases, and the new `src/cli.test.ts`, which runs the CLI without a browser (54 tests in total).
+- `README.md`: the `copy` item and the export list.
+
+## Tasks
+
+Task 01: done in attempt 1 of 3 (commit `05afb80`), verified by a separate verifier with its own commands.
+
+- Criteria 1–3: the error cases and the regression guard; the verifier also tried hex/decimal edges, `0x10FFFF`, Infinity, `EISDIR`.
+- Criterion 4: the new tests run against the base in a scratch worktree failed as expected.
+- Criteria 5–7: only the allowed files; check, typecheck, tests, pre-push green; README true.
+- The verifier moved the test cleanup to `afterAll` and rewrapped one README line.
+
+## Review
+
+Branch review cycle 1 of 3: **approve with suggestions**, 2 can-fix findings collected in #41: the test temp directory is still created at load time, so a filtered run leaves one empty directory; the `tokens-css --out` write error names the input path (as before 037). The reviewer also ran `render` in the real sandbox: `undefined` and `null` now give the new message. Cross-family rule not met: implementer Sonnet 5.5 (route), verifier and reviewer Opus 5.5, in separate contexts.
+
+- Head gates: `bun run check`, `bun run typecheck`, `bun test` (54 pass), `bunx lefthook run pre-push --force` and `bun audit`, all exit 0.
+- Cold spec challenge (Opus 5.5): not-ready at `be82e1d`, resolved; focused recheck at `9317b20`: ready.
+
+Note for the merge: the head CI tests is the delivery commit with the review records; no further commit follows.
 
 ## Execution decisions
 
