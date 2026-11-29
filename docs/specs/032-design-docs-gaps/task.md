@@ -30,12 +30,12 @@ A reader finds the exact format of `docs/design/tokens.css` without reading `doc
    - `packages/design-export/README.md` (lines 44–47) says `tokens-css` writes "in the format of proposal P1 of change 026" and summarises it in one line.
    - The exact format exists only in `docs/specs/026-design-system-docs/task.md`, proposal P1 (c).
    - `bun packages/design-export/src/cli.ts tokens-css docs/design/tokens.json | cmp - docs/design/tokens.css` passes, so the generator and the committed file agree with P1 (c).
-2. **Screens example.** `docs/screens/README.md` lists six elements of a state section (lines 46–51): **Artifact version**, **Issue**, **What shows**, **Transitions**, **Copy**, **Markup**. The example (lines 56–75) has the first four as labelled bullets, then the copy table and the `html` block without the labels **Copy:** and **Markup:**.
+2. **Screens example.** `docs/screens/README.md` lists six elements of a state section (lines 45–50): **Artifact version**, **Issue**, **What shows**, **Transitions**, **Copy**, **Markup**. The example (lines 56–75) has the first four as labelled bullets, then the copy table and the `html` block without the labels **Copy:** and **Markup:**.
 
 ## In one minute
 
 - Zwei Lücken aus dem Review von 026 (#32):
-  - Das genaue Format von `docs/design/tokens.css` steht bisher nur in den Änderungsunterlagen von 026. Es kommt in die README von `@pulk/design-export`, dem Werkzeug, das die Datei erzeugt, und `docs/design-system.md` verweist dorthin.
+  - Das genaue Format von `docs/design/tokens.css` steht bisher nur in den Änderungsunterlagen von 026. Es kommt in die README von `@pulk/design-export`, dem Werkzeug, das die Datei erzeugt, und `docs/design-system.md` verweist an zwei Stellen dorthin (Schritt 2 von „Changing the design“ und die Dateiliste).
   - Das Beispiel in `docs/screens/README.md` bekommt die Labels **Copy:** und **Markup:**, die die Formatliste in derselben Datei verlangt.
 - Nur Text; kein Code, keine Ausgabe ändert sich.
 
@@ -54,7 +54,7 @@ A reader finds the exact format of `docs/design/tokens.css` without reading `doc
 | #   | Proposal                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | P1  | `packages/design-export/README.md`, the `tokens-css` item: replace "in the format of proposal P1 of change 026" and the one-line summary by the exact format of 026 P1 (c), as a nested list: encoding and whitespace, the header line, the three blocks with their selectors and the order of their entries, raw values with decoded JSON escapes, and the first lines as an example. Keep the sentences about `--out` and invalid input. |
-| P2  | `docs/design-system.md`, "Changing the design", step 2: add one sentence that the format of `tokens.css` is described in the README of `@pulk/design-export`, with a relative link to `../packages/design-export/README.md`.                                                                                                                                                                                                               |
+| P2  | `docs/design-system.md`, "Changing the design", step 2: add one sentence that the format of `tokens.css` is described in the README of `@pulk/design-export`, with a relative link to `../packages/design-export/README.md`, and in the file list (line 20) so that both places point to the README.                                                                                                                                       |
 | P3  | `docs/screens/README.md`, the example: put `- **Copy:**` before the table and `- **Markup:**` before the `html` block, so that the example shows all six elements in the order of the list. The table and block stay as they are, indented as Markdown needs under a list item.                                                                                                                                                            |
 
 **Open questions:** None.
@@ -77,7 +77,7 @@ A reader finds the exact format of `docs/design/tokens.css` without reading `doc
   - The agent does not merge unless the owner asks.
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
-**Cold spec verdict:** pending.
+**Cold spec verdict:** ready at `1019352` (requested Opus 5.5, effective Opus 5.5); no blocking findings; N1–N5 worked in (line numbers, criterion 2 wording, criterion 1 checklist with `cmp`, decision on the code comment, second link).
 **Gate state:** pending
 **Presented version:** pending
 **Publication evidence:** pending
@@ -85,7 +85,7 @@ A reader finds the exact format of `docs/design/tokens.css` without reading `doc
 
 ## Execution decisions
 
-None yet.
+1. The code comment at `packages/design-export/src/tokens-css.ts:38` ("defined in proposal P1 of change 026") stays as is. The task is documentation only, and that comment is for developers reading the change records; it is not a finding.
 
 # Context packet
 
@@ -116,10 +116,18 @@ None yet.
 `BASE` is `$(git merge-base HEAD origin/main)`.
 
 1. `tokens.css` format:
-   - `packages/design-export/README.md` states every point of 026 P1 (c) except the last sentence about the script; each point agrees with `docs/design/tokens.css` and `src/tokens-css.ts` (checked line by line);
+   - `packages/design-export/README.md` states every point of 026 P1 (c) except the last sentence about the script, and each point agrees with `docs/design/tokens.css` and `src/tokens-css.ts`. Checklist:
+     - encoding and whitespace: UTF-8, `\n` line ends, two-space indent, one blank line between blocks, one final newline, no trailing spaces;
+     - the header line;
+     - the three selectors;
+     - colors, then shadows, in blocks 1 and 2;
+     - spacing, radius (first `--radius: 0.5rem;`), then `--font-sans` and `--font-mono` in block 3;
+     - raw values with decoded JSON escapes;
+     - the first lines as an example;
+   - `bun packages/design-export/src/cli.ts tokens-css docs/design/tokens.json | cmp - docs/design/tokens.css` exits 0, as evidence that the generator still writes that format;
    - `grep -n "proposal P1" packages/design-export/README.md` finds nothing;
    - `docs/design-system.md`, step 2 of "Changing the design", links to the README, and the link resolves.
-2. `docs/screens/README.md`: the example contains `**Artifact version:**`, `**Issue:**`, `**What shows:**`, `**Transitions:**`, `**Copy:**` and `**Markup:**` in this order, and the table and the `html` block still render inside the outer `markdown` fence (four backticks).
+2. `docs/screens/README.md`: the example contains the six labels `**Artifact version:**`, `**Issue:**`, `**What shows:**`, `**Transitions:**`, `**Copy:**` and `**Markup:**` in this order. The table rows and the `html` fence lines are indented two spaces under `- **Copy:**` and `- **Markup:**`, with a blank line after each label. The outer fence still opens with four backticks and `markdown` and closes with four backticks. Checkable with `sed -n '/^````markdown/,/^````$/p' docs/screens/README.md`.
 3. `git diff -w BASE --stat -- . ':!docs/specs/032-design-docs-gaps'` lists only the three files; their frontmatter is unchanged (`git diff BASE` shows no change in the first `---` block of each); `git status --porcelain` shows no untracked file outside the change folder.
 4. `bun run fix` leaves `git diff` unchanged; `bun run check`, `bun run typecheck` and `bun test` exit 0.
 5. After the PR is marked ready (K7), the job `ci` of its head commit is `success`; observed by delivery.
