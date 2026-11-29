@@ -17,7 +17,8 @@ A local copy of the Design System artifact at version 30 becomes version 31 as B
 ## Execution decisions
 
 - E2 (plan): the artifact's text stays German, like every guide and usage note of version 30; write the content the spec gives in English in German. The `heading` sample stays "Maschinen".
-- E4 (plan): you hold the Artifact tool from the start. **Do not call it** until the main session sends you a message that says "publish". A call before that makes your entry unusable.
+- E4 (owner decision, 2026-11-29): you hold the Artifact tool from the start. **Do not call it** until the main session sends you a message that says "publish". A call before that makes your entry unusable. Only the winner publishes. If the winner cannot be resumed, a fresh publisher applies its `git diff base` to a fresh copy of `base` and goes on only with a byte-identical result.
+- E15 (owner decision, 2026-11-29): that fresh publisher reads the winner's `git diff base` in full and `<verify>/01/pre.txt`, which must be green, before it publishes.
 - E12, E13 (plan): `<work>` is a git repository whose first commit is tagged `base` (the unchanged version 30). Commit your work there; the judge sees `git diff base` as an anonymous packet. If you win, the judge's fix review comes back to you: fix each finding in a new commit (no amend, no rebase).
 - E14 (plan): before you publish you call `list` (files) and `read` on the artifact and compare the listing with `base`.
 - E7 (plan): "new" classes are the 73 lines of `<checks>/new-classes.txt`.
@@ -168,7 +169,7 @@ None: the artifact has no repository gate. `bun run check`, `bun run typecheck` 
 Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 
 - Two cold competitors, byte-identical packet, each its own git folder (`<work-01-A>`, `<work-01-B>`, made from `<ds30>` with the tag `base`). Each commits its work and reports: changed files, the outputs of criteria 1–5 and 8, READ notes for 6–7, every judgement call (wording, German terms, rule order), and any row of B1 it could not place.
-- The main session checks with `Artifact list` that the Design System artifact still shows version 30's last update, runs criteria 1–8 on both entries into private `checks.txt` files, and exports one anonymous packet per entry with `blind-packet.mjs <entry> base <checks.txt> <deny.txt> <packet> --no-builtin-patterns`.
+- The main session checks with `Artifact list` that the Design System artifact still shows version 30's last update, runs criteria 1–8 on both entries into private `checks.txt` files, and exports one anonymous packet per entry with `blind-packet.mjs <entry> base <checks.txt> <deny.txt> <packet> --no-builtin-patterns`; if it exits non-zero, with the Node-less export of plan "Competitions" step 4 (E16). The judge's folder also holds the spec ranges of "Spec text" as files (E3).
 - The judge (cold, deep) scores A and B with the skill's table (acceptance criteria, correctness/tests, project standards, quality; 1–5 with evidence), names the winner, and writes one fix review for the winner that names the loser's strengths to adopt. The loser is deleted. The winner fixes each finding in a new commit; the same judge re-reviews and answers APPROVE or BLOCK. Review and re-review: `competition-01.md`.
 
 ## Publishing (winner only, after the main session's "publish")
@@ -178,6 +179,7 @@ Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 3. One publish: `url` as above, `root` your folder, `files` mapping each changed or new path (as the listing spells it, for example `project/components/bundle.css`) to your file. No other path, no `force`, no `icon`, no `capabilities`.
 4. Report the new version id and the version number the tool reports.
 5. Rollback (only when the main session asks): publish the same paths from your `base` commit (`git -C <work> archive base project | tar -x -C <v>/rollback`, byte-equal to `<ds30>`) and `null` for the six files of the three new folders.
+6. Fallback (E4, E15; done by the fresh publisher, not by you): `mkdir <fresh> && git -C <winner> archive base | tar -x -C <fresh> && git -C <winner> diff --binary base | (cd <fresh> && git apply)`, then `diff -r <fresh>/project <winner>/project` prints nothing; it reads the winner's `git diff base` in full and `<verify>/01/pre.txt` (criteria 1–8 green), then does steps 2–4.
 
 ## On success
 

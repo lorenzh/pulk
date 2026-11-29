@@ -16,8 +16,9 @@ A local copy of the Screens artifact at `1795806652-dbb4` becomes the new versio
 
 ## Execution decisions
 
-- E4 (plan): you hold the Artifact tool from the start. **Do not call it** until the main session sends you a message that says "publish". A call before that makes your entry unusable.
-- E11 (owner decision, 2026-11-29): if you cannot be resumed after the verdict, a fresh worker re-runs your `tools/apply` on `base`; only when the result is byte-identical to your copy does it read the files and publish them. Your scripts must therefore need nothing but the arguments below.
+- E4 (owner decision, 2026-11-29): you hold the Artifact tool from the start. **Do not call it** until the main session sends you a message that says "publish". A call before that makes your entry unusable. Only the winner publishes.
+- E11 (owner decision, 2026-11-29): if you cannot be resumed after the verdict, a fresh worker re-runs your `tools/apply` on `base`; only when the result is byte-identical to your copy does it read and publish the files. Your scripts must therefore need nothing but the arguments below.
+- E15 (owner decision, 2026-11-29): that fresh worker reads your `tools/` scripts in full and the 24 sample diffs of plan E6; every checker output of criteria 1–9 must be green; then it publishes.
 - E12, E13 (plan): `<work>` is a git repository whose first commit is tagged `base` (the unchanged `<snapshot>`). Commit your work there; the judge sees `git diff base` as an anonymous packet. If you win, the judge's fix review comes back to you: fix each finding in a new commit (no amend, no rebase), as a script change.
 - E14 (plan): before your first publish you call `list` (files) and `read` on the artifact and compare the listing with `base`.
 - E5 (plan): every edit is made by scripts in `<work>/tools/`. `tools/apply <project> <ds31> <repo>` turns a fresh copy of `base` (`<snapshot>/project`) into your `<work>/project` byte for byte. Hand edits are not allowed; a special case is a rule in a script. `tools/table-i.tsv` accounts for every row of table I (criterion 2).
@@ -189,7 +190,7 @@ done > "$R/exit.txt"
 Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 
 - Two cold competitors, byte-identical packet, each its own git folder (`<work-03-A>`, `<work-03-B>`, made from `<snapshot>` with the tag `base`), sharing `<repo>` read only. Each commits its work and reports: the scripts in `tools/` and what each does in which order; the outputs of criteria 1–9 (summary lines, plus the `--unclassed` patterns and the non-`same` entries of criterion 8); the substitutions of criterion 7; every judgement call; every "open: Spec approver" item.
-- The main session checks with `Artifact list` that the Screens artifact still shows `1795806652-dbb4`'s last update, runs criteria 1–9 on both entries into private `checks.txt` files, and exports one packet per entry with `blind-packet.mjs <entry> base <checks.txt> <deny.txt> <packet> --no-builtin-patterns`.
+- The main session checks with `Artifact list` that the Screens artifact still shows `1795806652-dbb4`'s last update, runs criteria 1–9 on both entries into private `checks.txt` files, and exports one packet per entry with the skill's Node-less export (plan "Competitions" step 4, E16), because the diff is far above the 1 MB that `blind-packet.mjs` can read. The judge's folder also holds the spec ranges of "Spec text" as files (E3).
 - The judge (cold, deep) reads both packets (above all `tools/`, `table-i.tsv` and the diffs of the 24 sample artboards of plan E6) and, where the packet's evidence is not enough, runs read-only commands on two anonymised copies without `.git`. It scores A and B with the skill's table (acceptance criteria, correctness/tests, project standards, quality; 1–5 with evidence; risk of dual classes and local-rule edits that B7 sees only partly under quality), names the winner and writes one fix review that names the loser's strengths to adopt. The loser is deleted.
 - The winner fixes each finding in a new commit (a script change, re-run of `tools/apply`); the same judge re-reviews a fresh packet: APPROVE or BLOCK. Review and re-review: `competition-03.md`.
 
@@ -204,7 +205,7 @@ Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
    - P4: after `grep -l 'ds/horst' "$P"/*.dc.html` prints nothing: the three `ds/horst/` paths set to `null`.
      A failed publish is retried up to 3 times; then stop and report.
 4. Rollback (only when the main session asks): publish the files of your `base` commit (`git -C <work> archive base project | tar -x -C <v>/rollback`, byte-equal to `<snapshot>`): `ds/horst/` first, then the P2 and P3 artboards, then the `ds/pulk/` paths set to `null`.
-5. Fallback (E11, owner decision): if the main session cannot resume you, a fresh worker re-runs `tools/apply` as in criterion 9 into its own folder; only when `diff -r` against your `<work>/project` prints nothing does it read those files, list and read the artifact as in step 2, and publish them as in step 3.
+5. Fallback (E11, E15, owner decisions): if the main session cannot resume you, a fresh worker re-runs `tools/apply` as in criterion 9 into its own folder; only when `diff -r` against your `<work>/project` prints nothing does it read your `tools/` scripts in full and the 24 sample diffs (plan E6), confirm that every checker output of criteria 1–9 in `<verify>/03/` is green, list and read the artifact as in step 2, and publish as in step 3.
 
 ## On success
 
