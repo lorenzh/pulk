@@ -72,3 +72,87 @@ Cross-family rule NOT MET (Anthropic only).
 ### VERDICT: APPROVE
 
 approve
+
+## Branch review, cycle 1
+
+Reviewed commit: `763829a9d419a52406b6629e9d8f0ed1d91a3b22` (`ccr-9773bbea-czu6mt`, 2026-11-29)
+Base (merge-base): `0405d18eaeff5aa7b8e9a96f796488e94d6a0eec`
+CI run belongs to: `763829a9d419a52406b6629e9d8f0ed1d91a3b22` SAME; CI and Audit are `skipped` there (draft pull request, K7). CI has not run on this commit.
+
+Lane: one task (minor). Cold branch reviewer of constitution rule 17, skill `lorenzh:reviewing-changes`; wrote none of the change.
+
+settings: small-diff=50/3 (default)
+settings: ci-local-minutes=15 (default)
+settings: comparable-places=3 (default)
+settings: reviewer-router=ask (default)
+
+### One Minute
+
+**approve with suggestions.** Both findings of issue #41 are fixed: `cli.test.ts` creates its temp directory in `beforeAll`, so filtered runs leave nothing behind, and an unwritable `--out` prints `error: <out>: cannot write (<code>)` once for `tokens-css` and `render`. Red at BASE and green at head reproduced. No finding; the suggestion status comes only from criterion 6, which cannot be checked before ready.
+
+- Findings: 0 needs fix · 0 should fix · 0 can fix · 0 legacy
+- CI: GitHub Actions at `763829a`: CI `skipped` (job `ci` skipped), Audit `skipped` (draft, K7); local gates green
+- Rules read: `CLAUDE.md`, the contract `docs/specs/041-cli-test-cleanup/task.md` (rules in force 3.5, 3.7, 3.9, 3.19), issue #41, `packages/design-export/README.md`
+- Security: no trust boundary touched; no local path, email or name added outside `docs/specs`
+- Criteria: 5 of 6 [OK]; criterion 6 [NOT-CHECKABLE] before ready
+- Reviewed by: Opus 5.5 (`claude-opus-5-5`, self-reported), cold branch reviewer
+- Not checked: criterion 6 (CI after ready)
+
+### CI result
+
+Source: `gh run list --commit 763829a9d419a52406b6629e9d8f0ed1d91a3b22` → run 46245920996 CI `completed/skipped` (job `ci` skipped), run 46245921065 Audit `completed/skipped`. Local gates at the clean working tree, equal to head:
+
+| Gate                                 | Result | Output                                                   |
+| ------------------------------------ | ------ | -------------------------------------------------------- |
+| `bun run check`                      | [OK]   | exit 0, "Checked 117 files … No fixes applied"           |
+| `bun run typecheck`                  | [OK]   | exit 0, `tsc --noEmit`                                   |
+| `bun test`                           | [OK]   | exit 0, 55 pass, 0 fail, 100 % functions, 99.39 % lines  |
+| `bunx lefthook run pre-push --force` | [OK]   | exit 0, typecheck and test passed                        |
+| `bun audit`                          | [OK]   | exit 0, "No vulnerabilities found (checked 50 packages)" |
+
+No `design-export-cli-*` directory before or after the gates.
+
+### Acceptance criteria
+
+| #   | Criterion (short form; verbatim in task.md)                               | Status          | Evidence                                                                                                                                                                                                                                                                                  |
+| --- | ------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Filtered and plain `bun test` leave no `design-export-cli-*`; red at BASE | [OK]            | cleaned before each run; head: `-t parseValues` 0 left, `cli.test.ts -t zzz` 0, `cli.test.ts` 0, plain `bun test` 0; scratch worktree at BASE: `-t parseValues` 1, `-t zzz` 1                                                                                                             |
+| 2   | Unwritable `--out`: exit 1, `error: <out>: cannot write (ENOENT)\n`       | [OK]            | head test file in the BASE worktree: 3 pass 1 fail (input prefix plus Bun's message); at head 4 pass; by hand exit 1, `od -c` ends `cannot write (ENOENT)\n`; `render` run in the real sandbox: `error: <scratch>/nodir/x.html: cannot write (ENOENT)`, exit 1; writable `--out` → exit 0 |
+| 3   | Only allowed files                                                        | [OK]            | `git diff --name-only BASE HEAD -- . ':!docs/specs/041-cli-test-cleanup'` → `README.md`, `src/cli.test.ts`, `src/cli.ts`; `git status --porcelain` empty                                                                                                                                  |
+| 4   | Gates                                                                     | [OK]            | see CI result                                                                                                                                                                                                                                                                             |
+| 5   | README error sentence true for `--out` write errors                       | [OK]            | sentence holds for `tokens-css` and `render` (criterion 2); `copy` has no `--out` (`unexpected argument`)                                                                                                                                                                                 |
+| 6   | `ci` success after ready                                                  | [NOT-CHECKABLE] | the pull request is a draft; CI runs after ready (K7)                                                                                                                                                                                                                                     |
+
+### Findings
+
+None.
+
+### Checked
+
+- Other messages and outputs, head against BASE: `tokens-css` without `--out` is `cmp`-equal to `docs/design/tokens.css` at both; a writable `--out` writes a file `cmp`-equal to it; invalid input with an unwritable `--out` still reports the input error first, exit 1; non-JSON input keeps `<file>: JSON Parse error: …`; `--out` without a value keeps `unexpected argument --out`.
+- `--out` naming a directory: head `error: <dir>: cannot write (EISDIR)`; BASE `error: docs/design/tokens.json: EISDIR: …`.
+- Missed cases of #41: `writeFileSync` has one caller (`write`); `runCopy` writes to standard output only; `mkdtempSync` occurs only in `cli.test.ts`.
+- Rule 19: the one new test serves criterion 2 through the CLI and checks exit code and exact stderr; no browser starts; no test for P1 (decision 3).
+- README: the Tests section names no temp directory; no other sentence states the write error.
+- Privacy: `git diff BASE HEAD -- . ':!docs/specs'` has no `/home/`, `/root/`, `/tmp/`, `/Users/` or email (grep exit 1).
+- 2 suspicions without proof discarded.
+
+### Not checked
+
+- Criterion 6: CI runs only after the pull request is marked ready (K7).
+
+### Models and effort
+
+| Role                 | Model (runtime-verified)                    | Effort    | Family    |
+| -------------------- | ------------------------------------------- | --------- | --------- |
+| Cold branch reviewer | Opus 5.5 (`claude-opus-5-5`, self-reported) | inherited | Anthropic |
+
+Cross-family rule NOT MET: author and reviewer are both Anthropic models.
+Round 1 · Base `0405d18eaeff5aa7b8e9a96f796488e94d6a0eec`
+
+### VERDICT: APPROVE WITH SUGGESTIONS
+
+Blocking: none
+Next: Merge allowed after ready and a green `ci`. No can-fix finding; criterion 6 is the only open item.
+
+approve with suggestions

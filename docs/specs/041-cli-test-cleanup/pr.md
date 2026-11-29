@@ -11,16 +11,34 @@ Closes #41
 
 ## Status
 
-Draft: the contract waits for Spec approval by Lorenz Hilpert. Nothing outside the change folder has changed yet.
+Delivered and marked ready after the local gates and the review (constitution K7). The contract was approved by Lorenz Hilpert on 2026-11-29 at `5fa3384`. CI runs now; the job `ci` must be green before the merge.
 
 - Contract: [docs/specs/041-cli-test-cleanup/task.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/041-cli-test-cleanup/task.md#minor-lane-approval-contract)
+- Review: [docs/specs/041-cli-test-cleanup/review.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/041-cli-test-cleanup/review.md)
 - Log: [docs/specs/041-cli-test-cleanup/log.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/041-cli-test-cleanup/log.md)
 
-## Checks so far
+## What changes
 
-- Cold spec challenge (Opus 5.5): ready at `5bb8399`. It reproduced both findings and Bun's hook behaviour under `-t`, and tried P1 and P2 on a scratch copy. Five non-blocking notes worked in.
-- Baseline at `0405d18`: check, typecheck, 54 tests and pre-push pass.
-- Cross-family rule not met: every worker is an Anthropic model, in separate contexts.
+- `src/cli.test.ts`: the temp directory is created in `beforeAll`, so a filtered run leaves nothing behind; a new test for the `--out` write error.
+- `src/cli.ts`: `write` reports `<out>: cannot write (<code>)`; `tokens-css` writes after its `try`, so the error no longer carries the input path. `render` gets the same message.
+- `README.md`: the error sentence names write errors of `--out`.
+
+## Tasks
+
+Task 01: done in attempt 1 of 3 (commit `763829a`), verified by a separate verifier with its own commands.
+
+- Criterion 1: at the base a run with `-t parseValues` and one with `-t zzz` each left one temp directory; after the change none.
+- Criterion 2: the new test failed at the base and passes now; the verifier also ran `render` in the real sandbox and tried `EISDIR`.
+- Criteria 3–5: only the three allowed files; check, typecheck, 55 tests, pre-push green; README true.
+
+## Review
+
+Branch review cycle 1 of 3: **approve with suggestions**, 0 findings; the "with suggestions" only marks that CI could not run on the draft. Two suspicions without proof discarded. Cross-family rule not met: implementer Sonnet 5.5, verifier and reviewer Opus 5.5 (self-reported), in separate contexts.
+
+- Head gates: `bun run check`, `bun run typecheck`, `bun test` (55 pass), `bunx lefthook run pre-push --force` and `bun audit`, all exit 0.
+- Cold spec challenge (Opus 5.5): ready at `5bb8399`, five notes worked in.
+
+Note for the merge: the head CI tests is the delivery commit with the review records; no further commit follows.
 
 ## Execution decisions
 
