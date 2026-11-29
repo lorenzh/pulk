@@ -41,10 +41,34 @@ Run the commands from the repository root:
 bun packages/design-export/src/cli.ts <command> …
 ```
 
-- `tokens-css <tokens.json> [--out <file>]` writes `tokens.css` in the format of proposal P1 of
-  change 026: a header line, the light block, the dark block and the root block, two-space indent,
-  raw values. Without `--out` it prints to standard output. An invalid `tokens.json` fails with the
-  Zod path of the first error, for example `color.tokens`.
+- `tokens-css <tokens.json> [--out <file>]` writes `tokens.css`. Without `--out` it prints to
+  standard output. An invalid `tokens.json` fails with the Zod path of the first error, for example
+  `color.tokens`. The format:
+  - Encoding and whitespace: UTF-8, `\n` line ends, two-space indent, one blank line between
+    blocks, one final newline, no trailing spaces.
+  - Line 1 is `/* pulk Design System — generated from tokens.json */`, then a blank line.
+  - Block 1 opens with `:root, [data-theme="light"] {`. It has one line `  --<name>: <value>;`
+    per entry of `color.tokens` in file order, with its `light` value, then the same for
+    `shadow.tokens` in file order, then `}`.
+  - Block 2 opens with `[data-theme="dark"], .dark {`. It has the same lines with the `dark`
+    values, then `}`.
+  - Block 3 opens with `:root {`, then:
+    - one line per entry of `spacing.tokens`, in file order;
+    - one line per entry of `radius.tokens`, in file order (the first is `--radius: 0.5rem;`);
+    - `  --font-sans: <type.families.sans>;` and `  --font-mono: <type.families.mono>;`;
+    - then `}`.
+  - Values are written raw as they appear in `tokens.json`, with JSON escapes decoded, so
+    `\"Geist Mono\"` becomes `"Geist Mono"`.
+  - The first lines of the file:
+
+    ```css
+    /* pulk Design System — generated from tokens.json */
+
+    :root, [data-theme="light"] {
+      --background: oklch(1 0 0);
+      --foreground: oklch(0.21 0.04 255);
+    ```
+
 - `render <screen.dc.html> [--select <css selector>] [--out <file>]` prints the screen's markup:
   - It runs `renderVals()` of the screen's `Component` once, with empty props, in the sandbox
     described below, and fills `{{path}}` holes, `<sc-if>` and `<sc-for>` with the result.
@@ -62,7 +86,8 @@ bun packages/design-export/src/cli.ts <command> …
   `&#99999999;`, stays as text.
 
 Every command prints its usage and exits 1 on an unknown command or a missing argument, and exits 1
-with a message that names the file and the cause on invalid input.
+with a message that names the file and the cause on invalid input or when `--out` cannot be written
+(`<file>: cannot write (<code>)`).
 
 `src/index.ts` exports the pure functions behind the commands: `tokensCss`, `parseTokens`,
 `parseHtml`, `formatHtml`, `readDcFile`, `expandTemplate`, `cleanMarkup`, `mapClasses`,
