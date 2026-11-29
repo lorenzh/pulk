@@ -235,13 +235,12 @@ Limitations: all workers are Anthropic models, so no cross-provider review exist
 **Verdict:** not-ready at `006fdf3` — 2 blocking findings: (1) `DaemonModule` had no contracts or events, and the approval gate was split between `bots-daemon` (holding the ACP client, receiving permission requests) and `approvals-daemon` ("waits for the record"), so `docs/security.md` rule 1 depended on an undefined link; resolved by the owner's decision 7 (one app, no `<domain>-daemon`, no `daemon-kit`, no `DaemonModule`); (2) the spec claimed that the boundary script checks C1 and C5, which it cannot before it reads the role table (scratch evidence: `auth-core`, `auth-api`, `auth-ui` have no row; `apps/hub` declaring `@pulk/auth-api` is forbidden); corrected in the summary, decision 4, ADR decision 7 and the ADR consequences. Non-blocking findings worked in: routes composed in code and named in the B5 comment for #50; browser actions over HTTP, WebSocket for live updates only; fail-closed cross-domain owner checks; the security review made required; the outbox as proposed default and fail-closed orphan references; lane and rating reasons; exact commands for criteria 1 to 4, 7 and 9 and a new criterion 10 for B5.
 **Focused recheck 1:** not-ready at `aabe215` — 2 blocking: (1) the verdict above described finding 1 too vaguely; (2) the approval gate's home was stated only in the trust-boundary section, and the ADR placed the adapters both in `packages/acp` and in `apps/daemon`. Resolved: ADR decision 1 and B2 now say that the adapters live only in `packages/acp` and hand every permission request to the approval module of `apps/daemon`, which alone answers after the hub's record. Non-blocking resolved: the failure case on `<d>` labels corrected (only a role table placed first gives exit code 2); criterion 5 also greps `<domain>-daemon` and `DaemonModule`; `hub-kit` gains a `send(machineId, message)` capability for messages to daemons (ADR decision 4, B2).
 **Focused recheck 2:** not-ready at `9ef2c2c` (Opus 5.5, self-reported) — 1 blocking: the summary and resolved decision 7 still placed the adapters inside the daemon; fixed by the main session (adapters in `packages/acp`). Non-blocking: `send` now requires the owner check with the request's `Context` (ADR 0005). Verdict after the fix: ready.
-**Focused recheck 2:** pending.
 
 ## Approval
 
-- Gate state: draft, not presented
-- Presented version: —
-- Approved by: —
+- Gate state: approved
+- Presented version: `67ee9fe` (draft PR #52, https://github.com/lorenzh/pulk/pull/52)
+- Approved by: Lorenz Hilpert, 2026-11-29 ("52 approved"); ADR 0005 set to `accepted`
 
 ## Execution decisions
 

@@ -10,7 +10,7 @@ keywords: ["domain packages", "import matrix", "module interface", "composition 
 
 ## Status
 
-proposed
+accepted
 
 One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 048 sets it to `accepted`.
 
