@@ -179,7 +179,7 @@ Privacy: `git diff 0405d18` has no `/home/`, `/root/`, `/tmp/`, `/Users/` or ema
 **Verdict:** clean (review verdict `approve with suggestions`: 0 needs fix, 0 should fix, 1 can fix in accepted ADR 0003, for the owner)
 **Checked state:** head `1510f1c` plus the implementation (blobs in the Verify log), no correction; committed as the task commit
 **Head gates:** `bun run check` exit 0; pre-push exit 0 (typecheck, 54 tests); `bun audit` exit 0
-**CI:** not available for the draft (runs skipped by K7); observed by delivery after ready
+**CI:** not available for the draft (runs skipped by K7); after ready on `88b5c5b`: CI run 46250073606 job `ci` success, Audit run 46250073626 job `audit` success
 
 ## Execution decisions
 

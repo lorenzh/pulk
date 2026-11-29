@@ -13,7 +13,7 @@
 
 ## Status
 
-Delivered and marked ready after the local gates and the review (constitution K7). The contract and the three ADRs were approved by Lorenz Hilpert on 2026-11-29 at `d919d2a`; the approval commit set the ADRs to `accepted`. CI runs now; the job `ci` must be green before the merge.
+Delivered and marked ready after the local gates and the review (constitution K7). The contract and the three ADRs were approved by Lorenz Hilpert on 2026-11-29 at `d919d2a`; the approval commit set the ADRs to `accepted`. After ready, CI and Audit passed on `88b5c5b` (runs 46250073606 and 46250073626). The record commit that follows starts them again; the job `ci` must be green on the final head before the merge.
 
 - Contract: [docs/specs/009-release-process/task.md](https://github.com/lorenzh/pulk/blob/009-release-process/docs/specs/009-release-process/task.md#minor-lane-approval-contract)
 - Review: [docs/specs/009-release-process/review.md](https://github.com/lorenzh/pulk/blob/009-release-process/docs/specs/009-release-process/review.md)
