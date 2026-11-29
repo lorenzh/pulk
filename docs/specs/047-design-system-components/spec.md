@@ -6,6 +6,7 @@
 **Focused recheck:** not ready at `fa967cf` (2 blocking items, 2 should-fix, 4 minor points, publishing); all resolved in this revision; second focused recheck pending.
 **Second focused recheck:** ready at `0fa1a2d` (Opus 5.5 as the Fable fallback, self-reported): task order 01→02→03→04 consistent; `computed.ts` with `k.json` runs (93 of 100 checks fail on the version-30 renders, 0 on the sample stylesheet); E5, I70, S1, P7, base and log fixed. Two points for the plan: competitors that may publish need the Artifact tool from the start with an instruction not to publish (or the winner is resumed), and publishing to an existing artifact needs a read or file listing first; criterion 11 of task 02 names the version sentence that B4 gives to task 04.
 **Compiled against constitution:** ratified 2026-11-27, amended up to K10 (with K9 of change 010), at `a25b236`.
+**Spec approval:** approved by Lorenz Hilpert on 2026-11-29 ("50 und 47 freigegeben") at `f1c20a8` (draft PR #55, https://github.com/lorenzh/pulk/pull/55). Next: Plan, written as a competition of two cold planners with a cold judge (rule 16, rating high), then the plan review.
 
 ## In one minute
 
