@@ -3,7 +3,7 @@
 **Origin:** minor-lane request (issue #38, https://github.com/lorenzh/pulk/issues/38)
 **Lane triage:** minor lane. No product code, no dependency, no workflow, no constitution text and no trust boundary changes; two existing documentation files follow a newer artifact version along an existing workflow.
 **Path:** normal (minor lane, not fast). Two existing files change; the fast path is for additive changes only.
-**Status:** spec in preparation
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended up to change 011 (`b4eca00`)
 **Complexity:** low. It is a bounded copy and translation along an existing workflow (the skill `exporting-design`, workflow (b)). The main session rates it.
@@ -106,10 +106,10 @@
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
 **Cold spec verdict:** not-ready at `c0b4e0f` (requested Opus 5.5, effective Opus 5.5). Blocking: the Dialog guide still said the composer has a shadow, and the commit message lacked the artifact version. Both resolved: version 30 fixes the guides, the message names the version. Non-blocking findings (line numbers, case-insensitive grep, table realignment, `bundle.css` evidence, missing contract items, untracked files, the German summary) are worked in. Focused recheck at `0bbfbf8` (Opus 5.5): ready; all claims of "Current state" reproduced; two non-blocking findings worked in (the stale Select and Tabs advice added to the grep list; the Button example label named).
-**Gate state:** pending
-**Presented version:** pending
-**Publication evidence:** pending
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `4aeddc4`
+**Publication evidence:** draft PR #39 (https://github.com/lorenzh/pulk/pull/39)
+**Approved by:** Lorenz Hilpert, 2026-11-29 ("Freigegeben")
 
 ## Execution decisions
 
