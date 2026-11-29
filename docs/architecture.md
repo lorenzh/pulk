@@ -80,7 +80,9 @@ Must not: import any workspace other than `packages/shared`.
 
 ### `packages/ui`
 
-Responsibility: the `hx-` components, the theme and the tokens.
+Responsibility: the components of the design system as React components built with Tailwind v4
+and shadcn/ui, the theme and the tokens. The `hx-` components of `docs/design/bundle.css` are their
+reference.
 
 Must not: import any workspace other than `packages/shared`.
 

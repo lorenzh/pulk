@@ -72,7 +72,7 @@ Design work happens in three Claude artifacts. Only the session that changes the
 Rules from the design system that shape the code:
 
 - It is a shadcn/ui theme: the CSS variables use the shadcn names with `oklch()` values, plus `brand`, `state-*`, `code` and `terminal-*`. The generated block for `app/globals.css` is in `docs/design-system.md`.
-- Components are plain CSS with the prefix `hx-`. The theme switches through `data-theme`, the device through `data-device`.
+- The `hx-` components of `docs/design/bundle.css` are plain CSS and the reference. The web UI implements them as React components in `packages/ui` with Tailwind v4 and shadcn/ui, and only `packages/ui` styles (section Web of [docs/code-conventions.md](docs/code-conventions.md)). The theme switches through `data-theme`, the device through `data-device`.
 - A bot has one of seven states: `idle`, `thinking`, `working`, `waiting`, `blocked`, `done`, `offline`. Each shows as a mark plus a fixed word, never as colour alone. `loading` is a display state, not a bot state.
 - Primary blue is for the one primary action of a view, focus, switches, selection, links and mentions. Amber (`brand`) is only for the penguin figure and the logo.
 - Fonts are Geist and Geist Mono. Paths, commands, IDs and output are set in mono.
