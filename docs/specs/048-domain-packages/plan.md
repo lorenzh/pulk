@@ -12,6 +12,8 @@
 - **Bei der Auslieferung:** Die Hauptsitzung kommentiert #34, #49 und #50 (B5) und prüft Kriterium 10, bevor der PR auf „ready" geht.
 - **Bewertung:** mittel, nicht hoch: Die Matrix behält das Format, das das Grenz-Skript liest; ein Probelauf mit der neuen Matrix gab `boundaries: ok` und keinen Diff (Kriterium 3). Keine Konkurrenz.
 - **Modelle:** Umsetzen und Prüfen Opus 5.5; Plan-Review und Security-Review verlangen Fable 5.2, das bis 2026-12-01 nicht verfügbar ist, also Opus 5.5 als Ersatz mit vermerkter Einschränkung. Alle Rollen laufen damit auf demselben Modell in getrennten kalten Kontexten.
+- **Parallele Änderungen:** 049 und 050 ändern dieselben Dokumente und können zuerst auf `main` landen. Die Hauptsitzung merged `main` vor Aufgabe 01 und vor der Auslieferung in den Branch; die Kriterien vergleichen mit `HEAD`, der Prüfer wiederholt sie nach jedem Merge.
+- **Router:** ADR 0005 bleibt, wie es ist. `docs/architecture.md` nennt keinen Router („code-based route tree"). Wird ADR 0007 (050) vor der Auslieferung angenommen, fragt die Hauptsitzung den Spec-Freigeber nach dem Wortlaut des Kommentars zu #50 und nach `grep -c 'TanStack Router'` in Kriterium 10.
 - **Fallen:** Die Rollentabelle darf nie die erste Tabelle unter `## Dependency rules` sein; `docs/architecture.md` darf `daemon-kit`, `<domain>-daemon` und `DaemonModule` auch verneint nicht nennen (Kriterium 5).
 
 ## Approach
@@ -23,12 +25,12 @@ Rule 20 applies (spec, execution agreement): the change moves where the messages
 **Hand-off order.**
 
 1. Plan review (cold), resolutions, commit "Plan technically complete".
-2. Preparation (main session): re-run the baseline at the plan commit (`bun run check`, `bun run typecheck`, `bun test`; expected exit 0, exit 0, 125 pass). File the follow-up issue of B5 with the headings of the planned-work form (constitution rule 8) and the content B5 lists; write its number on the line `ISSUE-NUMBER:` of task 01. Commit "Packets ready".
+2. Preparation (main session): merge `main` into the branch with a normal merge if it moved (the PR is a draft, constitution §6 "PR mode"), resolving conflicts in the documents of task 01 by keeping both sides' text (none of them is touched by 048 yet); re-run the baseline at the resulting commit (`bun run check`, `bun run typecheck`, `bun test`; expected exit 0, exit 0, 125 pass). File the follow-up issue of B5 with the headings of the planned-work form (constitution rule 8) and the content B5 lists; write its number on the line `ISSUE-NUMBER:` of task 01. Commit "Packets ready".
 3. Task 01: the implementer works in the change's worktree and leaves its edits uncommitted; the one-task verifier, in a cold context without the implementer's reasoning, runs criteria 1 to 17, fills the verify log and the task review. Commit on a clean verdict.
 4. Security review (cold, deep tier), saved as `security-review.md`. Commit.
 5. Push the branch (the PR stays a draft; CI does not run on a draft, K7).
 6. Branch review by the one-task verifier (rule 17), saved as `review.md`, cycle 1. Commit.
-7. Delivery (main session, E1): the B5 comments on #34, #49 and #50; final `pr.md` (the `In one minute` summary without "Status `proposed`", the follow-up number, the review outcomes); local gates; mark ready; observe the job `ci` on the head commit; run spec criterion 10; log row "Publication verified".
+7. Delivery (main session, E1): if `main` moved since the branch review, merge it into the branch, resolve conflicts in the task 01 documents so that both sides' text stays, and have the one-task verifier re-run task 01's criteria and the head gates at the new head (a conflict that touches B2 to B4 in substance is a `fix` for task 01); the B5 comments on #34, #49 and #50; final `pr.md` (the `In one minute` summary without "Status `proposed`", the follow-up number, the review outcomes); local gates; mark ready; observe the job `ci` on the head commit; run spec criterion 10; log row "Publication verified".
 
 **Route back.** A criterion that the verifier finds unmet goes back to task 01 as a new attempt (3 at most). A proven finding of the security review blocks like a `fix` finding (rule 20): it goes back to task 01 as a new attempt, and the security reviewer re-checks that finding in its report under a new heading before the branch review starts. A `fix` or `gap` of the branch review goes back to task 01 and starts the next branch cycle (3 at most). A finding that needs a change to ADR 0005 or to the spec in substance is not fixed by any worker: it goes to the Spec approver (execution agreement, "Unexpected decisions").
 
@@ -38,9 +40,9 @@ Rule 20 applies (spec, execution agreement): the change moves where the messages
 
 The main session records E1 in `## Execution decisions` of the spec after the plan review accepts it. The approved contract is unchanged by it.
 
-| #   | Decision                                                                                                                                                                                                                                                                                                                           | Source                     | Reason                                                                                                                                                                                                                                                  | Impact                                                                        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| E1  | The main session performs every GitHub write of the change (the follow-up issue before task 01, the comments on #34, #49 and #50, pushes, marking the PR ready) and writes the final `pr.md`. The one-task verifier owns the task verdicts, the branch review and the head gates, and its gate evidence is quoted in the delivery. | agent decision, 2026-11-29 | Constitution §7 gives delivery of a one-task change to the one-task verifier; spec B5 names these writes "requests for the main session". Keeping outward actions in the main session follows B5 and keeps cold workers without write access to GitHub. | B5; spec criterion 10 is settled at delivery, after the branch review (below) |
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                   | Source                                                      | Reason                                                                                                                                                                                                                                  | Impact                                                                        |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| E1  | Departure from constitution §7, which gives the delivery of a one-task change to the one-task verifier: the main session performs every GitHub write of the change (the follow-up issue before task 01, the comments on #34, #49 and #50, pushes, marking the PR ready) and writes the final `pr.md`. The one-task verifier owns the task verdicts, the branch review and the head gates, and its gate evidence is quoted in the delivery. | spec B5 (approved at `67ee9fe`); agent decision, 2026-11-29 | Spec B5 names these writes "requests for the main session", while §7 gives delivery of a one-task change to the verifier. Keeping outward actions in the main session follows B5 and keeps cold workers without write access to GitHub. | B5; spec criterion 10 is settled at delivery, after the branch review (below) |
 
 ## Surface touched
 
@@ -91,7 +93,7 @@ The main session records E1 in `## Execution decisions` of the spec after the pl
 ## Security review
 
 **When:** after the commit of task 01, before the branch review.
-**Worker:** cold context, deep tier (see routing), following the `security-review` skill on the branch diff `a25b236..HEAD` (ADR 0005 and the documents of task 01). It does not receive the implementer's or the verifier's reasoning.
+**Worker:** cold context, deep tier (see routing), following the `security-review` skill on the branch diff from the merge base with `main` to `HEAD` (`git diff $(git merge-base origin/main HEAD)..HEAD`; `a25b236..HEAD` only while no merge from `main` has happened), which holds ADR 0005 and the documents of task 01 without the text of other changes. It does not receive the implementer's or the verifier's reasoning.
 **Output:** `security-review.md` in the change folder, each finding with proof (file, line, quoted text, and the fixed rule or trust boundary it breaks); an unproven suspicion is discarded; a verdict "no proven finding" or the list of proven findings.
 
 Questions, from the spec's "Trust boundaries" and `docs/security.md`:
@@ -115,20 +117,22 @@ gh api repos/lorenzh/pulk/issues/50/comments -q '.[].body' | grep -c 'hono/clien
 gh api repos/lorenzh/pulk/issues/50/comments -q '.[].body' | grep -c 'TanStack Router'  # at least 1
 ```
 
+**Router wording.** ADR 0005 is accepted and stays as it is; 048 does not change it. Change 050 proposes ADR 0007 (at `d139127`), which states that it replaces the ADR's words on TanStack Router. If ADR 0007 is accepted before delivery, the main session does not post the #50 comment as B5 words it: it asks the Spec approver about the wording of that comment and about the `grep -c 'TanStack Router'` line of criterion 10, because both are B5 substance, and records the answer in `## Execution decisions` of the spec.
+
 The comments link the ADR by its path on `main` (`https://github.com/lorenzh/pulk/blob/main/docs/adr/0005-cut-workspaces-by-domain.md`), which resolves once the PR is merged and contains the string the criterion greps for.
 
 ## Plan review
 
-**Reviewer:** pending (requested `fable`; Opus 5.5 as fallback with the limitation recorded)
+**Reviewer:** requested `fable`, effective Opus 5.5 (fallback while Fable is unavailable; same model as the planner), native Agent tool
 **Independent context:** cold context; same provider as the planner, no cross-provider route exists
 
-| Question                                                  | Finding | Resolution |
-| --------------------------------------------------------- | ------- | ---------- |
-| Does the approach deliver every behaviour?                | pending | pending    |
-| Are callers and consumers covered, is the order workable? | pending | pending    |
-| Can commands settle the criteria?                         | pending | pending    |
-| Are the risks covered?                                    | pending | pending    |
-| Does a simpler decomposition suffice?                     | pending | pending    |
+| Question                                                  | Finding                                                                                                                                                                                                  | Resolution                                                                                                                                                                                      |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Does the approach deliver every behaviour?                | Blocking: ADR 0005 names TanStack Router; change 050's ADR 0007 replaces those words, so a router in `docs/architecture.md` and the #50 comment of B5 can go stale                                       | ADR 0005 stays as it is; task 01 names no router in the text it adds (trap, criterion 8); "Router wording" makes the main session ask the Spec approver if ADR 0007 is accepted before delivery |
+| Are callers and consumers covered, is the order workable? | Blocking: criteria 9, 10 and 15 compared with `0a2151d`, which fails wrongly after a merge of 049 or 050 from `main`. Non-blocking: the security review range must start at the merge base after a merge | Criteria compare with `HEAD`; merges by the main session before task 01 and before delivery, verifier re-runs; risk row added; security review range is the merge base with `main`              |
+| Can commands settle the criteria?                         | Non-blocking: criterion 5 and the heading trap disagreed (the heading text was left open)                                                                                                                | Heading texts fixed in the trap; criterion 5 checks exactly those headings                                                                                                                      |
+| Are the risks covered?                                    | Missing the expected conflicts with 049 and 050                                                                                                                                                          | Risk rows added                                                                                                                                                                                 |
+| Does a simpler decomposition suffice?                     | Non-blocking: E1 should name spec B5 as its source and record the departure from §7                                                                                                                      | E1 reworded                                                                                                                                                                                     |
 
 ## Risks
 
@@ -138,15 +142,16 @@ The comments link the ADR by its path on `main` (`https://github.com/lorenzh/pul
 - A keyword added to a document that already has ten fails spec criterion 9. Task 01 names it; criterion 13 catches it.
 - The follow-up issue is not filed before task 01, so the number is missing. Criterion 6 fails without it; the main session files it in Preparation.
 - Every role runs on Opus 5.5 while Fable is unavailable. Recorded as a limitation; cold contexts and the verifier's command-based criteria keep the checks independent of the author's reasoning.
-- A merge from `main` into the branch before delivery changes the baseline of `bun test`. Then the head gates compare with a baseline re-run at the new merge base, recorded in the log.
+- Changes 049 (`CLAUDE.md`, `docs/code-conventions.md` "Files and names" and frontmatter, `docs/tech-stack.md`, the `packages/ui` section of `docs/architecture.md`) and 050 (rows in the founding decisions of `docs/tech-stack.md` next to "Fine package cut", the `apps/web` section and the UI-texts open point of `docs/architecture.md`, the `CLAUDE.md` Layout bullet) may reach `main` first and conflict with task 01. The main session merges `main` into the branch before task 01 starts and again before delivery, and resolves conflicts by keeping both sides' text; task 01's criteria compare with `HEAD`, not a fixed commit, and the verifier re-runs them after each merge. A merge also changes the baseline of `bun test`; Preparation re-runs it and records it in the log.
+- ADR 0007 of change 050 may be accepted before delivery and replace ADR 0005's words on TanStack Router. Task 01 names no router; the main session asks the Spec approver about the #50 comment and criterion 10 (see "Router wording").
 
 ## Technical completion
 
-**Status:** pending plan review
+**Status:** done
 **Owner:** main session
-**Checked version:** pending
-**Review disposition:** pending
-**Next:** Plan review
+**Checked version:** plan at `260d54d` reviewed; corrections in the working tree after it
+**Review disposition:** not-ready (2 blocking, 3 non-blocking); all findings resolved as recorded above
+**Next:** Preparation
 
 ## Human Plan approval
 
