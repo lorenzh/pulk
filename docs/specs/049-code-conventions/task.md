@@ -3,7 +3,7 @@
 **Origin:** minor-lane request (issue #49, https://github.com/lorenzh/pulk/issues/49), with the owner's decisions of 2026-11-29 in the issue
 **Lane triage:** minor lane. Documentation and lint configuration only: `docs/code-conventions.md` (rule 15), the styling row of `docs/tech-stack.md`, one line each of `CLAUDE.md` and `docs/architecture.md`, `biome.json`, and amendment K11 to constitution rule 6. No product code, no workspace, no dependency, no workflow, no protocol, pairing, command approval or agent start, no trust boundary (rule 20). Biome only gains rules; no gate is lowered or disabled. Rule 14 needs no ADR: the Choice cell of `docs/tech-stack.md:69` keeps every listed item (Tailwind v4, shadcn/ui theme, `hx-` components, Geist and Geist Mono) and only marks the `hx-` components as the reference; the Purpose cell adds that `packages/ui` builds React components with Tailwind v4 and shadcn/ui, which is an addition (rule 14: adding a library needs no ADR; rule 13 applies when #34 adds the packages). No dependency rule of `docs/architecture.md` changes.
 **Path:** normal (minor lane, not fast). Six existing files change, one of them configuration, one the constitution.
-**Status:** Specify (draft, not approved)
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K10 (`a25b236`)
 **Complexity:** medium. The text is copied verbatim from this contract, but it introduces the structure pattern for every later workspace and spans six files; the Biome rules are observed on probe files in a scratch repository. The main session rates it.
@@ -140,10 +140,10 @@ Also tool-checked after P1 and P2: "File names are kebab-case" and "Use named ex
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
 **Cold spec verdict:** not-ready at `fe51a6a` (requested Fable 5.2, effective Opus 5.5 as the fallback, self-reported); blocking: (1) P3 removed "`hx-` components" from the Choice cell and widened "shadcn/ui theme", which removes a listed choice, so the no-ADR reading did not match the edit — resolved: the Choice cell keeps every item and marks the `hx-` components "(reference)", the lane triage argues from the actual edit; (2) the intro "a rule that names a tool is checked by that tool" let reviewers skip rules that a tool checks only in part — resolved: "The part of a rule that a tool checks is checked by that tool; everything else is checked in the review." Non-blocking notes worked in: override clause for tool-named and generated files in Files and names; `tailwindDirectives` left to #34 (setting it now fails `bun run check`); explicit text sizes and theme colours instead of `text-*`; the `fetch` gaps named; `main.tsx`; "the code it touches"; a separate negative probe for component margins; expected lines in criterion 7; further probes with known negatives. Focused recheck at `563675b` (Opus 5.5, self-reported): ready; Appendix B applied to scratch copies, `bun run check` on the current code exits 0, criteria 3 and 4 fire exactly as written, negative probes clean, a dry run of P1–P6 passes; K11 free on main.
-**Gate state:** pending (Specify draft, owner answers recorded as decisions 8 and 9)
-**Presented version:** —
-**Publication evidence:** —
-**Approved by:** —
+**Gate state:** approved
+**Presented version:** `5debfbd`
+**Publication evidence:** draft PR #51 (https://github.com/lorenzh/pulk/pull/51)
+**Approved by:** Lorenz Hilpert, 2026-11-29 ("49 Approved")
 
 ## Execution decisions
 
