@@ -121,3 +121,22 @@ Blocking: 1 (gap, delivery), 2 (gap, task 03), 3 (gap, task 04)
 Next: Fix the blocking findings, then request a re-review of the delta ca36aaa69082ded6a9a6fda944f6e93f0462407b..HEAD
 
 fix first
+
+### Recheck
+
+Delta ca36aaa69082ded6a9a6fda944f6e93f0462407b..49cc252b49f4a2fe959d954306e6a02613341d4a (one commit, records only: `git diff --name-only` lists `pr.md`, `review.md`, `spec.md`, `tasks/03-screens-artifact.md`; working tree clean).
+
+| Finding                    | Status     | Proof                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Decision record         | [RESOLVED] | `sed -n '/^## Execution decisions/,$p' spec.md \| grep -oE '^\| +[E0-9]+ '` -> `1 E1 … E18`; rows E4, E11, E15, E18 each name Lorenz Hilpert (4 of 4); `pr.md` "Execution decisions" lists decision 1, E1–E3/E5–E10/E12–E14/E16, the owner decisions E4, E11, E15, E18 with the source, and E17                                                                                                                                                                |
+| 2. Task 03 lists           | [RESOLVED] | `### Criterion 8: the 22 non-same local-CSS entries`: 22 selectors, 20 notation, `.ch-body` and `.mg-handle--err code` beyond notation and pre-existing; equal to the reviewer's `compare.py` output; line 220 now reads "20 are notation only, 2 go beyond notation and predate this change". `### Criterion 3`: the 90 pattern lines with counts are byte-identical to the reviewer's `check_inline.py --unclassed` output (`diff` -> `IDENTICAL`, 90 lines) |
+| 3. Task 04 re-verification | [OPEN]     | `git log --oneline ca36aaa..HEAD -- tasks/04-documentation.md` -> nothing; `sed -n '/^## Verify log/,/^## Task review/p' tasks/04-documentation.md` holds only attempt 1 ("F1 … fixed before the commit"); no row 2, no cold verifier on the step-6 text                                                                                                                                                                                                       |
+
+New from the fixes: nothing. Gates at 49cc252b49f4a2fe959d954306e6a02613341d4a on a `git archive HEAD` copy: `bun run fix` "Checked 185 files … No fixes applied", `git status` empty; `bun run check` exit 0 (`boundaries: ok (2 workspaces, 37 files)`); `bun run typecheck` exit 0; `bun test` 126 pass, 0 fail.
+
+Blocking: 3 (gap, task 04)
+Next: Add the verify log row 2 of task 04 (cold verifier on the committed step-6 text), then request a re-review of the delta 49cc252b49f4a2fe959d954306e6a02613341d4a..HEAD
+
+fix first
+
+Recheck 2 (49cc252b49f4a2fe959d954306e6a02613341d4a..445a421e3994cd5327c537ee543c5b058a6e2d4d, only `tasks/04-documentation.md` changed): finding 3 [RESOLVED]. Verify log row 2 records a cold verifier (Opus 5.5) on the committed step-6 text after F1, with criteria 3, 5, 6 and 7 met; A1–A4 go to the follow-up issue. `biome check` on the file: no fixes. Nothing blocks. Verdict: approve with suggestions (criterion 15 pending at delivery).

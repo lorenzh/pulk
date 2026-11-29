@@ -47,7 +47,7 @@ Ready for review: tasks 01–04 are done and both artifacts are published.
 - **Design System artifact:** version 31, `1795973506-2e88` (from version 30, `1795917045-e190`).
 - **Screens artifact:** `1795984361-438f` (version 44; from `1795806652-dbb4`), published in four steps: `ds/pulk/` (version 41 `1795984145-a860`), 196 artboards (version 42 `1795984242-9f07`), 143 artboards (version 43 `1795984320-aad5`), `ds/horst/` removed (version 44).
 - **Repository:** `docs/design/` and `docs/design-system.md` follow version 31; class map `ch-ctx-s` → `hx-composer-ctx hx-composer-ctx--inline`; `render` writes each class once; the skill `exporting-design` refreshes `ds/pulk/` in the Screens artifact on every sync.
-- **Follow-up issue:** FOLLOWUP (the 2,389 remaining unclassed inline styles in 90 patterns, page content outside table U, and two pre-existing local rules that differ beyond notation).
+- **Follow-up issue:** #58 (the 2,389 remaining unclassed inline styles in 90 patterns, page content outside table U, and two pre-existing local rules that differ beyond notation).
 - Spec: [docs/specs/047-design-system-components/spec.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/047-design-system-components/spec.md)
 - Plan: [docs/specs/047-design-system-components/plan.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/047-design-system-components/plan.md)
 - Review: [docs/specs/047-design-system-components/review.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/047-design-system-components/review.md)
