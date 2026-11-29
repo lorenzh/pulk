@@ -45,18 +45,27 @@ function readInput(path: string): string {
 
 function write(text: string, out: string | undefined): void {
 	if (out === undefined) process.stdout.write(text);
-	else writeFileSync(out, text);
+	else {
+		try {
+			writeFileSync(out, text);
+		} catch (error) {
+			const { code, message } = error as NodeJS.ErrnoException;
+			throw new Error(`${out}: cannot write (${code ?? message})`);
+		}
+	}
 }
 
 function runTokensCss(argv: string[]): void {
 	const { input, options } = parseArgs(argv, ["--out"]);
 	const text = readInput(input);
+	let css: string;
 	try {
 		const json: unknown = JSON.parse(text);
-		write(tokensCss(json), options.get("--out"));
+		css = tokensCss(json);
 	} catch (error) {
 		throw new Error(`${input}: ${(error as Error).message}`);
 	}
+	write(css, options.get("--out"));
 }
 
 async function runRender(argv: string[]): Promise<void> {
