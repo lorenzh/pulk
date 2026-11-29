@@ -14,27 +14,40 @@ Closes #50
 
 ## Status
 
-Draft: the contract and ADRs 0006 and 0007 wait for Spec approval by Lorenz Hilpert. Nothing outside the change folder and the proposed ADRs has changed yet.
+Delivered and marked ready after the local gates and the review (constitution K7). The contract was approved by Lorenz Hilpert on 2026-11-29 at `28b61ee`; ADRs 0006 and 0007 are accepted; Q3 and Q4 confirmed as option A. CI runs now; the job `ci` must be green before the merge.
 
 - Contract: [docs/specs/050-web-stack/task.md](https://github.com/lorenzh/pulk/blob/050-web-stack/docs/specs/050-web-stack/task.md)
 - ADR 0006: [docs/adr/0006-ui-texts-with-paraglide.md](https://github.com/lorenzh/pulk/blob/050-web-stack/docs/adr/0006-ui-texts-with-paraglide.md)
 - ADR 0007: [docs/adr/0007-web-ui-with-bun-and-react-router.md](https://github.com/lorenzh/pulk/blob/050-web-stack/docs/adr/0007-web-ui-with-bun-and-react-router.md)
+- Review: [docs/specs/050-web-stack/review.md](https://github.com/lorenzh/pulk/blob/050-web-stack/docs/specs/050-web-stack/review.md)
 - Log: [docs/specs/050-web-stack/log.md](https://github.com/lorenzh/pulk/blob/050-web-stack/docs/specs/050-web-stack/log.md)
 
-## Checks so far
+## What changes
 
-- Trial 1 (Bun 1.4.4 vs Vite 8.4.0 with TanStack Router): Bun's dev server fails with the current TanStack Router (an import cycle in router-core, also with code-based routes).
-- Cold spec challenge (requested Fable 5.2, unavailable until 2026-12-01; effective Opus 5.5): not-ready at `3d587e0` (file-based routes vs ADR 0005, `hono/client`, ADR 0006 gaps). Resolved.
-- Trial 2 (owner decision): Bun with React Router, `@tailwindcss/cli`, React Compiler via a small Bun plugin, own catalog: everything works.
-- Focused recheck at `1345ecd` (Opus 5.5): reproduced trial 2; not-ready only because the accepted ADR 0005 still named TanStack Router. Fixed at `d139127`: ADR 0007 states that it replaces those words.
-- Baseline at `a25b236`: check, typecheck and tests pass.
-- Cross-family rule not met: every worker is an Anthropic model, in separate contexts.
+- `docs/adr/0006-ui-texts-with-paraglide.md` and `docs/adr/0007-web-ui-with-bun-and-react-router.md` (accepted). ADR 0007 replaces the words "with TanStack Router" in ADR 0005.
+- `docs/tech-stack.md`: Bun's bundler, React Router 8, TanStack Query, Zustand, TanStack Form, Paraglide, UI building blocks (shadcn/ui, typed variants, `tailwind-merge`), the own component catalog, UI unit tests; the founding decisions name React Router and Bun instead of TanStack Router and Vite.
+- `docs/architecture.md`: the Paraglide sentence for `apps/web`; the UI-texts open point is settled.
+- `CLAUDE.md`: the web UI is bundled by Bun.
+- `docs/README.md`: index lines for ADRs 0006 and 0007 (E1).
+
+## Tasks
+
+Task 01: done in attempt 1 of 3 (commit `0615cde`), verified by a separate verifier. After `main` moved twice (changes 049 and 048), the main session merged `main` (`470e20a`, `57f5ef3`), keeping both sides' text; the branch review re-ran the criteria against the new base.
+
+## Review
+
+- Branch review cycle 1 (`8980a0e`): **fix first**, 1 should-fix: no index lines for ADRs 0006 and 0007 in `docs/README.md`; 1 can-fix: Paraglide's generated runtime would fail the 80 % coverage threshold once a test renders a message (follow-up #57).
+- Branch review cycle 2 (`8f68901`): **approve with suggestions**; the "with suggestions" only marks that CI could not run on the draft.
+- Head gates: `bun run check`, `bun run typecheck`, `bun test` (125 pass), `bunx lefthook run pre-push --force`, `bun audit`, all exit 0.
+- P13 done: comments on #34 and #49 name the chosen libraries.
+- Cross-family rule not met: every worker is Opus 5.5 (Fable 5.2 unavailable until 2026-12-01), in separate contexts.
 
 ## Execution decisions
 
-None yet. Branch `050-web-stack` by the owner's decision of 2026-11-29 (one branch per change).
+1. Branch `050-web-stack` by the owner's decision of 2026-11-29 (one branch per change).
+2. E1: `docs/README.md` joins the allowed files for the index lines of ADRs 0006 and 0007 (branch review cycle 1, finding 1).
 
-Note for the merge: changes 048 and 049 edit some of the same documents (`docs/tech-stack.md`, `docs/architecture.md`, `CLAUDE.md`). ADR numbers: 0005 is 048, 0006 and 0007 are this change.
+The head CI tests is the delivery commit; no further commit follows.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
