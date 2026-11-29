@@ -17,7 +17,7 @@ pulk is a self-hosted platform for AI bots: one daemon per machine (pulkd) start
 The files are in [`design/`](design/):
 
 - [`design/tokens.json`](design/tokens.json): the tokens with values per theme and usage notes. It is the source of every value.
-- [`design/tokens.css`](design/tokens.css): the tokens as CSS variables, generated from `tokens.json`.
+- [`design/tokens.css`](design/tokens.css): the tokens as CSS variables, generated from `tokens.json`; its format is described in the [README of `@pulk/design-export`](../packages/design-export/README.md).
 - [`design/bundle.css`](design/bundle.css): the components, plain CSS with the prefix `hx-`.
 
 The components are plain CSS (`bundle.css`, prefix `hx-`) on HTML: no JavaScript bundle, no React needed. Load in this order: the tokens (`tokens.css` or the block below), the two Google Fonts, `bundle.css`. The theme switches through `data-theme="light|dark"` on a parent element (in shadcn projects through the class `.dark`), the device through `data-device="desktop|tablet|mobile"` on the root element (`hx-shell`, `hx-auth` or `hx-root`). Behaviour (menus, tabs, switch, dialogs, dragging the panel, copying) is provided by the page that uses the components; each component guide below says what.
@@ -1534,7 +1534,7 @@ A tool call of the agent as one line in the flow: mark, tool name, argument, on 
 The design is changed in the Design System artifact ("pulk Design System") first, and then copied into the repository again:
 
 1. Change the artifact and note its new version.
-2. Copy `tokens.json` and `components/bundle.css` of the artifact byte for byte to `docs/design/`, and generate `docs/design/tokens.css` again from `tokens.json`. `docs/design/tokens.css` is generated with `bun packages/design-export/src/cli.ts tokens-css docs/design/tokens.json --out docs/design/tokens.css`.
+2. Copy `tokens.json` and `components/bundle.css` of the artifact byte for byte to `docs/design/`, and generate `docs/design/tokens.css` again from `tokens.json`. `docs/design/tokens.css` is generated with `bun packages/design-export/src/cli.ts tokens-css docs/design/tokens.json --out docs/design/tokens.css`. The format of `tokens.css` is described in the [README of `@pulk/design-export`](../packages/design-export/README.md).
 3. Update this document from the artifact's guides.
 4. Name the artifact version in the commit message.
 

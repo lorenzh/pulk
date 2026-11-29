@@ -64,14 +64,18 @@ Dark theme copies are not exported, because the theme switch (`data-theme`) cove
   - "Continue" → "Sign in – code"
   - "Forgot password?" → "Reset password"
 
-| English | German   |
-| ------- | -------- |
-| Sign in | Anmelden |
-| …       | …        |
+- **Copy:**
 
-```html
-<main class="hx-auth-card">…</main>
-```
+  | English | German   |
+  | ------- | -------- |
+  | Sign in | Anmelden |
+  | …       | …        |
+
+- **Markup:**
+
+  ```html
+  <main class="hx-auth-card">…</main>
+  ```
 ````
 
 ## When a screen changes
