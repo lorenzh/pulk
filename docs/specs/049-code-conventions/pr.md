@@ -13,23 +13,37 @@ Closes #49
 
 ## Status
 
-Draft: the contract waits for Spec approval by Lorenz Hilpert. Nothing outside the change folder has changed yet.
+Delivered and marked ready after the local gates and the review (constitution K7). The contract was approved by Lorenz Hilpert on 2026-11-29 at `5debfbd`. CI runs now; the job `ci` must be green before the merge.
 
 - Contract: [docs/specs/049-code-conventions/task.md](https://github.com/lorenzh/pulk/blob/049-code-conventions/docs/specs/049-code-conventions/task.md#minor-lane-approval-contract)
+- Review: [docs/specs/049-code-conventions/review.md](https://github.com/lorenzh/pulk/blob/049-code-conventions/docs/specs/049-code-conventions/review.md)
 - Log: [docs/specs/049-code-conventions/log.md](https://github.com/lorenzh/pulk/blob/049-code-conventions/docs/specs/049-code-conventions/log.md)
 
-## Checks so far
+## What changes
 
-- Cold spec challenge (requested Fable 5.2, unavailable until 2026-12-01; effective Opus 5.5): not-ready at `fe51a6a`. Blocking: the tech-stack edit removed a listed choice, and the rules intro let reviewers skip partly tool-checked rules. Both resolved; the non-blocking notes and the owner's answers (Tailwind rules now, K11) worked in.
-- Focused recheck at `563675b` (Opus 5.5): ready. The new `biome.json` keeps the current code green, the ten expected diagnostics fire, the negative probes (`text-center`, component margins, layout utilities) stay clean.
-- Baseline at `a25b236`: check, typecheck and tests pass.
-- Cross-family rule not met: every worker is an Anthropic model, in separate contexts.
+- `docs/code-conventions.md`: new section "Structure" for all workspaces; "UI" becomes "Web", plus "Hub" and "Daemon"; an overrides bullet for tool-named and generated files.
+- `biome.json`: rules that check part of the conventions (no barrel files except `src/index.ts`, kebab-case file names, no default exports, function components, no global `fetch` in `.tsx`) and three Tailwind rules (no palette colours; outside `packages/ui` no restyling of components and no colour, border, radius, shadow, font-size or font classes, including the plain `rounded`, `border`, `shadow`, `ring`, `outline`).
+- `docs/tech-stack.md`: the styling row names Tailwind v4 and shadcn/ui as the implementation in `packages/ui` and keeps the `hx-` components as the reference.
+- `CLAUDE.md`, `docs/architecture.md`: the styling and `packages/ui` lines.
+- `docs/CONSTITUTION.md`: amendment K11 to rule 6.
+
+## Tasks
+
+Task 01: done in attempt 1 of 3 (commit `a28e5bc`), verified by a separate verifier with its own probes (red at the base, green with the change, negative probes clean).
+
+## Review
+
+- Branch review cycle 1: **fix first**, 1 should-fix: the plain classes `rounded`, `border`, `shadow`, `ring`, `outline` passed Biome outside `packages/ui`.
+- Branch review cycle 2 (commit `3523b37`): **approve with suggestions**. The fix adds the five classes; it is recorded as execution decision E1 and the approved contract text is unchanged. The "with suggestions" only marks that CI could not run on the draft.
+- Head gates: `bun run check`, `bun run typecheck`, `bun test` (125 pass), `bunx lefthook run pre-push --force` and `bun audit`, all exit 0.
+- Cross-family rule not met: implementer, verifier and reviewers are Opus 5.5 (self-reported), in separate contexts.
+
+Note for the merge: changes 048 and 050 edit some of the same documents; whichever merges later merges `main` and keeps both edits. The head CI tests is the delivery commit; no further commit follows.
 
 ## Execution decisions
 
-None yet. Branch `049-code-conventions` by the owner's decision of 2026-11-29 (one branch per change).
-
-Note for the merge: changes 048 and 050 edit some of the same documents (`docs/tech-stack.md`, `docs/architecture.md`, `CLAUDE.md`); whichever merges later merges `main` and keeps both edits.
+1. Branch `049-code-conventions` by the owner's decision of 2026-11-29 (one branch per change).
+2. E1 (branch cycle 2): the five plain classes `rounded`, `border`, `shadow`, `ring`, `outline` are restricted outside `packages/ui` in addition to Appendix B (92 instead of 87 patterns).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
