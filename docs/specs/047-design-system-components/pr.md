@@ -36,9 +36,9 @@ Closes #47
 - **Nicht dabei:**
   - die React-Komponenten (#34);
   - der Export von Feature-Screens;
-  - Inline-Styles von Seiteninhalten, die nur ein Bereich hat. Sie werden gezählt und kommen in ein Folge-Issue.
+  - Inline-Styles von Seiteninhalten, die nur ein Bereich hat. Sie sind gezählt und stehen in #58.
 
-- Bitte prüfen: die neuen Komponenten und Klassen (Version 31), die Liste der sichtbaren Änderungen an den Screens, die Einstufung „hoch“ mit Wettbewerb, und dass der Gewinner des Wettbewerbs die Screens veröffentlicht.
+- Bitte prüfen: die neuen Komponenten und Klassen (Version 31), die veröffentlichten Screens (Version 44) und die von dir akzeptierten Abweichungen (E18).
 
 ## Status
 
