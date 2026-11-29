@@ -10,7 +10,7 @@ keywords: ["boundaries", "import matrix", "relative import", "workspace dependen
 
 ## Status
 
-proposed
+accepted
 
 One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 010 sets it to `accepted`.
 

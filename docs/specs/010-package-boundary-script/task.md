@@ -3,7 +3,7 @@
 **Origin:** minor-lane request (issue #10, https://github.com/lorenzh/pulk/issues/10)
 **Lane triage:** minor lane. One new private development-tool workspace (`packages/check-boundaries`), no product code, no new third-party dependency, no protocol, pairing, command approval or agent start, no shared contract outside the tool. The change replaces a lint rule by a stronger check, which rule 14 handles with an ADR (0004, written in Specify) and with the amendment K9. Not the fast path: new code with control flow.
 **Path:** normal (minor lane, not fast).
-**Status:** open (Specify)
+**Status:** approved, implementing
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K8 (`026440f`)
 **Complexity:** medium — new code with several edge cases (import forms, path resolution, parsing a Markdown table), test-first with fixture workspaces, plus eight document edits; the main session rates it because the minor lane has no plan
@@ -69,10 +69,10 @@
 **Execution agreement:** **Inherited policy:** `docs/CONSTITUTION.md` at `026440f`, sections 3 to 7; the rules of section 3 apply, notably rule 9 (test first: a failing `bun:test` for each acceptance criterion, then green), rule 12 (documentation is the final criterion), rule 13 (no new dependency here), rule 14 (ADR 0004), rule 17 (review via `lorenzh:reviewing-changes`, saved as `review.md`), rule 18 (frontmatter), rule 19 (what to test). Decide and document: 3 task attempts, 3 branch cycles. Draft runs are skipped by K7; hosted evidence comes after "ready".
 **New policy answers and permanence:** K9 (proposal P12) and ADR 0004 become permanent once approved. No other policy changes.
 **Cold spec verdict:** not-ready at `10ce4e2` (Opus 5.5, native Agent tool, cold context; 6 blocking, 12 non-blocking findings: criteria that fail by construction, an unbuildable scanning contract, absolute-path imports lost by the Biome removal, an undefined "malformed" matrix; all corrected in the next commit). Focused recheck: not-ready at `4632d17` with two blocking findings (`import x = require()` was listed as unchecked although the facility reports it; a `file:` specifier resolved lexically gives a wrong path) and four minor ones, all corrected in the next commit; no further round, as the skill allows one focused recheck
-**Gate state:** draft, not yet requested
-**Presented version:** none
-**Publication evidence:** none
-**Approved by:** none
+**Gate state:** approved
+**Presented version:** `dfea7b2`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/45, head `dfea7b2`, target `main`, draft; `gh pr create`; 0/3 failed attempts
+**Approved by:** Lorenz Hilpert on 2026-11-29, version `dfea7b2`; the approval commit sets the status of ADR 0004 to `accepted`. K9 confirmed as the next free amendment number at approval.
 
 # Context packet
 
