@@ -12,11 +12,11 @@
 
 ## Goal
 
-The repository follows Design System version 31 (`<ds31>`, id `<DS31_ID>`, filled in by the main session before dispatch): byte copies of `tokens.json` and `bundle.css`, an unchanged `tokens.css`, `docs/design-system.md` updated from the version 31 guides (B3), the class map entry `ch-ctx-s` → `hx-composer-ctx hx-composer-ctx--inline` with its version comment and digest, and a class translation that writes each class once. This follows the skill `exporting-design`, workflow "Sync the design system", without its step 1 (the main session has read the artifact for you).
+The repository follows Design System version 31 (`<ds31>`, id `1795973506-2e88`, filled in by the main session before dispatch): byte copies of `tokens.json` and `bundle.css`, an unchanged `tokens.css`, `docs/design-system.md` updated from the version 31 guides (B3), the class map entry `ch-ctx-s` → `hx-composer-ctx hx-composer-ctx--inline` with its version comment and digest, and a class translation that writes each class once. This follows the skill `exporting-design`, workflow "Sync the design system", without its step 1 (the main session has read the artifact for you).
 
 ## Execution decisions
 
-- E1 (plan): **you** rewrite the version sentence of `docs/design-system.md`, section "Changing the design" ("This document follows artifact version …"), to name `<DS31_ID>` and "(version 31)". Task 04 adds the `ds/pulk/` sentences later; do not add them.
+- E1 (plan): **you** rewrite the version sentence of `docs/design-system.md`, section "Changing the design" ("This document follows artifact version …"), to name `1795973506-2e88` and "(version 31)". Task 04 adds the `ds/pulk/` sentences later; do not add them.
 - E2 (plan): the guides of `<ds31>` are German; translate into English and keep values and class names exactly as the artifact has them (skill, step 4).
 - E7 (plan): "every class that B1 calls new" is `<checks>/new-classes.txt` (73 lines).
 - E12 (plan): you work on your own branch `compete/047-02-<X>` in `<work>` and commit there; the judge sees `git diff <task 01 commit>` as an anonymous packet. If you win, the judge's fix review comes back to you: fix each finding in a new commit (no amend, no rebase), a code finding with a test that fails without the fix.
@@ -28,10 +28,10 @@ The repository follows Design System version 31 (`<ds31>`, id `<DS31_ID>`, fille
 | Placeholder | What it is                                                                                                                                              |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `<work>`    | Your temporary worktree at the task 01 commit, on your branch `compete/047-02-<X>`, with `bun install` done. Edit only here and commit your work there. |
-| `<ds31>`    | Download of Design System version 31 (`<DS31_ID>`), read only                                                                                           |
+| `<ds31>`    | Download of Design System version 31 (`1795973506-2e88`), read only                                                                                     |
 | `<ds30>`    | Download of version 30 (`1795917045-e190`), read only, to see which guides changed (`diff -rq <ds30>/project <ds31>/project`)                           |
 | `<checks>`  | `new-classes.txt`, read only                                                                                                                            |
-| `<DS31_ID>` | `<ds31>`'s version id                                                                                                                                   |
+| `<DS31_ID>` | `1795973506-2e88`, `<ds31>`'s version id                                                                                                                |
 
 You do not call the Artifact tool and do not open any folder but these.
 
@@ -111,7 +111,7 @@ Run from the worktree root with `BASE=$(git merge-base HEAD origin/main)`.
 - [ ] 8. Spec criterion 11, sections and type: `grep -n '^## \|^### ' docs/design-system.md` shows `### EmptyState` between `### Dialog` and `### GridList`, `### KeyboardShortcuts` between `### ItemList` and `### Loader`, `### Menu` between `### MemoryEntry` and `### NeedCard` (36 `###` headings under `## Components`), and `### Touch sizes` under `## Spacing, radius and sizes`; READ of that subsection: G1 with its three hit areas, X1, X6, X7 and the cascade order, no size below 44px for tablet or phone. READ of the type table: `label` 400, `heading` 15px/20px, `mono-sm` 12px/16px, empty-state title 18/26.
 - [ ] 9. Spec criterion 11, doc fixes: READ with lines quoted: the Dialog section names `hx-btn--outline` for cancel and `hx-shell-layer` (with `hx-overlay` outside the shell); the SidebarItem example uses `aside.hx-sidebar.hx-shell-side`; inline code examples use `code.hx-code-inline` (`grep -c '<span class="hx-code-inline' docs/design-system.md` prints `0`); the needs empty copy is "Nothing needs you" (`grep -c 'Nothing needs you right now' docs/design-system.md` prints `0`). READ: the sections of C1–C15 describe the B1.3 rows (one quoted sentence per row).
 - [ ] 10. Spec criterion 11, styles: `grep -o 'style="[^"]*"' docs/design-system.md` prints only attributes that set `--pg`, the `width` of `hx-meter-fill` or `hx-skel`, the `left` of `hx-meter-limit` or the `width` of `hx-shell-panel`.
-- [ ] 11. Spec criterion 11, version and count: ``grep -cF 'This document follows artifact version `<DS31_ID>` (version 31)' docs/design-system.md`` prints `1`; `grep -c '1795917045-e190\|version 30' docs/design-system.md` prints `0`; `grep -m1 '^description:' docs/design-system.md` names 36 components.
+- [ ] 11. Spec criterion 11, version and count: ``grep -cF 'This document follows artifact version `1795973506-2e88` (version 31)' docs/design-system.md`` prints `1`; `grep -c '1795917045-e190\|version 30' docs/design-system.md` prints `0`; `grep -m1 '^description:' docs/design-system.md` names 36 components.
 - [ ] 12. Spec criterion 13 for this task: `git diff --name-only $BASE` (with the uncommitted edits: `git status --short`) lists only the seven files of "Files this task may change" and files under `docs/specs/047-design-system-components/`; `git diff $BASE | grep '^+' | grep -n '/tmp/\|/home/\|/root/'` prints nothing.
 - [ ] 13. Spec criterion 14: `bun run fix` leaves `git diff` unchanged (run it, then `git diff --stat` equals the stat before); `bun run check`, `bun run typecheck` and `bun test` exit 0 (`bun test`: the baseline count of `log.md` plus the new test cases, 0 fail).
 
@@ -131,7 +131,7 @@ Run from the worktree root with `BASE=$(git merge-base HEAD origin/main)`.
 
 Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 
-- Two cold competitors, byte-identical packet, each in its own temporary worktree outside the repository folder, in the session's scratch area (`.gitignore` has no `.worktrees/`): `git worktree add --detach <work-02-X> <task 01 commit>`, then `git -C <work-02-X> switch -c compete/047-02-X` and `bun install`). Each commits its work and reports: the diff stat, the outputs of criteria 1–13 (the failing and passing runs of 4 and 6 quoted), judgement calls (translation, section placement).
+- Two cold competitors, byte-identical packet, each in its own temporary worktree outside the repository folder, in the session's scratch area (`.gitignore` has no `.worktrees/`): `git worktree add --detach <work-02-X> <task 01 commit>`, then `git -C <work-02-X> switch -c compete/047-02-X` and `bun install`. Each commits its work and reports: the diff stat, the outputs of criteria 1–13 (the failing and passing runs of 4 and 6 quoted), judgement calls (translation, section placement).
 - The main session runs criteria 1–13 in both worktrees into private `checks.txt` files (model, session and path lines removed) and exports one packet per entry: `node <skill-dir>/scripts/blind-packet.mjs <work-02-X> <task 01 commit> <checks.txt> <deny.txt> <packet-X> --no-builtin-patterns` (pulk's documents name coding agents; the deny file lists both worktree paths and branch names); if it exits non-zero, the Node-less export of plan "Competitions" step 4 (E16). It checks both packets for the deny literals with `grep` before the judge gets them.
 - The judge (cold, deep) gets this packet, the spec ranges of "Spec text" as files (E3), the standards (`CLAUDE.md`, `docs/code-conventions.md`, rules 9 and 19) and the two packets read only; it scores A and B with the skill's table (acceptance criteria, correctness/tests, project standards, quality; 1–5 with evidence), names the winner, and writes one fix review that names the loser's strengths to adopt. The loser's worktree and branch are deleted.
 - The winner fixes each finding in a new commit; gate: the reviewed SHA is an ancestor of `HEAD`, at least one new commit, `git status --porcelain` empty. The same judge re-reviews a fresh packet: APPROVE or BLOCK. Review and re-review: `competition-02.md`.
@@ -140,7 +140,7 @@ Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 ## On success
 
 - **Commit:** the files above, this task file, `competition-02.md`, `log.md`.
-- **Message:** `047-design-system-components task 02: Repository sync and class map`, body: `Design System artifact version <DS31_ID> (version 31).`
+- **Message:** `047-design-system-components task 02: Repository sync and class map`, body: `Design System artifact version 1795973506-2e88 (version 31).`
 
 ## Observation record
 
