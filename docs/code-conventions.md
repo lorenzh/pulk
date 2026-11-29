@@ -18,6 +18,7 @@ level are not repeated here, except the quality gates that this repository adds 
 
 - File names are kebab-case.
 - Workspaces are named `@pulk/<name>`.
+- A domain package is named `@pulk/<domain>-<side>`, with `<side>` one of `core`, `api`, `ui` ([ADR 0005](adr/0005-cut-workspaces-by-domain.md)).
 - Code outside a package imports only the paths listed in that package's `exports` in `package.json`.
 
 ## TypeScript
