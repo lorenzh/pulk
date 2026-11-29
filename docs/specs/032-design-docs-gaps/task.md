@@ -3,7 +3,7 @@
 **Origin:** minor-lane request (issue #32, https://github.com/lorenzh/pulk/issues/32), the can-fix findings of the branch review of change 026
 **Lane triage:** minor lane. Documentation only: no code, no dependency, no workflow, no constitution text and no trust boundary changes. Not the fast path: three existing files change.
 **Path:** normal (minor lane, not fast).
-**Status:** spec in preparation
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended up to change 011 (`0405d18`)
 **Complexity:** low. Two bounded text additions in existing documents. The main session rates it.
@@ -78,10 +78,10 @@ A reader finds the exact format of `docs/design/tokens.css` without reading `doc
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
 **Cold spec verdict:** ready at `1019352` (requested Opus 5.5, effective Opus 5.5); no blocking findings; N1–N5 worked in (line numbers, criterion 2 wording, criterion 1 checklist with `cmp`, decision on the code comment, second link).
-**Gate state:** pending
-**Presented version:** pending
-**Publication evidence:** pending
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `8c97e94`
+**Publication evidence:** draft PR #43 (https://github.com/lorenzh/pulk/pull/43)
+**Approved by:** Lorenz Hilpert, 2026-11-29 ("Approved")
 
 ## Execution decisions
 
