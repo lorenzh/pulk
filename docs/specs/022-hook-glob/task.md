@@ -3,7 +3,7 @@
 **Origin:** minor-lane request (issue #22, https://github.com/lorenzh/pulk/issues/22)
 **Lane triage:** minor lane. One git hook in `lefthook.yml` and the sentences that describe it; no product code, no workspace, no dependency, no workflow, no protocol, pairing, command approval or agent start, no trust boundary. The hook becomes stricter, no gate is lowered or disabled, and no choice of `docs/tech-stack.md` is replaced, so rule 14 needs no ADR. The change edits rule 5 and section 4 of the constitution, so it carries amendment K10.
 **Path:** normal (minor lane, not fast). Three existing files change, and a hook changes what it runs on; the fast path is for additive changes only.
-**Status:** draft
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K8 (`026440f`)
 **Complexity:** low. One line of configuration and four sentences, with behaviour that is observed by commits in a scratch repository. The main session rates it.
@@ -93,10 +93,10 @@ Reproduced by the main session on 2026-11-29 with Biome 2.6.9 and Lefthook 2.2.4
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
 **Cold spec verdict:** not-ready at `c658011` (requested Opus 5.5, effective Opus 5.5, self-reported); blocking the `.cjs` probe (an `export` in CommonJS is a parse error, so "fixed" could only fail); resolved: the probe is valid CommonJS and Current state 2 states Biome's parse error. Five non-blocking notes worked in (lefthook diff criterion, more probes, P3/P4 wording, table realignment, merge note); focused recheck at `0baaa79` (Opus 5.5, self-reported): ready; criterion 1 run red at the base and green with P1, criteria 2–4 and 6 run as written; two wording notes on criterion 6 worked in (separator dashes, "documentation criterion").
-**Gate state:** pending
-**Presented version:** pending
-**Publication evidence:** pending
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `11c9fa4`
+**Publication evidence:** draft PR #46 (https://github.com/lorenzh/pulk/pull/46)
+**Approved by:** Lorenz Hilpert, 2026-11-29 ("Approved")
 
 ## Execution decisions
 
