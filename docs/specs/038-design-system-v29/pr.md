@@ -14,17 +14,36 @@ Closes #38
 
 ## Status
 
-Draft: the contract waits for Spec approval by Lorenz Hilpert. Nothing outside the change folder has changed yet.
+Delivered and marked ready after the local gates and the review (constitution K7). The contract was approved by Lorenz Hilpert on 2026-11-29 at `4aeddc4`. CI runs now; the job `ci` must be green before the merge.
 
 - Contract: [docs/specs/038-design-system-v29/task.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/038-design-system-v29/task.md#minor-lane-approval-contract)
+- Review: [docs/specs/038-design-system-v29/review.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/038-design-system-v29/review.md)
 - Log: [docs/specs/038-design-system-v29/log.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/038-design-system-v29/log.md)
 
-## Checks so far
+## What changes
 
-- Cold spec challenge (Opus 5.5): not-ready at `c0b4e0f`. Blocking: the Dialog guide still named a composer shadow; the commit message lacked the artifact version. Resolved by Design System version 30 and the retargeted contract.
-- Focused recheck at `0bbfbf8` (Opus 5.5): ready; two non-blocking findings worked in.
-- Baseline at `b4eca00`: check, typecheck and 44 tests pass.
-- Cross-family rule not met: every worker is an Anthropic model, in separate contexts.
+- `docs/design/tokens.json`: byte-identical to Design System version `1795917045-e190` (version 30); `body` line height 22px and 15 updated usage notes plus the shadow note.
+- `docs/design-system.md`: the matching rows of the color, shadow, type, spacing and radius tables in English; the sections Button, Dialog, Select and Tabs follow their version-30 guides; the version sentence names version 30. Most of the line count is table realignment; `git diff -w` shows 52 changed lines.
+- Unchanged: `docs/design/tokens.css` (the `tokens-css` output is `cmp`-equal) and `docs/design/bundle.css` (same sha256 as version 30).
+
+## Tasks
+
+Task 01: done in attempt 1 of 3 (commit `81eeb09`), verified by a separate verifier with its own commands.
+
+- Criteria 1 and 2: `cmp` of `tokens.json` and `bundle.css` against version 30; `tokens-css` output equal to `tokens.css`.
+- Criterion 3: every changed note compared with its German source, the four sections sentence by sentence with their guides; none of the ten stale phrases remains.
+- Criteria 4 and 5: only the two files changed; `bun run fix` stable; check, typecheck and 44 tests pass.
+
+## Review
+
+Task review: **approve**, 0 needs-fix, 0 should-fix, 2 can-fix, both corrected by the verifier inside the two files:
+
+- the `idle` row now reads "Mark for idle", like the other state rows;
+- the Tabs segment example shows the views Overview / Workspace that the guide names. The implementer's "Status: Open / Done" was not in the guide and reused the state word "done"; the old "Effort" example contradicted version 30.
+
+No follow-up issue is needed. Cross-family rule not met: implementer Sonnet 5.5 (route, not self-reported), verifier Opus 5.5, in separate contexts.
+
+Note for the merge: after "ready", delivery pushes no further commit; this head is the one CI tests.
 
 ## Execution decisions
 
