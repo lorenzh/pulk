@@ -1,0 +1,7 @@
+# SDD log — 041-cli-test-cleanup
+
+| When       | Step              | Outcome                                                                                                                                                                                                                                                   |
+| ---------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-29 | Specify research  | Done: both findings reproduced at 0405d18 (a filtered run leaves one design-export-cli directory; the tokens-css write error carries the input prefix and Bun's message); a probe showed Bun 1.4.4 skips beforeAll and afterAll of a fully filtered block |
+| 2026-11-29 | Specify agreement | Done: decisions 1–2, proposals P1–P4, rated low                                                                                                                                                                                                           |
+| 2026-11-29 | Baseline          | At 0405d18 plus the change folder: bun run check exit 0, typecheck exit 0, bun test 54 pass 0 fail (lines 99.39 %), pre-push exit 0                                                                                                                       |
