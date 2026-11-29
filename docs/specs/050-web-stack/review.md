@@ -184,3 +184,55 @@ Blocking: finding 1
 Next: Fix the blocking findings, then request a re-review of the delta `57f5ef35cf608f44d74cbd320d5ace7d6107775d..HEAD`
 
 fix first
+
+## Branch review, cycle 2
+
+Reviewed state: `8980a0ea13aee72dc58d68725af1593a4be67523` plus the uncommitted fix of the main session (`docs/README.md`, `task.md` E1, `log.md`), committed afterwards with this report and no other change
+Base (merge-base): `f1d9c8d8b1ec917546351cf8dcca582693b0c929`
+CI run belongs to: none; the pull request is a draft (K7)
+
+### One Minute
+
+**approve with suggestions.** Finding 1 is resolved: execution decision E1 adds `docs/README.md` to the task's surface, and the index has one line each for ADRs 0006 and 0007 in the form of the existing ADR lines. Finding 2 stays open as a can-fix and becomes a follow-up issue at delivery. The delta since `8980a0e` touches only `docs/README.md`, `task.md` and `log.md`.
+
+- Findings: 0 needs fix · 0 should fix · 1 can fix (finding 2, open)
+- CI: none on the draft; local gates green
+- Criteria: 1–7 [OK] (5 and 6 as amended by E1); 8 pending after ready
+- Reviewed by: Opus 5.5 (`claude-opus-5-5`, self-reported), cold branch reviewer
+- Not checked: criterion 8; the CI jobs on GitHub (draft)
+
+### Re-review (`8980a0ea13aee72dc58d68725af1593a4be67523`..fix)
+
+| Finding                                           | Status     | Proof                                                                                                                                                                                                                                                                                        |
+| ------------------------------------------------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. No index line for ADRs 0006 and 0007           | [RESOLVED] | `grep -c "adr/000[67]" docs/README.md` -> `2`; both lines sit after 0005 as `  - [adr/<file>](adr/<file>): <summary>.`, like 0001–0005; `git diff -w BASE -- docs/README.md` adds only these two lines; E1 in `task.md` records the surface change with its reason and impact on criterion 5 |
+| 2. Paraglide runtime under the coverage threshold | [OPEN]     | unchanged; can fix, follow-up issue at delivery                                                                                                                                                                                                                                              |
+
+New from the fixes: nothing.
+
+### Checked
+
+- `git status --short` against `8980a0e`: only `docs/README.md`, `docs/specs/050-web-stack/task.md`, `docs/specs/050-web-stack/log.md`
+- Criterion 5 with E1: `git diff --name-only BASE -- . ':!docs/specs/050-web-stack'` -> `CLAUDE.md`, `docs/README.md`, both ADRs, `docs/architecture.md`, `docs/tech-stack.md`; `package.json` and `bun.lock` diff 0 bytes; `ls apps/web packages/ui` exit 2
+- Criterion 6: 69 relative links in `docs/README.md`, the changed documents and the change folder, 0 bad; both local-path greps exit 1
+- `bun run fix` -> "No fixes applied", `git diff` `cmp`-equal before and after; `bun run check` exit 0 (172 files, boundaries ok); `bun run typecheck` exit 0; `bun test` exit 0 (125 pass, 0 fail); `bunx lefthook run pre-push --force` exit 0; `bun audit` exit 0 ("No vulnerabilities found")
+
+### Not checked
+
+- Criterion 8: observed at delivery after ready (K7)
+
+### Models and effort
+
+| Role                 | Model (runtime-verified)                    | Effort  | Family    |
+| -------------------- | ------------------------------------------- | ------- | --------- |
+| Cold branch reviewer | Opus 5.5 (`claude-opus-5-5`, self-reported) | unknown | Anthropic |
+
+Cross-family rule NOT MET (Anthropic only).
+Round 2 · Base `f1d9c8d8b1ec917546351cf8dcca582693b0c929`
+
+### VERDICT: APPROVE WITH SUGGESTIONS
+
+Blocking: none
+Next: Merge allowed. 1 can-fix finding may become a follow-up issue.
+
+approve with suggestions

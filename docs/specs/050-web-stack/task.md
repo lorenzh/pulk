@@ -330,7 +330,9 @@ Read on 2026-11-29 from the npm registry (package documents), its search API (we
 
 ## Execution decisions
 
-None yet.
+| #   | Decision                                                                                                                                                    | Reason                                                                                                                                                                                                                            | Impact                                                                                                 |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| E1  | `docs/README.md` joins the files this task may change: one index line each for ADR 0006 and ADR 0007 under the ADR list, in the form of the existing lines. | Branch review cycle 1 (`8980a0e`), finding 1: `docs/README.md` keeps one line for every document under `docs/`, and rule 12 requires the change to complete `docs/`; changes 009, 010 and 048 added their ADR lines the same way. | Criterion 5 (surface) also allows `docs/README.md`; `grep -c "adr/000[67]" docs/README.md` prints `2`. |
 
 # Context packet
 
