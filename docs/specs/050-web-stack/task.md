@@ -3,7 +3,7 @@
 **Origin:** minor-lane request (issue #50, https://github.com/lorenzh/pulk/issues/50), with the owner's decisions of 2026-11-29 in the issue and in the Specify conversation
 **Lane triage:** minor lane. Documentation only: rows of `docs/tech-stack.md` (rule 15), the section `apps/web` and one open point of `docs/architecture.md`, one sentence of `CLAUDE.md`, and two ADRs. No product code, no workspace, no installed dependency (packages are installed with the workspace that needs them), no workflow, no protocol, pairing, command approval or agent start, no trust boundary (rule 20). Replacing Vite and TanStack Router in `docs/tech-stack.md` needs an ADR under rule 14 ([ADR 0007](../../adr/0007-web-ui-with-bun-and-react-router.md)); settling the open point "Which library carries the UI texts" needs one too ([ADR 0006](../../adr/0006-ui-texts-with-paraglide.md)). Adding libraries under rule 13 needs no ADR.
 **Path:** normal (minor lane, not fast). Three existing files change and two files are added.
-**Status:** Specify (draft, not approved)
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K10 (`a25b236`)
 **Complexity:** medium. The text is copied verbatim from Appendix A to C, but two ADRs replace founding decisions of `docs/tech-stack.md`. The main session rates it.
@@ -323,10 +323,10 @@ Read on 2026-11-29 from the npm registry (package documents), its search API (we
 
 **Cold spec verdict:** not-ready at `3d587e0` (requested Fable 5.2, effective Opus 5.5 as the fallback, self-reported); blocking: (1) file-based routes and the `@tanstack/router-plugin` row contradict the code-based route composition of change 048, and with code-based routes Vite also reloads on a routes-module edit, so P1 rested partly on a non-difference; (2) `hono/client` is rejected by change 048 (ADR 0005, rule 9), so decision 8 and criterion 3 must cite it; (3) ADR 0006 did not say in which workspace the messages live under ADR 0005, nor how `tsc` without a bundler sees the generated code. Resolved: a second trial per the owner's decision (Bun with React Router 7, catalog instead of Storybook); P1 rests on the dev-server failure, the Tailwind plugin and the Storybook builder; decisions 9 and 10; ADR 0006 names the workspaces and the compile step through `prepare` and `typecheck`. Non-blocking notes worked in: fixed ADR numbers, `@tailwindcss/cli` named, criterion 1 made checkable, target text instead of line numbers.
 **Focused recheck:** not-ready at `1345ecd` (Opus 5.5, self-reported); it reproduced Bun with React Router 8 (dev server, hot reload with state, compiler output, `Bun.build`, `@tailwindcss/cli`); blocking: accepted ADR 0005 of change 048 still says that `apps/web` composes the routes "in code with TanStack Router", and accepted ADRs are never edited. Resolved: ADR 0007's Decision replaces these words and keeps the rest of ADR 0005; Current state 4 and P13 corrected. Non-blocking notes worked in: the dates of React Router 8, the catalog without the compiler (P3), the Markdown of criterion 1. Owner decisions 11 to 15 recorded.
-**Gate state:** pending (Specify draft)
-**Presented version:** —
-**Publication evidence:** —
-**Approved by:** —
+**Gate state:** approved
+**Presented version:** `28b61ee`
+**Publication evidence:** draft PR #53 (https://github.com/lorenzh/pulk/pull/53)
+**Approved by:** Lorenz Hilpert, 2026-11-29 ("50 und 47 freigegeben"); Q3 and Q4 confirmed as option A; ADRs 0006 and 0007 set to `accepted`
 
 ## Execution decisions
 

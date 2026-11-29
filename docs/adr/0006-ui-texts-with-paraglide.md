@@ -10,7 +10,7 @@ keywords: ["paraglide", "i18n", "translation", "german", "english", "message fun
 
 ## Status
 
-proposed
+accepted
 
 One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 050 sets it to `accepted`.
 

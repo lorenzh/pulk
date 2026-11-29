@@ -10,7 +10,7 @@ keywords: ["bun bundler", "vite", "react router", "tanstack router", "storybook"
 
 ## Status
 
-proposed
+accepted
 
 One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 050 sets it to `accepted`.
 
