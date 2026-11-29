@@ -147,7 +147,21 @@ Also tool-checked after P1 and P2: "File names are kebab-case" and "Use named ex
 
 ## Execution decisions
 
-None yet.
+- **E1** (2026-11-29, Opus 5.5): Branch cycle 2 fix: the five plain classes `rounded`, `border`, `shadow`, `ring`, `outline` are added to the restricted patterns outside `packages/ui` (92 instead of 87 patterns). Reason: branch review cycle 1 finding 1 (they passed Biome although the Web section forbids them). Impact: `biome.json` differs from Appendix B by those five entries, inserted after `"divide-*"` in the `classes` of `noTailwindRestrictedClasses`:
+
+  ```json
+  "rounded": "Only packages/ui styles (docs/code-conventions.md, Web).",
+  "border": "Only packages/ui styles (docs/code-conventions.md, Web).",
+  "shadow": "Only packages/ui styles (docs/code-conventions.md, Web).",
+  "ring": "Only packages/ui styles (docs/code-conventions.md, Web).",
+  "outline": "Only packages/ui styles (docs/code-conventions.md, Web).",
+  ```
+
+  Affected criteria: 2 (compare `biome.json` with Appendix B plus these five entries) and 3 (the extra probe below, appended to the probe script; red at `BASE`: exit 0, "Checked 15 files", no diagnostic; with the change: exit 1, "Checked 15 files", 15 diagnostics, the ten of criterion 3 plus `noTailwindRestrictedClasses` five times on `plain.tsx` line 2, columns 25, 33, 40, 47 and 52 for `rounded`, `border`, `shadow`, `ring`, `outline`):
+
+  ```sh
+  printf 'export function Plain() {\n\treturn <div className="rounded border shadow ring outline" />;\n}\n' > apps/web/src/plain.tsx
+  ```
 
 # Context packet
 
@@ -608,6 +622,25 @@ Implementer: Opus 5.5 (`claude-opus-5-5`), 2026-11-29, worktree of `049-code-con
 
 Judgement calls: the Observation record is a new section at the end of this file (none existed). The K11 date is 2026-11-29, the day of approval recorded in the gate fields. Criterion 7's leak grep hits only the criterion's own text.
 
+**Branch cycle 2 fix** (Opus 5.5, `claude-opus-5-5`, 2026-11-29; finding of branch review cycle 1 at `a28e5bc`): the plain classes `rounded`, `border`, `shadow`, `ring` and `outline` passed outside `packages/ui`. Five patterns were added after `divide-*` in `biome.json`, recorded as execution decision E1. P2, criterion 3 and Appendix B keep their approved text (`5debfbd`). E1 adds the probe `plain.tsx` to criterion 3 and expects 15 diagnostics in 15 files. Re-run in new scratch copies of `BASE` (removed afterwards):
+
+- Criterion 2: `biome.json` equals Appendix B plus the five entries of E1, inserted after `"divide-*"`. During the fix, `jq -S` gave diff exit 0 against Appendix B with those entries. `bun run check` exits 0.
+- Criterion 3, red at `BASE`: exit 0, "Checked 15 files … No fixes applied.", no diagnostic. With the `biome.json` of `a28e5bc`: exit 1, "Found 10 errors", none on `plain.tsx` (the gap). Green with the fix: exit 1, "Checked 15 files", "Found 15 errors", the ten of criterion 3 plus:
+
+  ```text
+  apps/web/src/plain.tsx:2:25 lint/nursery/noTailwindRestrictedClasses   The Tailwind CSS class rounded isn't allowed in this project.
+  apps/web/src/plain.tsx:2:33 lint/nursery/noTailwindRestrictedClasses   … border …
+  apps/web/src/plain.tsx:2:40 lint/nursery/noTailwindRestrictedClasses   … shadow …
+  apps/web/src/plain.tsx:2:47 lint/nursery/noTailwindRestrictedClasses   … ring …
+  apps/web/src/plain.tsx:2:52 lint/nursery/noTailwindRestrictedClasses   … outline …
+  ```
+
+  The negative probes still report nothing: `button.tsx`, `index.ts`, `centered.tsx`, `placed.tsx`, and `flex gap-2 p-4` in `bots-page.tsx`.
+- Criterion 4: unchanged. Exit 1, "Checked 11 files", "Found 10 errors", the same list as before.
+- Gates: `bun run fix` leaves the diff stable. `bun run check`, `bun run typecheck`, `bun test` and `bunx lefthook run pre-push --force` all exit 0.
+
+`docs/code-conventions.md` was not changed. Its Web text already forbids radii, borders and shadows, and the five plain classes belong to the families it lists.
+
 ## Verify log
 
 Attempt 1, 2026-11-29. Checked head `9e39270` plus the uncommitted implementation; blobs `docs/code-conventions.md` `22f3041fc73d`, `biome.json` `584e183beab7`, `docs/tech-stack.md` `04415ac903cd`, `CLAUDE.md` `8264df7821ba`, `docs/architecture.md` `3c3f9334e2c5`, `docs/CONSTITUTION.md` `d71c1e5a01fa`. BASE `a25b236` (`git merge-base HEAD origin/main`, after `git fetch origin main`). The Observation record was not reused; every row below is the verifier's own run. The appendices were extracted from the code blocks of this file by script and compared with `diff`; `git diff 5debfbd -- <this file>` shows that only the gate fields and the Observation record changed since the approved version, so the appendices are the approved ones. Scratch repositories outside the repository, written `<scratch>/base` and `<scratch>/chg` (`git archive a25b236`, `git init`, `node_modules` linked; `<scratch>/chg` with the edited `biome.json` copied over), the probe script of the acceptance criteria extracted from this file and run in both. Biome 2.6.9.
@@ -637,6 +670,20 @@ Privacy: no local path or e-mail in any repository file the change touches (grep
 
 **Verifier:** requested `opus` (native Agent tool, Anthropic, inherited effort); effective Opus 5.5 (`claude-opus-5-5`), self-reported
 **Verdict:** met (criteria 1–9; 10 pending at delivery)
+
+Branch cycle 2, 2026-11-29. Cold branch reviewer, who wrote none of the change; the Observation record was not reused. Checked head `a0794de` plus the uncommitted fix: blobs `biome.json` `2503c37b0445`, this file `92c48b47d305` (before this entry). BASE `a25b236`. Scratch repositories outside the repository (`git archive` of BASE, of head with its committed `biome.json`, equal to that of `a28e5bc` (`cmp`), and of head with the fixed `biome.json`; `git init`, `node_modules` linked), the probe script, Appendix B and Appendix C extracted from this file by script. Biome 2.6.9. Removed afterwards.
+
+| #   | Met | Evidence                                                                                                                                                                                                                                                                                                   |
+| --- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2   | yes | As amended by E1: `cmp biome.json <Appendix B with the five E1 entries inserted after "divide-*">` identical; `jq -S` diff exit 0; 92 class patterns; `bun run check` exit 0, "Checked 158 files"                                                                                                          |
+| 3   | yes | BASE: exit 0, "Checked 15 files … No fixes applied.", no diagnostic. Cycle-1 `biome.json`: exit 1, "Found 10 errors", none on `plain.tsx`. Probe script plus the E1 probe. Fix: exit 1, "Found 15 errors", the ten as before plus `plain.tsx:2:25`, `2:33`, `2:40`, `2:47`, `2:52`; negative probes silent |
+| 4   | yes | Appendix C with the fix: exit 1, "Checked 11 files", "Found 10 errors", the list of the criterion; the named gaps silent                                                                                                                                                                                   |
+| 9   | yes | `bun run fix` "No fixes applied", `git diff` `cmp`-equal before and after; `bun run check`, `bun run typecheck`, `bun test` (125 pass), `bunx lefthook run pre-push --force` and `bun audit` exit 0                                                                                                        |
+
+Extra probes with the fix: `hover:border md:shadow focus:ring dark:rounded focus-visible:outline` outside `packages/ui` reports five errors (none with the cycle-1 `biome.json`); `rounded border shadow ring outline` inside `packages/ui` reports nothing. `git status` lists only `biome.json` and this file. The first form of the fix edited P2, criterion 3 and Appendix B of the approved contract in place and left `## Execution decisions` at "None yet." (review.md, branch review cycle 2, finding 2). Recheck after the implementer's correction: P2, criterion 3 with the probe script and Appendix B are `cmp`-identical to `5debfbd`; `git diff 5debfbd` of this file above the Observation record touches only the gate fields and `## Execution decisions` (E1); `biome.json` equals Appendix B plus exactly the five E1 entries; criteria 2 and 3 as amended by E1 pass as above; gates rerun, all exit 0.
+
+**Verifier:** cold branch reviewer, Opus 5.5 (`claude-opus-5-5`), self-reported
+**Verdict:** criteria 2 and 3 (as amended by E1), 4 and 9 met with the fix; branch review cycle 2 `approve with suggestions` (criterion 10 pending after ready)
 
 ## Task review
 

@@ -175,3 +175,93 @@ Blocking: finding 1 (should fix)
 Next: Fix the blocking findings, then request a re-review of the delta a28e5bcb4695898b361afa156e460a6d9f4fab21..HEAD
 
 fix first
+
+## Branch review, cycle 2
+
+Reviewed commit: `a0794de705e4d06cf9c312e0dddd75e177482d09` (`049-code-conventions`, 2026-11-29) plus the fix of this cycle (`biome.json` blob `2503c37b04459a93a8fa616032fa109c9838e863`, `task.md` with E1), committed after this review
+Base (merge-base): `a25b23614402933a6c9f09251f3b04d4e9d91c9b`
+CI run belongs to: `a0794de705e4d06cf9c312e0dddd75e177482d09` SAME for the committed part; CI and Audit are `skipped` there (draft pull request #51, K7). CI has not run on any commit of this branch.
+
+Lane: one task (minor). Cold branch reviewer of constitution rule 17, skill `lorenzh:reviewing-changes`; wrote none of the change.
+
+settings: small-diff=50/3 (default)
+settings: ci-local-minutes=15 (default)
+settings: comparable-places=3 (default)
+settings: reviewer-router=ask (default)
+
+### One Minute
+
+**approve with suggestions.** The fix works: outside `packages/ui` the plain classes `rounded`, `border`, `shadow`, `ring` and `outline` are reported, also with variants, while BASE stays silent and the cycle-1 `biome.json` misses them. Its first form rewrote the approved contract in place (finding 2); the implementer restored P2, criterion 3 and Appendix B to `5debfbd` and recorded the change as E1, rechecked here. Criteria 2 and 3 as amended by E1, 4 and 9 hold; the gates are green. Only criterion 10 stays open until ready.
+
+- Findings: 0 needs fix · 0 should fix open (finding 2 raised and resolved in this cycle) · 0 can fix · 0 legacy
+- CI: GitHub Actions at `a0794de`: CI `skipped`, Audit `skipped` (draft, K7); local gates green
+- Rules read: `CLAUDE.md`, `docs/CONSTITUTION.md` (rules 12, 15, 17, section 6 cadence, section 7 policy), the contract `docs/specs/049-code-conventions/task.md`, `biome.json`, `docs/code-conventions.md` (Web), `review.md` cycle 1
+- Security: no trust boundary touched; the delta holds no local path or e-mail
+- Criteria: 2, 3 (as amended by E1), 4, 9 [OK]; 1, 5–8 unchanged by the delta; criterion 10 [NOT-CHECKABLE] before ready
+- Reviewed by: Opus 5.5 (`claude-opus-5-5`, self-reported), cold branch reviewer
+- Not checked: criterion 10; the ADR 0005 wording conflict of cycle 1 (unchanged)
+
+### CI result
+
+Source: `gh run list --commit a0794de705e4d06cf9c312e0dddd75e177482d09` → run 46266075845 CI `completed/skipped`, run 46266075853 Audit `completed/skipped`. `gh api repos/lorenzh/pulk/pulls/51`: `draft` true, head `a0794de`. Local gates at the working tree with the final fix:
+
+| Gate                                 | Result | Output                                                                          |
+| ------------------------------------ | ------ | ------------------------------------------------------------------------------- |
+| `bun run fix`                        | [OK]   | "Checked 158 files … No fixes applied", `git diff` `cmp`-equal before and after |
+| `bun run check`                      | [OK]   | exit 0, "Checked 158 files … No fixes applied", boundaries ok                   |
+| `bun run typecheck`                  | [OK]   | exit 0                                                                          |
+| `bun test`                           | [OK]   | exit 0, 125 pass, 0 fail, 13 files                                              |
+| `bunx lefthook run pre-push --force` | [OK]   | exit 0, typecheck, test and boundaries                                          |
+| `bun audit`                          | [OK]   | exit 0, "No vulnerabilities found (checked 50 packages)"                        |
+
+### Acceptance criteria
+
+Scratch repositories from `git archive` of BASE, of head (its committed `biome.json` is `cmp`-equal to that of `a28e5bc`) and of head with the fixed `biome.json`; `git init`, `node_modules` linked; the approved probe script plus E1's probe, Appendix B, E1's entries and Appendix C extracted from `task.md` by script; Biome 2.6.9. Removed after the review.
+
+| #   | Criterion (short form; verbatim in task.md)                      | Status          | Evidence                                                                                                                                                                                          |
+| --- | ---------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2   | `biome.json` = Appendix B (plus E1's five entries); check exit 0 | [OK]            | Appendix B with E1's five lines inserted after `"divide-*"`: `cmp` identical to `biome.json`, `jq -S` diff exit 0; 92 patterns; check exit 0                                                      |
+| 3   | Red at BASE, ten diagnostics plus E1's five, negatives clean     | [OK]            | BASE exit 0, "Checked 15 files", no diagnostic; cycle-1 config "Found 10 errors", none on `plain.tsx`; fix "Found 15 errors", `plain.tsx:2:25/33/40/47/52` for the five classes; negatives silent |
+| 4   | Known limits                                                     | [OK]            | Appendix C with the fix: "Checked 11 files", "Found 10 errors" as listed, parse "Tailwind-specific syntax is disabled."; the named gaps silent                                                    |
+| 9   | Gates                                                            | [OK]            | see CI result                                                                                                                                                                                     |
+| 10  | `ci` success after ready                                         | [NOT-CHECKABLE] | the pull request is a draft; CI runs after ready (K7)                                                                                                                                             |
+
+Criteria 1 and 5–8: the delta touches only `biome.json` and the change folder (`git status --porcelain --untracked-files=all`), so the evidence of cycle 1 stands.
+
+### Re-review (`a28e5bcb4695898b361afa156e460a6d9f4fab21`..working tree)
+
+| Finding                                                                  | Status     | Proof                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Bare `rounded`, `border`, `shadow`, `ring`, `outline` pass            | [RESOLVED] | `plain.tsx` probe: five `noTailwindRestrictedClasses` with the fix, none with the cycle-1 config; `hover:border md:shadow focus:ring dark:rounded focus-visible:outline` five errors; the same plain classes in `packages/ui` silent                                                                                                                                                                                                                       |
+| 2. The fix rewrote the approved contract in place, no execution decision | [RESOLVED] | Raised in this cycle: P2 read "92 patterns" against "87" at `5debfbd` and `## Execution decisions` read "None yet." (`docs/CONSTITUTION.md:193`, `:205`). After the correction: the P2 row, the probe script with criterion 3, and Appendix B extracted from `task.md` and from `git show 5debfbd:` are `cmp`-identical; `git diff 5debfbd` above the Observation record touches only the gate fields and E1; E1 names reason, impact and criteria 2 and 3 |
+
+New from the fixes: nothing.
+
+### Checked
+
+- `biome.json` against BASE adds exactly the five patterns after `divide-*` to the cycle-1 configuration, and nothing else.
+- `docs/code-conventions.md` Web lists `border-*`, `ring-*`, `rounded-*`, `shadow-*`, `outline-*`; its statement stays true with the plain classes added, and its list of tool gaps no longer conflicts with the configuration.
+- Whole branch diff against BASE once more: `CLAUDE.md`, `docs/CONSTITUTION.md`, `docs/architecture.md`, `docs/tech-stack.md`, `biome.json` match P2 to P6 (with E1) as in cycle 1; nothing new.
+- 2 suspicions without proof discarded.
+
+### Not checked
+
+- Criterion 10: CI runs after ready (K7). CI has not run on any commit of this branch.
+- Rule conflict with ADR 0005 of cycle 1 (message handler parsing): unchanged, settled by whichever change merges second.
+
+### Models and effort
+
+| Role                         | Model (runtime-verified)                    | Effort    | Family    |
+| ---------------------------- | ------------------------------------------- | --------- | --------- |
+| Implementer of the fix       | Opus 5.5 (`claude-opus-5-5`, per record)    | inherited | Anthropic |
+| Branch reviewer (this cycle) | Opus 5.5 (`claude-opus-5-5`, self-reported) | unknown   | Anthropic |
+
+Cross-family rule NOT MET (Anthropic only).
+Round 2 · Base `a25b23614402933a6c9f09251f3b04d4e9d91c9b`
+
+### VERDICT: APPROVE WITH SUGGESTIONS
+
+Blocking: none
+Next: Merge allowed once criterion 10 is observed after ready. 0 can-fix findings, so no follow-up issue.
+
+approve with suggestions
