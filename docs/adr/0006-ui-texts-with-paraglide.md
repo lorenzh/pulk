@@ -12,7 +12,7 @@ keywords: ["paraglide", "i18n", "translation", "german", "english", "message fun
 
 proposed
 
-One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 050 sets it to `accepted`. If the Spec approver answers question Q2 of change 050 with i18next, this file is rewritten before approval with i18next as the decision and Paraglide JS as the alternative.
+One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 050 sets it to `accepted`.
 
 ## Date
 
@@ -24,7 +24,7 @@ The web UI is in English and German, English is the default (`CLAUDE.md`), and c
 
 Change 048 (ADR 0005, cut workspaces by domain) splits the web side into `<domain>-ui` packages that import neither an app nor each other, around `packages/ui` and `packages/web-kit`. Texts therefore cannot live in `apps/web` alone. `bun run typecheck` runs `tsc` in the `pre-push` hook and in CI without a bundler, so it must find generated message code on its own.
 
-Change 050 compared two libraries that pass rule 13 on 2026-11-29: Paraglide JS 3.2.2 and i18next 27.2.10 with react-i18next 18.0.3. In its trials, the same React 19 component with two messages in two languages, built with Bun 1.4.4 and minified, weighed 69,128 bytes gzip with Paraglide JS and 84,044 bytes with i18next, against 65,430 bytes without either. Two Paraglide outputs in one page switched language together, and the second added 1,077 bytes gzip. Compiling twice gave byte-identical output (24 files, 159 KB per workspace, of which `runtime.js` is 87 KB before bundling).
+Change 050 compared two libraries that pass rule 13 on 2026-11-29, Paraglide JS 3.2.2 and i18next 27.2.10 with react-i18next 18.0.3, and the owner chose Paraglide JS (2026-11-29). In its trials, the same React 19 component with two messages in two languages, built with Bun 1.4.4 and minified, weighed 69,128 bytes gzip with Paraglide JS and 84,044 bytes with i18next, against 65,430 bytes without either. Two Paraglide outputs in one page switched language together, and the second added 1,077 bytes gzip. Compiling twice gave byte-identical output (24 files, 159 KB per workspace, of which `runtime.js` is 87 KB before bundling).
 
 ## Decision
 
