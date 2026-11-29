@@ -1,11 +1,12 @@
-# Task 01: Sync design system version 29
+# Task 01: Sync design system version 30
 
 **Origin:** minor-lane request (issue #38, https://github.com/lorenzh/pulk/issues/38)
+**Lane triage:** minor lane. No product code, no dependency, no workflow, no constitution text and no trust boundary changes; two existing documentation files follow a newer artifact version along an existing workflow.
 **Path:** normal (minor lane, not fast). Two existing files change; the fast path is for additive changes only.
 **Status:** spec in preparation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended up to change 011 (`b4eca00`)
-**Complexity:** low. It is a bounded copy and text update along an existing workflow (the skill `exporting-design`, workflow (b)). The main session rates it.
+**Complexity:** low. It is a bounded copy and translation along an existing workflow (the skill `exporting-design`, workflow (b)). The main session rates it.
 **Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** standard (Opus 5.5; the one-task verifier row, low)
 **Routes:**
 
@@ -15,43 +16,57 @@
 - Main session: Opus 5.5.
 
 **Fallbacks and limits:** Sonnet → Opus; Opus → Fable; Fable → Opus with the limitation recorded; then terminal failure. 3 task attempts, 3 branch cycles, 3 publication attempts.
+**Recovery and terminal failure:** a failed verify returns the task to the implementer with the verifier's findings, up to 3 attempts. After the third failure, or when a limit above is used up, the change stops in terminal failure: the main session records the state in `log.md`, leaves the draft PR open and reports to the owner. Nothing is merged.
 
 ## Goal
 
-`docs/design/tokens.json` and `docs/design-system.md` follow Design System version 29, in which `tokens.json` no longer contradicts the README and `bundle.css`.
+`docs/design/tokens.json` and `docs/design-system.md` follow Design System version 30, in which `tokens.json` and the component guides no longer contradict the README and `bundle.css`.
 
 ## Current state at `b4eca00`
 
 - `docs/design/` and `docs/design-system.md` follow version `1795899304-43e7` (version 28); `docs/design-system.md` line 1540 says so.
-- In version 28, `tokens.json` contradicted its README and `bundle.css`, and some usage notes described the state before the update to the screens.
-- On 2026-11-29 the main session fixed this in the artifact. The result is version `1795916877-a6c8` (version 29), read into a folder outside the worktree, `<v29>`. Its `project/tokens.json` has sha256 `cd0f50a8c2fc2446523bae5f8efcd3aebe3645154dd67bf524c01b4765c528b5`.
-- The only changed value is type style `body`: `lineHeight` `24px` → `22px`.
-- The text changes are in the `usage` of these tokens:
+- In version 28, `tokens.json` contradicted its README and `bundle.css`, some usage notes described the state before the update to the screens, and four component guides still said the composer has a shadow or that segment tabs replace selects.
+- On 2026-11-29 the main session fixed this in the artifact:
+  - version `1795916877-a6c8` (version 29) fixed `tokens.json`;
+  - version `1795917045-e190` (version 30) fixed the guides of Dialog, Button, Select and Tabs, after the cold spec challenge found the Dialog contradiction.
+- Version 30 was read into a folder outside the worktree, `<v30>`. Evidence, sha256:
+  - `<v30>/project/tokens.json`: `cd0f50a8c2fc2446523bae5f8efcd3aebe3645154dd67bf524c01b4765c528b5` (same as version 29);
+  - `<v30>/project/components/bundle.css`: `25bc16887e9e5e02cc591c7ce1c4e7f15fc4fbfc1fa08bcd073614fd88fe79c0`, identical to `docs/design/bundle.css`. The `bundle.css` copy step of workflow (b) is therefore a no-op.
+- `tokens.json`: the only changed value is type style `body`: `lineHeight` `24px` → `22px`. The text changes are in the `usage` of these tokens:
   - color: `border`, `state-idle`, `state-thinking`, `state-working`, `state-waiting`, `state-blocked`, `state-done`, `overlay`;
   - type: `body`;
   - spacing: `space-6`, `space-8`;
   - radius: `radius-lg`, `radius-xl`;
   - shadow: `shadow-popover`, `shadow-dialog`, plus the shadow `note`.
-- `bundle.css`, the README and the component guides are unchanged in version 29.
-- `bun packages/design-export/src/cli.ts tokens-css <v29>/project/tokens.json` is byte-identical to `docs/design/tokens.css` (checked 2026-11-29), so `tokens.css` does not change.
-- `docs/design-system.md` takes these notes into English in five places:
-  - the color table (lines 349–361, 359 for `overlay`, and the `border` row);
+- Guides changed in version 30 (`<v30>/project/components/<Name>/README.md`):
+  - Dialog: carries the shadow `shadow-dialog`; inside the app shell the layer sits in `div.hx-shell-layer`.
+  - Button: the verb-first examples are "Create bot" / "Bot erstellen" and "Approve" / "Erlauben".
+  - Select: machine and harness use `OptionCard`; model, effort and permissions are choice buttons in the chat `Composer`; two or three fixed values without description (theme) use `SegmentedControl`.
+  - Tabs: the segment switch is for two to four views; fixed values like the theme use `SegmentedControl`, choices with a description `OptionCard`; `hx-tabs--line` with `hx-need-tabs` filters under "Needs you" (count in `<small>`).
+- The README of the design system is unchanged since version 28.
+- `bun packages/design-export/src/cli.ts tokens-css <v30>/project/tokens.json` is byte-identical to `docs/design/tokens.css` (checked 2026-11-29), so `tokens.css` does not change.
+- `docs/design-system.md` places that change:
+  - the color table: `border` (line 327), the state rows (lines 349–359), `overlay` (line 363);
   - the shadow note and table (lines 376–381);
-  - the type table (line 413);
+  - the type table, `body` (line 413);
   - the spacing table (lines 433–434);
-  - the radius table (lines 443–444).
+  - the radius table (lines 443–444);
+  - the component sections Button (line 753), Dialog (line 1036, the sentence at 1038), Select (line 1352), Tabs (line 1463);
+  - the version sentence (line 1540).
 
 ## In one minute
 
-- Die Widersprüche sind im Design System behoben (Version 29). Diese Änderung holt die Fassung ins Repo, mit dem Sync-Ablauf des neuen Skills.
+- Die Widersprüche sind im Design System behoben (Version 29 für die Tokens, Version 30 für vier Komponenten-Anleitungen). Diese Änderung holt die Fassung ins Repo, mit dem Sync-Ablauf des neuen Skills.
 - Einziger geänderter Wert: Zeilenhöhe von `body` 24 → 22 px, wie im Chat und in `bundle.css`.
-- Der Rest sind Nutzungshinweise:
-  - die Formen der Zustands-Marken (`idle` ist ein großer grauer Punkt, kein Cursor-Strich; kein pulsierender Rahmen mehr);
-  - Abstände (Chat-Nachrichten 22 px, Formularfelder 18 px, Abschnitte mit Linie);
-  - der Composer hat Radius 8 und keinen Schatten;
-  - wo Linien und Schatten vorkommen.
-- `docs/design/tokens.json` wird Byte für Byte ersetzt. `tokens.css` bleibt gleich; der Befehl `tokens-css` hat das schon bestätigt. `docs/design-system.md` übernimmt die neuen Hinweise auf Englisch und nennt Version 29.
-- Unverändert: `bundle.css`, `tokens.css`, alle Komponenten, alle anderen Dokumente.
+- Der Rest sind Hinweise:
+  - die Formen der Zustands-Marken: `idle` großer grauer Punkt (kein Cursor-Strich), `thinking` pendelnder kleiner Punkt, `working` Punkt, der klein und groß wird, `waiting` Raute (Freigabe oder Frage), `blocked` gedrehtes Quadrat, `done` grüner Punkt; kein pulsierender Rahmen mehr;
+  - Abstände: Chat-Nachrichten 22 px, Formularfelder 18 px, Abschnitte mit Linie und 28 px Rand;
+  - der Composer hat Radius 8 und keinen Schatten; Schatten tragen nur Menüs, Popover, Dialog, Command-Menü und die überlagernde Navigation;
+  - Dialog: Schatten `shadow-dialog`, Ebene in `hx-shell-layer`;
+  - Select und Tabs: Maschine und Harness als `OptionCard`, Modell, Effort und Rechte im Composer, Theme als `SegmentedControl`; Tabs filtern unter „Braucht dich“;
+  - Button: Beispiele „Create bot“ und „Approve“.
+- `docs/design/tokens.json` wird Byte für Byte ersetzt. `tokens.css` und `bundle.css` bleiben gleich (per Befehl bzw. Prüfsumme bestätigt). `docs/design-system.md` übernimmt die neuen Hinweise auf Englisch und nennt Version 30.
+- Unverändert: `bundle.css`, `tokens.css`, alle anderen Dokumente.
 
 ## Minor-lane approval contract
 
@@ -59,17 +74,19 @@
 
 | #   | Question                  | Answer                                                                                    | Source                                                                                        | Acceptance impact |
 | --- | ------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----------------- |
-| 1   | Fix in the artifact first | Yes, version 29; then copy to the repository                                              | `CLAUDE.md`, section Design; user message 2026-11-29 ("Take care of the contradiction first") | criteria 1–3      |
+| 1   | Fix in the artifact first | Yes, versions 29 and 30; then copy to the repository                                      | `CLAUDE.md`, section Design; user message 2026-11-29 ("Take care of the contradiction first") | criteria 1–3      |
 | 2   | Which value wins          | The README and `bundle.css` (the state of the screens): `body` 14/22, messages 22px apart | user decision 2026-11-28 ("Die screens sind aktueller")                                       | criterion 3       |
 
 **Author proposals, confirmed by Spec approval:**
 
-| #   | Proposal                                                                                                                                                                                                                                                                                                                                                                  |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1  | Follow workflow (b) of `.claude/skills/exporting-design/SKILL.md`. Copy `<v29>/project/tokens.json` byte for byte to `docs/design/tokens.json`, and run `tokens-css` into `docs/design/tokens.css`; no change is expected there.                                                                                                                                          |
-| P2  | `docs/design-system.md`:<br>• replace the English usage notes of the tokens listed in "Current state" with translations of their version-29 notes;<br>• change the `body` row to `22px`;<br>• replace the version sentence in "Changing the design" by `1795916877-a6c8` (version 29).<br>Translate the notes, do not rewrite them; nothing else in the document changes. |
+| #   | Proposal                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | Follow workflow (b) of `.claude/skills/exporting-design/SKILL.md`. Copy `<v30>/project/tokens.json` byte for byte to `docs/design/tokens.json`. The `bundle.css` copy is a no-op (same sha256). Run `tokens-css` into `docs/design/tokens.css`; no change is expected there.                                                                                                                                                                                                                                        |
+| P2  | `docs/design-system.md`:<br>• replace the English usage notes of the tokens listed in "Current state" with translations of their version-30 notes;<br>• change the `body` row to `22px`;<br>• bring the sections Button, Dialog, Select and Tabs in line with their version-30 guides;<br>• replace the version sentence in "Changing the design" by `1795917045-e190` (version 30).<br>Translate the notes, do not rewrite them; English UI words follow the language rules of the document. Nothing else changes. |
 
 **Open questions:** None.
+
+**New policy answers and permanence:** none. The change applies existing rules (K6, `CLAUDE.md` section Design, skill workflow (b)).
 
 **Execution agreement:**
 
@@ -79,7 +96,7 @@
   - rule 19: documentation only, so executable observations replace tests;
   - rule 20: no trust boundary.
 - **Surface and limitation:** native Agent tool, Anthropic models only, separate contexts.
-- **Inputs:** `<v29>` is given to the workers by the main session; no repository file names it.
+- **Inputs:** `<v30>` is given to the workers by the main session; no repository file names it.
 - **Unexpected decisions:** any change to a value other than `body` line height, or to a file other than the two, is product behaviour: ask and wait.
 - **Required human gate:** Spec approval by Lorenz Hilpert.
 - **Publication:**
@@ -88,7 +105,7 @@
   - The agent does not merge unless the owner asks.
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
-**Cold spec verdict:** pending.
+**Cold spec verdict:** not-ready at `c0b4e0f` (requested Opus 5.5, effective Opus 5.5). Blocking: the Dialog guide still said the composer has a shadow, and the commit message lacked the artifact version. Both resolved: version 30 fixes the guides, the message names the version. Non-blocking findings (line numbers, case-insensitive grep, table realignment, `bundle.css` evidence, missing contract items, untracked files, the German summary) are worked in. Focused recheck: pending.
 **Gate state:** pending
 **Presented version:** pending
 **Publication evidence:** pending
@@ -96,9 +113,10 @@
 
 ## Execution decisions
 
-| #   | Decision                                                                               | Reason                                         | Impact            |
-| --- | -------------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------- |
-| 1   | The branch is `ccr-9773bbea-czu6mt`; the folder is `docs/specs/038-design-system-v29`. | The harness allows pushes only to that branch. | Links in `pr.md`. |
+| #   | Decision                                                                               | Reason                                                                                                              | Impact            |
+| --- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| 1   | The branch is `ccr-9773bbea-czu6mt`; the folder is `docs/specs/038-design-system-v29`. | The harness allows pushes only to that branch.                                                                      | Links in `pr.md`. |
+| 2   | The target is version 30, the folder keeps the name `038-design-system-v29`.           | The challenge found a guide contradiction that version 30 fixes; renaming the folder would break the issue's links. | None.             |
 
 # Context packet
 
@@ -114,7 +132,8 @@
 
 - `.claude/skills/exporting-design/SKILL.md` (workflow (b))
 - `docs/design-system.md`, the lines named in "Current state"
-- `<v29>/project/tokens.json`
+- `<v30>/project/tokens.json`
+- `<v30>/project/components/{Button,Dialog,Select,Tabs}/README.md`
 
 ## Files this task may change
 
@@ -127,27 +146,28 @@
 
 `BASE` is `$(git merge-base HEAD origin/main)`.
 
-1. `docs/design/tokens.json` is byte-identical to `<v29>/project/tokens.json` (`cmp`; sha256 as in "Current state").
+1. `docs/design/tokens.json` is byte-identical to `<v30>/project/tokens.json` (`cmp`; sha256 as in "Current state"), and `docs/design/bundle.css` is byte-identical to `<v30>/project/components/bundle.css` and unchanged against `BASE`.
 2. `bun packages/design-export/src/cli.ts tokens-css docs/design/tokens.json | cmp - docs/design/tokens.css` passes, and `docs/design/tokens.css` is unchanged against `BASE`.
 3. `docs/design-system.md`:
-   - every token listed in "Current state" has a usage note in its table that translates its version-29 note;
+   - every token listed in "Current state" has a usage note in its table that translates its version-30 note;
    - the `body` row shows `22px`;
-   - the document contains none of "cursor bar", "pulsing", "Composer, menus", "Dialog, composer" and "replaces the dividing line" (grep);
-   - the version sentence names `1795916877-a6c8` (version 29);
-   - `git diff -w BASE -- docs/design-system.md` shows changes only in those rows, the shadow note and the version sentence.
-4. Only the two files changed outside `docs/specs/038-design-system-v29/`: `git diff --name-only BASE -- . ':!docs/specs/038-design-system-v29'`.
+   - the sections Button, Dialog, Select and Tabs say what their version-30 guides say: Dialog names `shadow-dialog` and `hx-shell-layer`; Button names "Create bot" and "Approve"; Select names `OptionCard`, `Composer` and `SegmentedControl`; Tabs names `SegmentedControl`, `OptionCard` and `hx-need-tabs`;
+   - `grep -inF` finds none of "cursor bar", "pulsing", "Composer, menus", "Dialog, composer", "replaces the dividing line", "besides the composer" and "Allow once" in the document;
+   - the version sentence names `1795917045-e190` (version 30);
+   - `git diff -w BASE -- docs/design-system.md` shows changes only in those rows, the shadow note, those four sections and the version sentence; separator and header lines of a changed table may change only by realignment.
+4. Only the two files changed outside `docs/specs/038-design-system-v29/`: `git diff --name-only BASE -- . ':!docs/specs/038-design-system-v29'` lists exactly them, and `git status --porcelain` shows no untracked file outside the change folder.
 5. `bun run fix` leaves `git diff` unchanged; `bun run check`, `bun run typecheck` and `bun test` exit 0.
 6. After the PR is marked ready (K7), the job `ci` of its head commit is `success`; observed by delivery.
 
 ## Baseline commands for this surface
 
-**Captured at:** `b4eca00`. To be captured in preparation: `bun run check`, `bun run typecheck`, `bun test`.
+**Captured at:** `b4eca00`, before Spec approval: see `log.md`, row "Baseline".
 
 ## On success
 
 The verifier writes the verdicts and the log row, and commits the two files, this task file, `log.md` and `review.md`. The main session delivers.
 
-- **Message:** `038-design-system-v29 task 01: Sync design system version 29`
+- **Message:** `038-design-system-v29 task 01: Sync design system version 30 (1795917045-e190)`
 
 ## Observation record
 
