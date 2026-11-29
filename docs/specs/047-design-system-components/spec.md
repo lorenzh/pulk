@@ -4,6 +4,7 @@
 **Lane:** full (draft), rated high. The `hx-` classes, their structure and their values are a shared contract: the screens, the exporter's class map, `docs/design-system.md` and `packages/ui` (#34) depend on them. `packages/ui` builds its components with shadcn/ui and Tailwind v4 and uses `bundle.css` and the `hx-` classes as the reference it is checked against (#34, #49), not as its runtime CSS. The change edits two artifacts, `docs/design/`, the class map and the class translation in `packages/design-export` and the documentation, in four dependent tasks.
 **Cold spec challenge:** not ready at `cda102e` (3 findings, 8 smaller points); resolved in `25fad47`.
 **Focused recheck:** not ready at `fa967cf` (2 blocking items, 2 should-fix, 4 minor points, publishing); all resolved in this revision; second focused recheck pending.
+**Second focused recheck:** ready at `0fa1a2d` (Opus 5.5 as the Fable fallback, self-reported): task order 01→02→03→04 consistent; `computed.ts` with `k.json` runs (93 of 100 checks fail on the version-30 renders, 0 on the sample stylesheet); E5, I70, S1, P7, base and log fixed. Two points for the plan: competitors that may publish need the Artifact tool from the start with an instruction not to publish (or the winner is resumed), and publishing to an existing artifact needs a read or file listing first; criterion 11 of task 02 names the version sentence that B4 gives to task 04.
 **Compiled against constitution:** ratified 2026-11-27, amended up to K10 (with K9 of change 010), at `a25b236`.
 
 ## In one minute
