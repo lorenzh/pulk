@@ -60,7 +60,7 @@ Must not: forward raw ACP messages to the hub, open an inbound port, or import `
 
 ### `packages/protocol`
 
-Responsibility: the Zod schemas and types of the daemon–hub messages, the browser–hub WebSocket
+Responsibility: the Zod schemas and types of the pulk protocol messages between daemon and hub, the browser–hub WebSocket
 messages and the hub HTTP API.
 
 Must not: import any workspace other than `packages/shared`.
@@ -92,7 +92,9 @@ Must not: import any other workspace or depend on an npm package.
 
 ## Dependency rules
 
-The matrix shows which workspace may import which package (row imports column). Every import that
+Terms: a workspace is any directory under `apps/*` or `packages/*`. An app is a workspace under `apps/*`. A library is a workspace under `packages/*`. A package is an npm package; every workspace is one, named `@pulk/<name>`.
+
+The matrix shows which workspace may import which library (row imports column). Every import that
 is not marked `yes` is forbidden.
 
 |                          | protocol | db  | acp | ui  | shared |
@@ -129,7 +131,7 @@ in that workspace's `package.json`.
 
 ## Daemon–hub connection
 
-- The daemon opens one outgoing, persistent WebSocket to the hub. The machine needs no inbound
+- The daemon opens one outgoing, persistent WebSocket to the hub. The pulk protocol runs over it: the message set between daemon and hub, implemented in the package `@pulk/protocol`. The machine needs no inbound
   port.
 - `wss://` is required, except for `ws://` to `localhost` in development.
 - Messages are typed JSON envelopes from `packages/protocol`, validated on both sides.
@@ -202,4 +204,4 @@ Each point is decided in a future ADR.
 - Which protocol versions a hub accepts from older daemons (future ADR).
 - Which library carries the UI texts in German and English (future ADR).
 - Sheriff, a tool that checks module boundaries from a configuration file, for boundaries inside
-  a package, once it supports TypeScript 7 (future ADR).
+  a workspace, once it supports TypeScript 7 (future ADR).

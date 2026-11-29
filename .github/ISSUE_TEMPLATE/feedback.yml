@@ -7,6 +7,8 @@ body:
     attributes:
       label: Your feedback
       description: "What would you like, and why would it help?"
+    validations:
+      required: true
   - type: textarea
     id: example
     attributes:

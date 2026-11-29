@@ -17,7 +17,7 @@ level are not repeated here, except the quality gates that this repository adds 
 ## Files and names
 
 - File names are kebab-case.
-- Packages are named `@pulk/<name>`.
+- Workspaces are named `@pulk/<name>`.
 - Code outside a package imports only the paths listed in that package's `exports` in `package.json`.
 
 ## TypeScript
