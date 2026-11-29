@@ -3,7 +3,7 @@
 **Origin:** minor-lane request (issue #37, https://github.com/lorenzh/pulk/issues/37), the can-fix findings of the branch review of change 028
 **Lane triage:** minor lane. One development-tool workspace (`packages/design-export`), no product code, no dependency, no protocol, pairing, command approval or agent start, no shared contract outside the tool. Not the fast path: control flow changes.
 **Path:** normal (minor lane, not fast).
-**Status:** spec in preparation
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended up to change 011 (`a4d4611`)
 **Complexity:** low. Three local fixes with a unit test each, in an existing workspace. The main session rates it.
@@ -85,10 +85,10 @@ Reproduced by the main session on 2026-11-29:
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
 **Cold spec verdict:** not-ready at `be82e1d` (requested Opus 5.5, effective Opus 5.5). Blocking: criterion 3 could not pass, because Bun's read error names the path itself. Resolved by P3 (error code instead of the message) and the reworded criterion 3. Non-blocking: `parseValues("null")` added to criterion 1; the spawn test resolves the CLI from `import.meta.dir` with `process.execPath`; lone surrogates and `&#0;` decode without throwing and are accepted as they are; a Recovery line added. Focused recheck at `9317b20` (Opus 5.5): ready; P3 tried on a scratch copy gave the exact expected message for `tokens-css` and `copy`; two nits worked in (the surrogate note moved to criterion 2; the one-prefix check marked as a regression guard).
-**Gate state:** pending
-**Presented version:** pending
-**Publication evidence:** pending
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `c977eb6`
+**Publication evidence:** draft PR #40 (https://github.com/lorenzh/pulk/pull/40)
+**Approved by:** Lorenz Hilpert, 2026-11-29 ("Approved")
 
 ## Execution decisions
 
