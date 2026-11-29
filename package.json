@@ -8,11 +8,12 @@
 		"packages/*"
 	],
 	"scripts": {
-		"check": "biome check .",
+		"check": "biome check . && bun run boundaries",
 		"fix": "biome check --write .",
 		"typecheck": "tsc --noEmit",
 		"test": "bun test",
-		"prepare": "lefthook install"
+		"prepare": "lefthook install",
+		"boundaries": "bun packages/check-boundaries/src/cli.ts"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",

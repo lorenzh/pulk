@@ -16,3 +16,5 @@ pre-push:
       run: bun run typecheck
     - name: test
       run: bun test --pass-with-no-tests
+    - name: boundaries
+      run: bun run boundaries

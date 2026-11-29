@@ -97,34 +97,33 @@ Terms: a workspace is any directory under `apps/*` or `packages/*`. An app is a 
 The matrix shows which workspace may import which library (row imports column). Every import that
 is not marked `yes` is forbidden.
 
-|                          | protocol | db  | acp | ui  | shared |
-| ------------------------ | -------- | --- | --- | --- | ------ |
-| `apps/hub`               | yes      | yes | no  | no  | yes    |
-| `apps/web`               | yes      | no  | no  | yes | yes    |
-| `apps/daemon`            | yes      | no  | yes | no  | yes    |
-| `packages/protocol`      | —        | no  | no  | no  | yes    |
-| `packages/db`            | no       | —   | no  | no  | yes    |
-| `packages/acp`           | no       | no  | —   | no  | yes    |
-| `packages/ui`            | no       | no  | no  | —   | yes    |
-| `packages/shared`        | no       | no  | no  | no  | —      |
-| `packages/design-export` | no       | no  | no  | no  | no     |
+|                             | protocol | db  | acp | ui  | shared |
+| --------------------------- | -------- | --- | --- | --- | ------ |
+| `apps/hub`                  | yes      | yes | no  | no  | yes    |
+| `apps/web`                  | yes      | no  | no  | yes | yes    |
+| `apps/daemon`               | yes      | no  | yes | no  | yes    |
+| `packages/protocol`         | —        | no  | no  | no  | yes    |
+| `packages/db`               | no       | —   | no  | no  | yes    |
+| `packages/acp`              | no       | no  | —   | no  | yes    |
+| `packages/ui`               | no       | no  | no  | —   | yes    |
+| `packages/shared`           | no       | no  | no  | no  | —      |
+| `packages/design-export`    | no       | no  | no  | no  | no     |
+| `packages/check-boundaries` | no       | no  | no  | no  | no     |
 
 No workspace imports an app.
 
 ### Development tools
 
 `packages/design-export` is a development tool: it imports no workspace, no workspace imports it,
-and it declares `zod` and `playwright-core`.
+and it declares `zod` and `playwright-core`. `packages/check-boundaries` is a development tool: it
+imports no workspace, no workspace imports it, declares no dependency.
 
-Lint rules in `biome.json` enforce part of the matrix. An import of a package that the
-workspace's `package.json` does not declare fails (`noUndeclaredDependencies`). A relative import
-whose path contains `packages/` or `apps/` fails (`noRestrictedImports`). Not machine-checked:
-that a `package.json` declares only the dependencies the matrix allows; a relative import between
-two workspaces of the same folder, such as `../../db/src/index.ts`; and a deep import by package
-name past the `exports` field, which Bun rejects at run time. The task review checks these until a
-boundary check script exists (issue #10). The rule also rejects a path inside one workspace that
-passes through a folder named `packages` or `apps`, so no workspace uses these folder names inside
-itself.
+Biome checks undeclared dependencies: an import of a package that the workspace's `package.json`
+does not declare fails (`noUndeclaredDependencies` in `biome.json`). The script `bun run boundaries`
+(part of `bun run check`) checks relative imports that leave a workspace, workspace dependencies
+against the matrix, matrix rows and names. Not machine-checked: the deep import by package name past
+the `exports` field (Bun rejects it at run time), `/// <reference path>`, the type-position
+`import("x").T` and an import with a non-literal argument.
 
 Every package that a workspace imports, also a development tool such as Playwright, is declared
 in that workspace's `package.json`.

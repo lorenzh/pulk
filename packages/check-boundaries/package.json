@@ -1,0 +1,8 @@
+{
+	"name": "@pulk/check-boundaries",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	}
+}
