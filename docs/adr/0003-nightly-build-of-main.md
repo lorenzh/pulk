@@ -10,7 +10,7 @@ keywords: ["nightly", "main", "pre-release", "moving tag", "container image", "d
 
 ## Status
 
-proposed
+accepted
 
 One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 009 sets it to `accepted`.
 

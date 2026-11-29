@@ -10,7 +10,7 @@ keywords: ["semver", "changesets", "release pull request", "changelog", "git tag
 
 ## Status
 
-proposed
+accepted
 
 One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 009 sets it to `accepted`.
 

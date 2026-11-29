@@ -2,7 +2,7 @@
 
 **Origin:** minor-lane request (issue #9, https://github.com/lorenzh/pulk/issues/9)
 **Path:** normal (minor lane, not fast) — documents only: three ADRs written in Specify, four document edits. Lane triage (constitution section 5): the change decides a distribution and release policy but builds none of it (out of scope of the issue), and it changes no pulk protocol message, pairing, approval or agent-process behaviour (how the hub learns a daemon's version is explicitly left to the protocol work), so the minor lane holds. Rule 14 applies in the other direction: this change is the ADR for the open point "How the daemon is distributed and updated" of `docs/architecture.md`.
-**Status:** open (Specify)
+**Status:** approved, implementing
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K8 (`0405d18`)
 **Complexity:** low — three ADRs written in Specify and four small document edits; the main session rates it because the minor lane has no plan
@@ -67,10 +67,10 @@ pulk has recorded decisions for its versioning, its changelog and release flow, 
 **Execution agreement:** **Inherited policy:** `docs/CONSTITUTION.md` at `0405d18`, sections 3 to 7; the rules of section 3 apply, notably rule 12 (documentation is the final criterion), rule 14 (this change is the required ADR), rule 17 (review via `lorenzh:reviewing-changes`, saved as `review.md`), rule 18 (frontmatter). Decide and document: 3 task attempts, 3 branch cycles. Draft runs are skipped by K7; hosted evidence comes after "ready".
 **New policy answers and permanence:** The ADRs become permanent once approved (an ADR is never edited afterwards). No constitution text changes.
 **Cold spec verdict:** not-ready at `8ff8ff9` (Opus 5.5, native Agent tool, cold context; 5 blocking, 8 non-blocking findings, resolved by reworking the contract and writing the ADRs in Specify). **Focused recheck:** not-ready at `8a3b949` with one blocking finding (the version a nightly reports sorted before its release) and five non-blocking ones, all corrected in the next commit (nightly version `<next patch>-nightly.<UTC date>.g<short commit>`, comparison wording, npm alternative, image visibility, changelog files, stale complexity line and grep note). No further challenge round, as the skill allows only one focused recheck.
-**Gate state:** draft, not yet requested
-**Presented version:** none
-**Publication evidence:** none
-**Approved by:** none
+**Gate state:** approved
+**Presented version:** `d919d2a`
+**Publication evidence:** draft https://github.com/lorenzh/pulk/pull/44, head `d919d2a`, target `main`, draft; `gh pr create`; 0/3 failed attempts
+**Approved by:** Lorenz Hilpert on 2026-11-29, version `d919d2a`; the approval commit sets the status of ADRs 0001 to 0003 to `accepted`.
 
 # Context packet
 
