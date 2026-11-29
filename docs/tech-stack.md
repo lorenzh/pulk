@@ -64,9 +64,9 @@ major version. Every other entry says "pinned when added".
 
 ### UI styling and components
 
-| Choice                                                                                  | Purpose                                                       | Status  |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------- |
-| Tailwind v4, shadcn/ui theme, `hx-` components, Geist and Geist Mono, pinned when added | Styling and components of the web UI, after the design system | planned |
+| Choice                                                                                              | Purpose                                                                                                                                                                                                                                                                                         | Status  |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Tailwind v4, shadcn/ui theme, `hx-` components (reference), Geist and Geist Mono, pinned when added | Styling and components of the web UI, after the design system: `packages/ui` implements the `hx-` components of [`design/bundle.css`](design/bundle.css) as React components with Tailwind v4 and shadcn/ui and is the only workspace that styles ([code conventions](code-conventions.md#web)) | planned |
 
 ### Validation and wire types
 
