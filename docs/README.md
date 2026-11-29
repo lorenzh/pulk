@@ -1,7 +1,7 @@
 ---
 
 title: Documentation index
-description: Entry point to the pulk documentation, with one line for every document under docs and a glossary of the terms hub, daemon, machine, agent, bot, pairing, approval and conversation.
+description: Entry point to the pulk documentation, with one line for every document under docs and a glossary of the terms hub, daemon, machine, agent, bot, pairing, approval, conversation, domain and kernel.
 tags: [architecture, security, code-conventions, adr, sdd]
 keywords: [documentation, glossary, hub, daemon, machine, agent, bot, pairing, approval, conversation]
 ---
@@ -31,6 +31,7 @@ A document with the line `Status: target state` describes what will be built, no
   - [adr/0002-hub-image-and-daemon-binary.md](adr/0002-hub-image-and-daemon-binary.md): the hub as a container image and the daemon as a single binary.
   - [adr/0003-nightly-build-of-main.md](adr/0003-nightly-build-of-main.md): the nightly build of every new state of `main`.
   - [adr/0004-check-boundaries-with-a-script.md](adr/0004-check-boundaries-with-a-script.md): the script that checks relative imports and workspace dependencies against the import matrix, in place of a Biome path rule.
+  - [adr/0005-cut-workspaces-by-domain.md](adr/0005-cut-workspaces-by-domain.md): the hub and web libraries cut by domain into `<domain>-core`, `<domain>-api` and `<domain>-ui` packages around a layered kernel, with the apps as composition roots and the daemon as one app.
 - [templates/](templates/): the templates.
   - [templates/package-readme.md](templates/package-readme.md): the template for the README of a workspace.
 - [specs/](specs/): the specs of changes.
@@ -47,3 +48,5 @@ A document with the line `Status: target state` describes what will be built, no
 - pairing: a machine pairs with the hub with a one-time code that the UI shows, and then receives a long-lived token that the hub can revoke.
 - approval: a permission request of an agent and the answer to it.
 - conversation: the chat with a bot.
+- domain: one area of the product with its own data and behaviour, such as `auth` or `machines`; on the hub and web side it is split into the packages `<domain>-core`, `<domain>-api` and `<domain>-ui` ([ADR 0005](adr/0005-cut-workspaces-by-domain.md)).
+- kernel: the libraries without a domain: `protocol`, `db`, `acp`, `ui`, `shared`, `hub-kit` and `web-kit`. The domain packages build on all of them except `acp`, which only `apps/daemon` uses.

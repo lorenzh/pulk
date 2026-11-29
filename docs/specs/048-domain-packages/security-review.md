@@ -1,0 +1,56 @@
+# Security review — 048-domain-packages
+
+Reviewed commit: `753b846` (`048-domain-packages`, 2026-11-29)
+Base (merge base with `origin/main`): `a25b23614402933a6c9f09251f3b04d4e9d91c9b`
+Diff: `git diff a25b236 753b846` — ADR 0005, `docs/architecture.md`, `CLAUDE.md`, `docs/tech-stack.md`, `docs/code-conventions.md`, `docs/README.md` and the change folder. `docs/security.md` and `docs/CONSTITUTION.md` are unchanged (`git diff --name-only a25b236 HEAD -- docs/security.md docs/CONSTITUTION.md` prints nothing).
+
+Reviewer: requested Fable 5.2 (deep tier, constitution rule 20), effective Opus 5.5 (`claude-opus-5-5`, self-reported) as the recorded fallback while Fable is unavailable until 2026-12-01; cold context, without the implementer's or the verifier's reasoning; same provider as the author (no cross-provider route exists).
+Skill: `security-review` could not load (its preamble runs `git diff origin/HEAD...`, and `origin/HEAD` does not exist in the worktree); the review follows constitution rule 20 and the reviewing discipline of rule 17 directly: a finding needs proof, an unproven suspicion is discarded.
+
+Kind of change: documentation and architecture only. No code, no dependency, no secret. The review judges the design these documents fix for later code against the fixed rules of `docs/security.md`.
+
+## Verdict
+
+**No proven finding.** The documents keep fixed rules 1, 2, 6, 8 and 9 of `docs/security.md` whole and contain no text that permits weakening a fixed rule. Eleven suspicions were checked and discarded; six of them name hardening that the first `hub-kit` change should write down (see "Carry to the first hub-kit change").
+
+## The plan's six questions
+
+1. **Approval gate (rule 1). Kept.** Exactly one component answers an agent: `docs/architecture.md:72-75` "Every permission request goes from the adapter to the approval module of `apps/daemon`; only that module answers the agent, and it answers "allow" only after the hub has recorded the approval and sent it"; `:78-79` "Must not: … answer a permission request anywhere but in its approval module"; `:100-102` the adapter "only translates and hands every permission request of its agent to the approval module"; ADR 0005 `:59` says the same. A missing message never becomes "allow": `:75` "When the hub is unreachable, the request stays unanswered", `:308` "nothing on the daemon treats a missing message as "allow"". On the hub side only `approvals-api` can send an approval answer, because `send` covers only "the message types its domain owns" (`:305-307`, ADR `:102`) and the approval is owned by `approvals` (`:152`).
+2. **Authorization (rule 2). Kept.** Routes: ADR `:99` "Every route sits behind the authenticator unless the module marks it public (sign-in, pairing)". Queries: `docs/architecture.md:247-249` "the actor comes from the `Context` of each call, and a query filters by the owner it names". `send`: `:309-310` "Before it sends, the module checks with the request's `Context` that the machine belongs to the acting owner … without that check it does not send". Cross-domain and remote: `:250-251` "fails closed: when the contract finds no row, or the call fails, the request is denied", which covers a contract that later becomes a network call (ADR `:103`).
+3. **Browser–hub (rules 6, 8, 9). Kept.** `docs/architecture.md:123-124` `hub-kit` "applies CSRF protection and the `Origin` check to every module"; `:340-343` the browser WebSocket "carries only live updates from the hub … no module handles a message from a browser"; ADR `:106` the same. Every route parses its input with the `-core` schema (ADR `:99`).
+4. **Hub–daemon (rule 6). Kept.** One owner per type with a start-time stop: `:126-127` "a message type with two handlers … stop the hub at start". Parse before handler: `:303-304` "parses the payload with the owning `-core` schema before its handler runs". Envelope, version and size limit stay in `packages/protocol`: `:84-85`, `:300-302`, `:313-314`.
+5. **Authenticators. Kept as a requirement.** ADR `:104` "`auth-api` provides the authenticator of browser requests and `machines-api` the one of daemon connections. Exactly one module provides each." The start-time stop list of `hub-kit` (`docs/architecture.md:126-127`) does not name it; see discarded suspicion 3.
+6. **Weakening of a fixed rule. None.** `docs/security.md` is unchanged; every changed passage that touches a fixed rule links it as binding (`:74`, `:249`, `:310`), and the constitution keeps `docs/security.md` above the other documents (`docs/CONSTITUTION.md:41`).
+
+## The caller's further questions
+
+- **`send(machineId, message)` constrained enough?** Who: every handler, listener and contract implementation of a module (ADR `:102`). Which types: only its domain's own (`docs/architecture.md:305-307`). Which machine: only one the acting owner from the `Context` owns, else no send (`:309-310`). Offline: "not delivered", the module decides, and the daemon never treats absence as "allow" (`:307-308`). Enforcement of the type restriction and the owner check is left to the first `hub-kit` (suspicions 4 and 5).
+- **Domain spoofing through `-core` schemas and dispatch by type?** No path in the text: a type carries its domain as prefix, has one handler, and is parsed with the owning schema before the handler (`:301-304`); `send` is limited to own types. Moving the schemas changes where they are defined, not who parses them; the wire format is unchanged (ADR `:165`).
+- **Public routes.** The exception is a per-route mark by the module, with sign-in and pairing as the named cases (ADR `:99`). It is constrained by text and review, not by a check (suspicion 2). Rule 2 still binds every request that names a machine, bot or conversation, and rule 10 still rate-limits sign-in and pairing.
+- **Outbox and orphaned references.** Fail closed: ADR `:123` "A reference whose row is gone is treated as not found"; `docs/architecture.md:372-373` "A reference to a removed row of another domain fails closed". Authorization never depends on event delivery, so a lost event (`:396-397`) cannot grant access (suspicion 7).
+- **Multi-tenancy (C4).** `:226-227` and rule 6 (`:247-249`) forbid "the one user" in module state; `Context` is passed through (`:114-115`). The live channel's audience is not written down (suspicion 1).
+
+## Proven findings
+
+None.
+
+## Suspicions checked and discarded
+
+Each was discarded because no changed text contradicts a fixed rule or opens a path that the unchanged rules of `docs/security.md` do not already close. The ones marked **carry** name what the first `hub-kit` change should state, so that the kit enforces what the documents now leave to review.
+
+1. **Live channel audience (C4, rule 2). Carry.** `docs/architecture.md:125-126` `hub-kit` "holds the event bus and the live channel to browsers"; `:342` "Modules publish live updates to it through `hub-kit`". No text says an update reaches only the browser sessions of the owner it concerns, and `hub-kit` holds no domain logic (`:130`), so it cannot know the owner itself. Discarded: the earlier text was equally silent (`git diff a25b236 HEAD -- docs/architecture.md`, removed line "The browser holds one WebSocket to the hub for bot states, chat output and approval requests."), nothing permits a broadcast, and rule 2 and the asset "Chat content and command output" bind. Carry: the publishing module names the owner from its `Context`, and `hub-kit` delivers only to that owner's authenticated sessions.
+2. **Public routes unconstrained. Carry.** Any module may mark any route public (ADR `:99`); no allow-list and no row in the check table (`docs/architecture.md:260-270`). Discarded: rule 2 binds regardless, and the named cases are the two that rule 10 rate-limits. Carry: the public routes are listed in one place (the `apps/hub` configuration or `hub-kit`) and the review checklist names them.
+3. **Authenticator count not a start-time stop. Carry.** ADR `:104` requires exactly one each, but `docs/architecture.md:126-127` lists only the name, message-type and contract stops; a hub with no browser authenticator could pass routes through. Discarded: the requirement is written and "Every route sits behind the authenticator" leaves no unauthenticated route. Carry: none or two authenticators of a kind stop the hub at start.
+4. **Type ownership of handlers and `send`. Carry.** The text restricts both to the module's own types (ADR `:100`, `:102`), but the only stated check is "two handlers" (`:126-127`); a handler of `chat-api` for an unclaimed `approvals.*` type, or a `send` of an `approvals.*` answer by `bots-api`, would not be caught by it. Discarded: the restriction is stated, and modules are first-party code, not an attacker in the threat model. Carry: `hub-kit` rejects a handler or a `send` whose type prefix is not the module's name.
+5. **`Context` of daemon messages and listeners. Carry.** The owner check before `send` uses "the request's `Context`" (`:309`), while listeners also get `send` (ADR `:102`) and events carry a name and schema only (`:238-241`); the `Context` of a handler triggered by a daemon message is not defined. Discarded: "without that check it does not send" fails closed, and rule 2 binds a daemon message that names a bot or conversation. Carry: the `Context` of a daemon message names the authenticated machine and its owner, and a handler checks that the bot or conversation it names belongs to that machine.
+6. **Remote bindings "are configuration". Carry.** C3 (`:224-225`) and ADR `:103` say a binding may point to a remote client; a forged `Context` across a network would impersonate any owner. Discarded: remote bindings are out of scope (`spec.md:181`), rule 7 fails closed on a failed call, and authenticating a `Context` across a process boundary would change the design of authentication, which constitution rule 14 ties to an ADR. Carry: the first remote binding names the new trust boundary and gets a rule-20 review.
+7. **Lost events and orphaned references fail open.** Discarded: references fail closed (ADR `:123`, `docs/architecture.md:372-373`), token revocation stays inside `machines`, and `approvals-api` sends its answer directly, not through an event.
+8. **`Origin` check scoped "to every module" (rule 9).** The browser WebSocket upgrade is served by `hub-kit` itself, not by a module (`:340-342`). Discarded: rule 9 ("every WebSocket upgrade from a browser") is unchanged and wins; nothing exempts the live channel.
+9. **An adapter in `packages/acp` answers "allow".** Discarded: `:78-79` and `:100-102` forbid it.
+10. **The event bus as a global singleton (C4).** Discarded: it is infrastructure that carries IDs; rule 6 (`:247-249`) forbids actor state in module state.
+11. **`apps/daemon` imports every `-core` (`:209`).** Discarded: the daemon gains schemas and pure logic, no hub capability; the hub still parses every daemon message with the owning schema (`:303-304`).
+
+## Not checked
+
+- Code: none exists; every statement above is about the design for later code.
+- The daemon's internal boundaries (the single answering approval module) are checked in review only (`:270`); rule 19 requires tests of the approval path when it is built.

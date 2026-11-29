@@ -19,6 +19,7 @@ level are not repeated here, except the quality gates that this repository adds 
 - File names are kebab-case (Biome `useFilenamingConvention`).
 - A file whose name, default export or re-exports a tool prescribes, such as a route file, a story or a configuration file, gets an override in [`biome.json`](../biome.json) from the change that adds it. A generated file, such as a route tree or translation messages, is ignored there instead.
 - Workspaces are named `@pulk/<name>`.
+- A domain package is named `@pulk/<domain>-<side>`, with `<side>` one of `core`, `api`, `ui` ([ADR 0005](adr/0005-cut-workspaces-by-domain.md)).
 - Code outside a package imports only the paths listed in that package's `exports` in `package.json`.
 
 ## Structure
