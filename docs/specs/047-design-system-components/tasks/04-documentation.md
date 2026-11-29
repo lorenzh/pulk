@@ -119,9 +119,10 @@ You do not call the Artifact tool.
 
 ## Verify log
 
-| Attempt | Criteria met | Baseline held                                                                               | Notes                                                                                       |
-| ------- | ------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 1       | 1–7          | yes: check exit 0 (184 files, boundaries ok), typecheck exit 0, `bun test` 126 pass, 0 fail | Cold verifier (Opus 5.5); F1 on the skill step's publishing detail, fixed before the commit |
+| Attempt | Criteria met | Baseline held                                                                               | Notes                                                                                                                                                                                                                                                                                                                                              |
+| ------- | ------------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | 1–7          | yes: check exit 0 (184 files, boundaries ok), typecheck exit 0, `bun test` 126 pass, 0 fail | Cold verifier (Opus 5.5); F1 on the skill step's publishing detail, fixed before the commit                                                                                                                                                                                                                                                        |
+| 2       | 3, 5, 6, 7   | yes: check exit 0 (184 files), typecheck exit 0, `bun test` 126 pass, 0 fail                | Cold verifier (Opus 5.5) on the committed text after the F1 fix (branch review gap 3): step 6 reads before publishing, maps the three `project/ds/pulk/` paths to their `docs/design/` files, serves no fourth file; minor ambiguities A1–A4 (type-made artifact, no `root`, missing paths, no check after publishing) go into the follow-up issue |
 
 ## Task review
 
