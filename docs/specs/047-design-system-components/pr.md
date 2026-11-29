@@ -42,23 +42,37 @@ Closes #47
 
 ## Status
 
-Draft: the spec waits for Spec approval by Lorenz Hilpert. Nothing outside the change folder has changed yet; the artifacts are unchanged.
+Ready for review: tasks 01–04 are done and both artifacts are published.
 
+- **Design System artifact:** version 31, `1795973506-2e88` (from version 30, `1795917045-e190`).
+- **Screens artifact:** `1795984361-438f` (version 44; from `1795806652-dbb4`), published in four steps: `ds/pulk/` (version 41 `1795984145-a860`), 196 artboards (version 42 `1795984242-9f07`), 143 artboards (version 43 `1795984320-aad5`), `ds/horst/` removed (version 44).
+- **Repository:** `docs/design/` and `docs/design-system.md` follow version 31; class map `ch-ctx-s` → `hx-composer-ctx hx-composer-ctx--inline`; `render` writes each class once; the skill `exporting-design` refreshes `ds/pulk/` in the Screens artifact on every sync.
+- **Follow-up issue:** FOLLOWUP (the 2,389 remaining unclassed inline styles in 90 patterns, page content outside table U, and two pre-existing local rules that differ beyond notation).
 - Spec: [docs/specs/047-design-system-components/spec.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/047-design-system-components/spec.md)
+- Plan: [docs/specs/047-design-system-components/plan.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/047-design-system-components/plan.md)
+- Review: [docs/specs/047-design-system-components/review.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/047-design-system-components/review.md)
 - Log: [docs/specs/047-design-system-components/log.md](https://github.com/lorenzh/pulk/blob/ccr-9773bbea-czu6mt/docs/specs/047-design-system-components/log.md)
 
-## Checks so far
+## Checks
 
-- Audit of the screens (Screens `1795806652-dbb4`) against Design System version 30: every `hx-` class defined; gaps in inline styles, touch sizes, empty states, command menu, menus; the focus ring contradiction.
-- Cold spec challenge (requested Fable 5.2, unavailable until 2026-12-01; effective Opus 5.5): not ready at `cda102e` (rules not reaching the live screens, an unpassable warning criterion, the rating). Resolved; owner decisions on empty states and touch sizes worked in. A first revision attempt ended without output (model safeguard stop).
-- Focused recheck at `fa967cf`: not ready (task order, missing `computed.ts`). Resolved.
-- Second focused recheck at `0fa1a2d`: ready.
-- Baseline at `a25b236`: check (156 files plus boundaries), typecheck and 125 tests pass.
-- Cross-family rule not met: every worker is an Anthropic model, in separate contexts.
+- **Spec criteria 1–14** pass at the head (branch review, cycle 1 and recheck); criteria 6–8 under owner decision E18. Criterion 15 is this PR's `ci` run.
+- **Design System version 31:** 73 new classes defined; tokens change only T1–T3; stylesheet probe 38 of 38 checks before the publish; downloaded version byte-identical to the approved copy.
+- **Screens:** 339 artboards; `violations 0` on design-system elements; table U `PASS`; all renders exit 0 without new warnings and with unchanged copy (except the random avatar label, R1); computed check `checks 100, failed 0`; live comparison `differences 0`; touch audit `rows 0, elements 0`; `tools/apply` reproduces the copy byte for byte; the published version is byte-identical to the winner's copy.
+- **Repository:** `bun run check`, `bun run typecheck` exit 0; `bun test` 126 pass, 0 fail (125 + 1).
+- **Competitions (rule 16):** plan, task 01, task 02 and task 03 each with two cold competitors, a blind judge, one fix round and a re-review (APPROVE): `competition-plan.md`, `competition-01.md` (A 17:15), `competition-02.md` (A 19:16), `competition-03.md` (B 16:15). Losers deleted.
+- **Limitation:** Fable 5.2 is unavailable until 2026-12-01; every deep role ran on Opus 5.5, so every competition compared two contexts of one model. The cross-family rule is not met: every worker is an Anthropic model, in separate cold contexts.
 
 ## Execution decisions
 
+The full table is in the spec, `## Execution decisions`.
+
 1. The branch is `ccr-9773bbea-czu6mt` (harness); the folder is `docs/specs/047-design-system-components`.
+2. E1–E3, E5–E10, E12–E14, E16 (plan): version sentence by task 02; German artifact text; spec ranges in the packets; reproducible screens scripts; 24 sample diffs before the first Screens publish; 73 new classes as one list; merges of `main`; four Screens batches; verification before the Design System publish; judging by the competition skill; git folders with a `base` commit; read before every publish; size-dependent blind export.
+3. **Owner decisions (source: Lorenz Hilpert, 2026-11-29):**
+   - E4: competitors of tasks 01 and 03 hold the Artifact tool under a no-call rule; only the winner publishes.
+   - E11, E15: if a winner cannot be resumed, a fresh publisher re-builds its result byte for byte, reads its scripts and the 24 sample diffs, and publishes only with every checker green.
+   - E18: accepted the differences both task-03 competitors found outside E0–E6 and R1 (rail group shift of 8px in tablet bots, machines and settings; 68px loading rows on tablet and phone; X1 on the Shuffle button; phone language menu 16px; invisible nowrap and font differences; chevron centring) and the corrections of K8, K25, K45 and of criterion 6's copy check for the random avatar label.
+4. E17: two rules in `bundle.css` beyond the wording of B1 keep spec values (code input 20px under X1, team chat foot 16px on the phone).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 

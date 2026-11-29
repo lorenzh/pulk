@@ -217,10 +217,128 @@ Procedure of `lorenzh:competing-implementations` (plan, "Competitions", E12):
 - **Winner:** entry B of `competition-03.md` (16:15), attempt 1; fix round of 7 commits (script changes, `tools/apply` re-run), re-review APPROVE; published head `509f35b`.
 - **Tools:** `tools/apply <project> <ds31> <repo>` (refuses to run without `ds/horst/`; writes `ds/pulk/`, deletes `ds/horst/`, runs `screens.py`); `tools/screens.py` (links, `data-dev(?![\w-])` → `data-device`, local CSS removals and replacements with leftover guards, table I and U rules, dual classes, C10/C11/C13 structures, tag renames, script holes removed with per-artboard checks); `tools/table_i.py` regenerates `table-i.tsv` (133 rows).
 - **Owner decision E18 (2026-11-29):** the visible and invisible differences outside E0–E6 and R1 that both competitors found were accepted (rows E7–E11 of `expected-e18.json`: rail group shift of 8px in tablet bots, machines and settings; 68px loading grid rows on tablet and phone; X1 on the Shuffle button; phone language menu 16px; nowrap and font differences of `hx-shell-title`, `hx-composer-ctx`, `hx-sr-only`, the meter container, chevron centring); K8, K45 and K25 display measured on renders with the element (`k-e18.json`); R1 exception for criterion 6's copy check on `signup-*-avatar`.
-- **Criteria before the publish (verifier, `<verify>/03/c1–c9.txt`):** 1 339 artboards, `canvas.json` equal, only `ds/horst` → `ds/pulk`; 2 `violations 0 patterns 0`, 133 rows accounted, ten rows quoted; 3 `PASS`, unclassed `violations 2389 patterns 90` (snapshot 11,952; patterns with counts for the follow-up issue); 4 all checks empty, both hrefs 339 times; 5 empty (also with the loop's start pattern corrected to the real script tag); 6 339 renders exit 0, 78 `.err` lines as the baseline, no class twice, copy differs only on the three R1 avatar artboards (random label); 7 `checks 100, failed 0` with `k-e18.json` (`k.json`: the 4 E18 rows); 8 presence `[]` `[]`, the four required local rules `same`, 22 non-same entries all audit notation entries, `live_diff` `differences 0` with `expected-e18.json` (370 with `expected.json`, all in E7–E11), touch `rows 0, elements 0`; 9 `tools/apply` byte-identical.
+- **Criteria before the publish (verifier, `<verify>/03/c1–c9.txt`):** 1 339 artboards, `canvas.json` equal, only `ds/horst` → `ds/pulk`; 2 `violations 0 patterns 0`, 133 rows accounted, ten rows quoted; 3 `PASS`, unclassed `violations 2389 patterns 90` (snapshot 11,952; patterns with counts for the follow-up issue); 4 all checks empty, both hrefs 339 times; 5 empty (also with the loop's start pattern corrected to the real script tag); 6 339 renders exit 0, 78 `.err` lines as the baseline, no class twice, copy differs only on the three R1 avatar artboards (random label); 7 `checks 100, failed 0` with `k-e18.json` (`k.json`: the 4 E18 rows); 8 presence `[]` `[]`, the four required local rules `same`, 22 non-same entries, each identical to its audit entry (list below; 20 are notation only, 2 go beyond notation and predate this change), `live_diff` `differences 0` with `expected-e18.json` (370 with `expected.json`, all in E7–E11), touch `rows 0, elements 0`; 9 `tools/apply` byte-identical.
 - **Criterion 10, publishing:** listing before P1 at `1795806652-dbb4`, 343 paths under `project/` equal to `base`; P1 version 41 `1795984145-a860` (`ds/pulk/`), P2 version 42 `1795984242-9f07` (196 artboards), P3 version 43 `1795984320-aad5` (143 artboards); `grep -l 'ds/horst'` before P4 printed nothing; P4 version 44 **`1795984361-438f`** (`ds/horst/` set to `null`; the tool requires a `file_path`, so `ds/pulk/tokens.json` was sent again unchanged; a first P4 call without it was refused and published nothing). The main session's row that allowed P1 is in `log.md`.
 - **Criterion 11:** `<screens-new>` read at `1795984361-438f` (343 paths under `project/`, no `ds/horst/`); `diff -r <winner>/project <screens-new>/project` prints nothing; criteria 2–8 green again (`<verify>/03/post-*.txt`).
 - **Packet notes for later changes:** criterion 5's script loop matches `<script type="text/x-dc">` exactly, but the tag carries more attributes, so the loop as written checks nothing; `inventory.py` needs its output folder created first. Two pre-existing local-rule differences go beyond notation (`.ch-body` overflow-wrap, `.mg-handle--err code` display): for the follow-up issue.
+
+### Criterion 8: the 22 non-same local-CSS entries
+
+Each entry is identical to its entry in the audit's `local_vs_repo.json` (status, declarations, diff; four match after `data-dev` is read as `data-device`). Reasons, from the audit's "Non-findings checked" and the verifier's `c8.txt`:
+
+| Status  | Selector                                                                 | Reason                                                                                                           |
+| ------- | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| differs | `.sh[data-device="tablet"] .mg-sec`, `.sh[data-device="mobile"] .mg-sec` | notation: the base `.hx-page-section` holds the values; the device rules repeat them                             |
+| missing | `.sh .mg-col.mg-foot-in`                                                 | notation: written as `.hx-page-foot .hx-page-col`                                                                |
+| missing | `.st-body .mg-sec` and its tablet and mobile variants (3)                | notation: the base `.hx-page-section` rule holds the values                                                      |
+| missing | `.sh-slot`                                                               | notation: a placeholder whose map target is empty                                                                |
+| missing | `.sh-seg`                                                                | notation: written as `hx-seg--fill`                                                                              |
+| differs | `.mg-row--head:hover`                                                    | notation: merged into another rule                                                                               |
+| differs | `.mg-warn-tag`, `.mg-info-tag`, `.mg-ok-tag`                             | notation: `!important`, `border` against `border-color`                                                          |
+| differs | `.ch-in::placeholder`                                                    | notation: `opacity: 1` is the default                                                                            |
+| missing | `.ch-kv`, `.ch-kv dt`, `.ch-kv dd`                                       | notation: written as `hx-dl--end`                                                                                |
+| missing | `.lg-check[aria-checked="true"] .lg-box`, its `::after`                  | notation: written as `[aria-checked] > .hx-checkbox`                                                             |
+| differs | `.lg-box`                                                                | notation: the margin is written as `.hx-check > .hx-checkbox`                                                    |
+| differs | `.st-seg`                                                                | notation: `repeat(3,auto)` against `grid-auto-flow`                                                              |
+| differs | `.ch-body`                                                               | **beyond notation, pre-existing:** the repository rule adds `overflow-wrap: anywhere`; follow-up issue           |
+| differs | `.mg-handle--err code`                                                   | **beyond notation, pre-existing:** the repository's merged rule gives the code `display: block`; follow-up issue |
+
+### Criterion 3: the 90 remaining unclassed patterns
+
+`check_inline.py --unclassed` on `<screens-new>`: `violations 2389 patterns 90` (snapshot 11,952). One line per pattern: count, areas and element, declarations, first occurrence. They are page content outside table U (spec, out of scope) and go into the follow-up issue.
+
+```text
+219 bots,chat,machines,needs,settings,shell button | justify-content: center; width: auto | bots-desktop-creating.dc.html:180
+149 bots,settings span | display: block; font: 400 12px/16px var(--font-sans); color: var(--muted-foreground) | bots-desktop-creating.dc.html:189
+144 bots span | display: block; font: 500 13px/20px var(--font-mono) | bots-desktop-creating.dc.html:189
+139 chat section | display: flex; flex-direction: column; gap: 10px | chat-desktop-bot-approval.dc.html:155
+99 chat,machines span | font: 400 12px/16px var(--font-sans); color: var(--muted-foreground) | chat-desktop-bot-approval.dc.html:154
+93 chat,machines span | font: 400 12px/16px var(--font-mono); color: var(--muted-foreground) | chat-desktop-bot-approval.dc.html:154
+87 bots,chat,machines,needs,shell pre | overflow-x: auto | bots-desktop-creating.dc.html:189
+72 settings span | display: flex; align-items: center; gap: 8px | dark-settings-desktop-connections.dc.html:241
+69 bots,machines,needs span | font-family: var(--font-mono) | bots-desktop-creating.dc.html:189
+69 settings div | font: 400 12px/16px var(--font-sans); color: var(--muted-foreground) | dark-settings-desktop-connections.dc.html:241
+65 chat time | font: 400 12px/16px var(--font-sans); color: var(--muted-foreground) | chat-desktop-bot-approval.dc.html:154
+60 machines span | font-weight: 500 | dark-machines-desktop-detail.dc.html:189
+45 chat span | font: 400 13px/20px var(--font-sans) | chat-desktop-team-mention.dc.html:155
+42 bots,settings div | display: flex; align-items: center; gap: 16px | bots-desktop-creating.dc.html:189
+39 bots,chat div | display: flex; gap: 8px; flex-wrap: wrap | bots-desktop-creating.dc.html:189
+39 chat,settings div | font: 500 14px/20px var(--font-sans) | chat-desktop-team-paused.dc.html:154
+36 settings div | font-weight: 500 | settings-desktop-notifications.dc.html:241
+31 chat span | display: flex; flex-direction: column; text-align: left | chat-desktop-bot-approval.dc.html:154
+31 chat span | font: 500 13px/20px var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap | chat-desktop-bot-approval.dc.html:154
+31 chat div[role=status] | padding: 14px 8px; font: 400 13px/20px var(--font-sans); color: var(--muted-foreground) | chat-desktop-bot-approval.dc.html:154
+31 chat div | display: flex; align-items: center; gap: 14px | chat-desktop-bot-approval.dc.html:155
+31 chat div | display: flex; flex-direction: column | chat-desktop-bot-approval.dc.html:155
+31 chat span | font: 500 16px/24px var(--font-sans) | chat-desktop-bot-approval.dc.html:155
+31 chat div[role=progressbar] | height: 6px; border-radius: 3px; background: var(--muted); overflow: hidden | chat-desktop-bot-approval.dc.html:155
+31 chat div | width: 38%; height: 100%; background: var(--primary) | chat-desktop-bot-approval.dc.html:155
+30 chat div | min-height: 0; overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 24px | chat-desktop-bot-approval.dc.html:155
+30 chat div | display: flex; align-items: center; gap: 10px; min-height: 44px | chat-mobile-team-mention.dc.html:155
+27 machines div | display: none | dark-machines-desktop-detail.dc.html:189
+24 settings div | display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--border) | dark-settings-desktop-connections.dc.html:241
+24 signup span[role=img] | display: block; width: 96px; height: 96px; border-radius: 22px; overflow: hidden; background: var(--muted) | signup-desktop-avatar-photo-crop.dc.html:42
+24 signup input | width: 1px; height: 1px; opacity: 0 | signup-desktop-avatar-photo-crop.dc.html:44
+23 shell div | min-height: 0; padding: 24px; display: flex | dark-shell-desktop-default.dc.html:108
+22 chat div | display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end | chat-desktop-bot-commands-filtered.dc.html:154
+21 machines dd | font-family: var(--font-mono) | dark-machines-desktop-detail.dc.html:189
+21 machines,needs span | display: grid | dark-needs-desktop-all.dc.html:241
+18 machines p | font: 400 14px/22px var(--font-sans); color: var(--muted-foreground); max-width: 620px | dark-machines-desktop-list.dc.html:189
+18 machines span | display: flex; align-items: center; gap: 10px | dark-machines-desktop-list.dc.html:189
+18 machines span | display: flex; flex-direction: column | dark-machines-desktop-list.dc.html:189
+16 chat div | min-height: 0; overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 24px | chat-mobile-bot-approval.dc.html:155
+16 signup div | display: flex; flex-direction: column; gap: 20px | signup-mobile-avatar-photo-crop.dc.html:44
+15 chat span | display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-sm); background: color-mix(in oklch, #3E8FC2 26%, var(--background)); color: var(--foreground); font: 600 12px/1 var(--fon | chat-desktop-team-mention.dc.html:154
+15 chat section | display: flex; flex-direction: column; gap: 6px | chat-desktop-team-mention.dc.html:155
+15 chat div | display: flex; align-items: center; gap: 10px; min-height: 36px | chat-desktop-team-mention.dc.html:155
+12 shell div | min-height: 0; padding: 16px; display: flex | dark-shell-mobile-default.dc.html:108
+12 signup div | display: grid; place-items: center; padding: 4px 0 | signup-desktop-avatar-photo-crop.dc.html:42
+12 signup span | display: grid; place-items: center; width: 96px; height: 96px; box-sizing: border-box; border-radius: 22px; border: 1.5px dashed var(--border); color: var(--muted-foreground) | signup-desktop-avatar-photo-crop.dc.html:42
+12 signup div | display: flex; justify-content: center | signup-desktop-avatar-photo-crop.dc.html:42
+12 signup div | display: flex; flex-direction: column; gap: 12px | signup-desktop-avatar-photo-crop.dc.html:43
+12 signup div[role=group] | height: 248px; overflow: hidden; border-radius: var(--radius-lg); background: #1B2532; cursor: grab; touch-action: none | signup-desktop-avatar-photo-crop.dc.html:43
+12 signup span | width: 200px; height: 200px; box-sizing: border-box; border: 2px solid #FFFFFF; border-radius: 46px; box-shadow: 0 0 0 999px rgba(10, 16, 24, 0.6); pointer-events: none | signup-desktop-avatar-photo-crop.dc.html:43
+12 signup div | display: grid; grid-template-columns: 1fr 1fr; gap: 8px | signup-desktop-avatar-photo-crop.dc.html:43
+12 signup div[role=group] | display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: var(--radius-lg) | signup-desktop-avatar-photo-crop.dc.html:44
+12 signup div[role=group] | display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px | signup-desktop-avatar-photo-crop.dc.html:44
+12 signup div | display: flex; flex-direction: column; gap: 8px | signup-desktop-avatar-photo-crop.dc.html:44
+12 signup div | display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px | signup-desktop-avatar-photo-crop.dc.html:44
+10 machines,shell span | color: var(--muted-foreground) | dark-machines-desktop-list.dc.html:189
+9 machines span | display: flex; flex-direction: column; gap: 8px | machines-desktop-loading.dc.html:189
+9 needs div | display: flex; align-items: center; gap: 10px | needs-desktop-loading.dc.html:241
+8 signup div | display: flex; flex-direction: column; gap: 18px | signup-desktop-avatar-photo-crop.dc.html:44
+8 signup button | justify-content: center | signup-desktop-avatar-photo-crop.dc.html:44
+8 signup button | height: 48px; font-size: 16px; justify-content: center | signup-mobile-avatar-photo-crop.dc.html:44
+8 signup div[role=group] | display: flex; flex-wrap: wrap; gap: 12px; max-width: 212px | signup-mobile-avatar-photo-crop.dc.html:44
+8 signup button | height: 44px; font-size: 15px; justify-content: center | signup-tablet-avatar-photo-crop.dc.html:44
+6 machines span | font: 400 12px/16px var(--font-mono); color: var(--muted-foreground); white-space: nowrap | dark-machines-desktop-list.dc.html:189
+6 machines div | display: flex; flex-direction: column; gap: 16px; max-width: 620px | machines-desktop-connect-expired.dc.html:189
+6 machines,shell div[role=status] | display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); font: 400 13px/20px var(--font-sans) | machines-desktop-connect.dc.html:190
+5 settings span | display: block; font-weight: 500 | settings-mobile-index.dc.html:241
+4 signup div[role=group] | display: flex; flex-wrap: wrap; gap: 10px | signup-desktop-avatar-photo-crop.dc.html:44
+3 chat div | display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 8px; border-radius: var(--radius-md); background: var(--muted) | chat-desktop-bot-compose.dc.html:154
+3 chat span | overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/18px var(--font-sans); color: var(--muted-foreground) | chat-desktop-bot-compose.dc.html:154
+3 chat b | font-weight: 500; color: var(--foreground) | chat-desktop-bot-compose.dc.html:154
+3 chat div[role=status] | display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px; border: 1px dashed var(--border); border-radius: var(--radius-lg); text-align: center | chat-desktop-team-paused.dc.html:154
+3 chat div | font: 400 13px/20px var(--font-sans); color: var(--muted-foreground) | chat-desktop-team-paused.dc.html:154
+3 login div | display: grid; place-items: center; padding: 20px 0 | login-desktop-passkey.dc.html:42
+3 login div | display: flex; align-items: flex-start; gap: 12px | login-desktop-reset-done.dc.html:41
+3 machines div | display: flex; flex-direction: column; gap: 20px; max-width: 620px | machines-desktop-connect-found.dc.html:189
+3 machines div | display: flex; align-items: center; gap: 8px | machines-desktop-connect-found.dc.html:189
+3 settings div | font: 400 12px/16px var(--font-sans); color: var(--destructive) | settings-desktop-connections-expired.dc.html:241
+3 shell div | width: min(620px, 100%); display: flex; flex-direction: column | shell-desktop-empty.dc.html:99
+3 shell h1 | font: 500 22px/30px var(--font-sans); letter-spacing: -0.01em | shell-desktop-empty.dc.html:99
+3 shell p | font: 400 14px/22px var(--font-sans); color: var(--muted-foreground) | shell-desktop-empty.dc.html:99
+3 shell ol | list-style: none; padding: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 400 13px/20px var(--font-sans); color: var(--muted-foreground) | shell-desktop-empty.dc.html:100
+3 shell li | color: var(--foreground); font-weight: 500 | shell-desktop-empty.dc.html:100
+3 shell div[role=status] | display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px | shell-desktop-loading.dc.html:96
+3 shell span | font: 400 13px/20px var(--font-sans); color: var(--muted-foreground) | shell-desktop-loading.dc.html:96
+2 shell div | min-height: 0; overflow: auto; padding: 24px; display: flex; justify-content: center; align-items: center | shell-desktop-empty.dc.html:99
+2 shell div[role=status] | display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 24px; background: var(--state-waiting-soft); border-bottom: 1px solid var(--border); font: 400 13px/20px var(--font-sans) | shell-desktop-offline.dc.html:108
+2 shell div | min-height: 0; padding: 20px; display: flex | shell-desktop-panel.dc.html:109
+1 shell div | min-height: 0; overflow: auto; padding: 16px; display: flex; justify-content: center; align-items: flex-start | shell-mobile-empty.dc.html:99
+1 shell div[role=status] | display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; background: var(--state-waiting-soft); border-bottom: 1px solid var(--border); font: 400 13px/20px var(--font-sans) | shell-mobile-offline.dc.html:108
+```
 
 ## Verify log
 
