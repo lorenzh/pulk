@@ -3,7 +3,7 @@
 title: Tech stack
 description: The libraries and tools of pulk per area, with purpose and status, and the founding decisions with their reasons.
 tags: [tech-stack, dependencies, tooling, architecture]
-keywords: [bun, hono, react, vite, sqlite, drizzle, better-auth, zod, playwright, library choice]
+keywords: [bun, hono, react, react router, sqlite, drizzle, better-auth, zod, playwright, library choice]
 ---
 
 # Tech stack
@@ -52,21 +52,57 @@ major version. Every other entry says "pinned when added".
 
 ### Web UI
 
-| Choice                                                       | Purpose                  | Status  |
-| ------------------------------------------------------------ | ------------------------ | ------- |
-| React 19 single-page app, built with Vite, pinned when added | The web UI of `apps/web` | planned |
+| Choice                                                                                                                                                                                                                                                                              | Purpose                  | Status  |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------- |
+| React 19 single-page app with the React Compiler (`babel-plugin-react-compiler` with `@babel/core` in a Bun plugin), bundled and served in development by Bun, Tailwind through `@tailwindcss/cli`, pinned when added; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md) | The web UI of `apps/web` | planned |
 
 ### UI routing and server state
 
-| Choice                                             | Purpose                                              | Status  |
-| -------------------------------------------------- | ---------------------------------------------------- | ------- |
-| TanStack Router, TanStack Query, pinned when added | Typed routing and a server-state cache in the web UI | planned |
+| Choice                                                                                        | Purpose                                                                                                                                                                                              | Status  |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| React Router 8 in data mode with routes composed in code, TanStack Query 5, pinned when added | Routing and a server-state cache in the web UI; route and search parameters are parsed with Zod at the page, links to other domains use typed path helpers; server data lives only in TanStack Query | planned |
+
+### UI client state
+
+| Choice                       | Purpose                                                                                                                                                                                                                        | Status  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| Zustand 5, pinned when added | Global UI state of the app's UI code only, such as the open navigation or the theme: one small store per concern, read with a selector; never server data, never state one component or route can hold, never in `packages/ui` | planned |
+
+### Forms
+
+| Choice                                              | Purpose                                                                     | Status  |
+| --------------------------------------------------- | --------------------------------------------------------------------------- | ------- |
+| TanStack Form 1 with Zod schemas, pinned when added | Forms of the web UI, validated with the Zod schemas of the domain's `-core` | planned |
+
+### UI texts
+
+| Choice                                                                                                                                           | Purpose                                                                | Status  |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------- |
+| Paraglide JS 3 with the inlang message format, messages per UI workspace, pinned when added; see [ADR 0006](adr/0006-ui-texts-with-paraglide.md) | The English and German texts of the web UI, from one file per language | planned |
 
 ### UI styling and components
 
 | Choice                                                                                              | Purpose                                                                                                                                                                                                                                                                                         | Status  |
 | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | Tailwind v4, shadcn/ui theme, `hx-` components (reference), Geist and Geist Mono, pinned when added | Styling and components of the web UI, after the design system: `packages/ui` implements the `hx-` components of [`design/bundle.css`](design/bundle.css) as React components with Tailwind v4 and shadcn/ui and is the only workspace that styles ([code conventions](code-conventions.md#web)) | planned |
+
+### UI building blocks
+
+| Choice                                             | Purpose                                                                                                                                                    | Status  |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `radix-ui` and `tailwind-merge`, pinned when added | Accessible primitives and class merging for the shadcn/ui components of `packages/ui`; no animation package and no icon set (design system: Motion, Icons) | planned |
+
+### Component catalog
+
+| Choice                                                                                                                              | Purpose                                                                                                                                                    | Status  |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Own catalog page `demo/` in `packages/ui`, served by Bun's dev server; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md) | Every component of `packages/ui` in all variants and states, both themes and the three devices; the page the drift check against `design/bundle.css` reads | planned |
+
+### UI unit tests
+
+| Choice                                                                                                                                                                                          | Purpose                                                | Status  |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------- |
+| happy-dom through `@happy-dom/global-registrator` preloaded by `bun:test`, Testing Library (`@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`), pinned when added | Tests of components and hooks by role and visible text | planned |
 
 ### Validation and wire types
 
@@ -116,16 +152,17 @@ major version. Every other entry says "pinned when added".
 
 ## Founding decisions
 
-| Decision                                     | Reason                                                                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| React single-page app with Vite; Hono on Bun | The UI is a signed-in live app without a need for server rendering; one hub process and one port are simple to self-host. |
-| SQLite behind a repository interface         | No database server for the self-hoster; the interface keeps PostgreSQL possible.                                          |
-| Drizzle                                      | Typed queries and migrations for SQLite and PostgreSQL; better-auth has an adapter for it.                                |
-| Daemon dials the hub over WebSocket          | Machines sit behind NAT or a firewall; no inbound port is needed.                                                         |
-| Own protocol instead of raw ACP              | The hub and the UI stay independent of ACP details and of single agents.                                                  |
-| better-auth                                  | Login and session code is security-critical; a maintained library replaces own code.                                      |
-| TanStack Router and Query                    | Typed routing and a server-state cache without a framework server.                                                        |
-| Fine package cut                             | Clear boundaries; `db` and `acp` are testable alone.                                                                      |
+| Decision                                          | Reason                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React single-page app bundled by Bun; Hono on Bun | The UI is a signed-in live app without a need for server rendering; one hub process and one port are simple to self-host.                                                                                                                                                                                                          |
+| SQLite behind a repository interface              | No database server for the self-hoster; the interface keeps PostgreSQL possible.                                                                                                                                                                                                                                                   |
+| Drizzle                                           | Typed queries and migrations for SQLite and PostgreSQL; better-auth has an adapter for it.                                                                                                                                                                                                                                         |
+| Daemon dials the hub over WebSocket               | Machines sit behind NAT or a firewall; no inbound port is needed.                                                                                                                                                                                                                                                                  |
+| Own protocol instead of raw ACP                   | The hub and the UI stay independent of ACP details and of single agents.                                                                                                                                                                                                                                                           |
+| better-auth                                       | Login and session code is security-critical; a maintained library replaces own code.                                                                                                                                                                                                                                               |
+| React Router and TanStack Query                   | Routing and a server-state cache without a framework server; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md).                                                                                                                                                                                                         |
+| Bun's bundler instead of Vite (change 050)        | In the trials of change 050, Bun with React Router ran everything the web UI needs and was faster than Vite in every measurement; with TanStack Router Bun's dev server failed, and Storybook would have kept Vite, so React Router and an own catalog replace them. See [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md). |
+| Fine package cut                                  | Clear boundaries; `db` and `acp` are testable alone.                                                                                                                                                                                                                                                                               |
 
 The founding stack is approved with change 004. `@agentclientprotocol/sdk` is an approved
 exception to the age threshold of rule 13 of the [constitution](CONSTITUTION.md). Replacing or

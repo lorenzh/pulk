@@ -46,7 +46,7 @@ raw ACP messages.
 
 ### `apps/web`
 
-Responsibility: the React single-page app.
+Responsibility: the React single-page app. The English and German texts of the web UI are compiled by Paraglide JS; each workspace that renders text keeps its own messages ([ADR 0006](adr/0006-ui-texts-with-paraglide.md)).
 
 Must not: talk to anything other than the hub, or import `packages/db` or `packages/acp`.
 
@@ -206,6 +206,5 @@ Each point is decided in a future ADR.
   hub, decided with the first change that builds API routes. Until then the contract is Zod
   schemas in `packages/protocol` and plain Hono routes (future ADR).
 - Which protocol versions a hub accepts from older daemons (future ADR).
-- Which library carries the UI texts in German and English (future ADR).
 - Sheriff, a tool that checks module boundaries from a configuration file, for boundaries inside
   a workspace, once it supports TypeScript 7 (future ADR).

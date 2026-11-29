@@ -29,7 +29,7 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 
 - `apps/*` holds deployable programs, `packages/*` holds shared libraries. Both are Bun workspaces declared in the root `package.json`: a workspace is any directory under `apps/*` or `packages/*`, an app is one under `apps/*`, a library one under `packages/*`.
 - Workspaces depend on each other with `"workspace:*"`.
-- One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so server code and libraries have no build step; the web UI will be built with Vite.
+- One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so server code and libraries have no build step; the web UI is bundled by Bun ([ADR 0007](docs/adr/0007-web-ui-with-bun-and-react-router.md)).
 - Dev tools are pinned to exact versions in the root `package.json`.
 
 ## Formatting and hooks
