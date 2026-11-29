@@ -12,7 +12,7 @@
 
 ## Status
 
-Delivered and marked ready after the local gates and the review (constitution K7). The contract was approved by Lorenz Hilpert on 2026-11-29 at `dfea7b2`; ADR 0004 is `accepted`. The job `ci` must be green before the merge.
+Delivered and marked ready after the local gates and the review (constitution K7). CI and Audit passed on `aa13034`. The contract was approved by Lorenz Hilpert on 2026-11-29 at `dfea7b2`; ADR 0004 is `accepted`. The job `ci` must be green before the merge.
 
 - Contract: [task.md](https://github.com/lorenzh/pulk/blob/010-package-boundary-script/docs/specs/010-package-boundary-script/task.md#minor-lane-approval-contract)
 - Review: [review.md](https://github.com/lorenzh/pulk/blob/010-package-boundary-script/docs/specs/010-package-boundary-script/review.md)

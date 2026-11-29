@@ -232,4 +232,4 @@ Agent decisions after approval, judged within the spirit of the contract by the 
 **Verdict:** met; task review clean; branch review `approve with suggestions` (0 needs fix, 0 should fix, 2 can fix)
 **Checked state:** head `3ffb148` plus the implementation (blobs in the Verify log), no correction; committed as the task commit, then `main` merged (E7)
 **Head gates:** `bun run fix` no change; `bun run check` exit 0; `bun run typecheck` exit 0; `bun test` exit 0 (125 pass); `bunx lefthook run pre-push --force` exit 0; `bun audit` exit 0; `bun install --frozen-lockfile` exit 0
-**Hosted CI:** observed after ready (K7), recorded in the delivery row of `log.md`
+**Hosted CI:** after ready (K7) on head `aa13034`: CI run 46256617154 `success` (job `ci`), Audit run 46256617186 `success` (job `audit`); delivery row of `log.md`
