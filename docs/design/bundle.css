@@ -12,9 +12,15 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-grow { flex: 1 1 0; min-width: 0; }
 .hx-sep { height: 1px; background: var(--border); border: 0; margin: 0; }
 :where(.hx-root, body) :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.hx-root b, .hx-root strong { font-weight: 500; }
+svg.hx-logo { flex: none; overflow: visible; }
+/* Icon-Platz für ein 14–16px-Icon, z. B. Trenner in der Breadcrumb */
+span.hx-icon { display: grid; place-items: center; flex: none; color: var(--muted-foreground); }
+/* Nur für Screenreader sichtbar, z. B. ein Label ohne sichtbare Beschriftung */
+.hx-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Button */
-.hx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid transparent; background: var(--primary); color: var(--primary-foreground); font: 500 13px/20px var(--font-sans); white-space: nowrap; cursor: pointer; user-select: none; transition: background-color .12s, border-color .12s, opacity .12s; }
+.hx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 var(--space-3); border-radius: var(--radius-md); border: 1px solid transparent; background: var(--primary); color: var(--primary-foreground); font: 500 13px/20px var(--font-sans); text-decoration: none; white-space: nowrap; cursor: pointer; user-select: none; transition: background-color .12s, border-color .12s, opacity .12s; }
 .hx-btn:hover { opacity: .9; }
 .hx-btn:disabled, .hx-btn[aria-disabled="true"] { cursor: not-allowed; background: var(--muted); color: var(--muted-foreground); border-color: var(--border); }
 .hx-btn--outline:disabled, .hx-btn--outline[aria-disabled="true"], .hx-btn--ghost:disabled, .hx-btn--ghost[aria-disabled="true"] { background: transparent; color: var(--foreground); opacity: .5; }
@@ -28,10 +34,13 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-btn--lg { height: 36px; padding: 0 var(--space-4); font-size: 14px; }
 .hx-btn--icon { width: 32px; padding: 0; }
 .hx-btn--icon.hx-btn--sm { width: 28px; }
+/* Laufend: Button mit hx-loader vor dem Text */
+.hx-btn.hx-btn--busy { gap: 8px; }
 
 /* Field, Input, Textarea, Select */
 .hx-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .hx-label { font: 500 13px/20px var(--font-sans); color: var(--foreground); }
+.hx-label.hx-label--muted { font-weight: 400; color: var(--muted-foreground); }
 .hx-hint { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
 .hx-hint--error { color: var(--destructive); }
 .hx-input, .hx-textarea, .hx-select { width: 100%; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--input); border-radius: var(--radius-md); background: transparent; color: var(--foreground); font: 400 13px/20px var(--font-sans); }
@@ -43,6 +52,7 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-textarea { height: auto; min-height: 72px; padding: 6px 10px; resize: vertical; display: block; line-height: 20px; }
 .hx-select { appearance: none; -webkit-appearance: none; padding-right: 28px; cursor: pointer; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 15px) 13px, calc(100% - 10px) 13px; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
 .hx-select option { background: var(--popover); color: var(--popover-foreground); }
+.hx-select--narrow { max-width: 280px; }
 
 /* Switch */
 .hx-switch { position: relative; flex: none; width: 30px; height: 18px; padding: 0; border: 1px solid var(--input); border-radius: 9px; background: var(--input); cursor: pointer; transition: background-color .12s, border-color .12s; }
@@ -85,6 +95,7 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 /* Zustand als Marke + Wort. Standard ist schlicht (kein Grund); --soft nur in Übersichten. */
 .hx-state { display: inline-flex; align-items: center; gap: 6px; color: var(--muted-foreground); font: 400 12px/16px var(--font-sans); white-space: nowrap; }
 .hx-state--soft { height: 20px; padding: 0 var(--space-2) 0 6px; border-radius: var(--radius-sm); background: var(--state-idle-soft); color: var(--foreground); font-weight: 500; }
+.hx-state--end { justify-content: flex-end; }
 .hx-state--soft[data-state="thinking"] { background: var(--state-thinking-soft); }
 .hx-state--soft[data-state="working"] { background: var(--state-working-soft); }
 .hx-state--soft[data-state="waiting"] { background: var(--state-waiting-soft); }
@@ -165,19 +176,30 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-4); background: var(--overlay); z-index: 50; }
 .hx-dialog { width: min(460px, 100%); background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-dialog); }
 .hx-dialog-header { padding: var(--space-6) var(--space-6) 0; }
+/* Kopf mit Schließen-Button rechts: div.hx-grow (Titel, Beschreibung) + Ghost-Icon-Button */
+.hx-dialog-header--close { display: flex; align-items: flex-start; gap: 12px; }
 .hx-dialog-title { margin: 0; font: 500 16px/24px var(--font-sans); }
 .hx-dialog-desc { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
 .hx-dialog-body { padding: var(--space-5) var(--space-6); display: flex; flex-direction: column; gap: var(--space-3); }
 .hx-dialog-footer { display: flex; justify-content: flex-end; gap: var(--space-2); padding: 0 var(--space-6) var(--space-6); }
+/* Körper mit einer Liste (z. B. hx-items): weniger Rand oben und unten */
+.hx-dialog-body.hx-dialog-body--list { padding-top: 8px; padding-bottom: 8px; }
+.hx-dialog-body--list + .hx-dialog-footer { padding-top: 12px; }
 .hx-popover { background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-popover); padding: var(--space-1); }
 
 /* Sidebar */
 .hx-sidebar { display: flex; flex-direction: column; width: 240px; flex: none; background: var(--sidebar); color: var(--sidebar-foreground); border-right: 1px solid var(--sidebar-border); min-height: 0; }
-.hx-sidebar-header { display: flex; align-items: baseline; gap: var(--space-2); padding: var(--space-4) var(--space-4) var(--space-2); flex: none; }
+.hx-sidebar-header { display: flex; align-items: center; gap: var(--space-2); height: 56px; padding: 0 16px; flex: none; }
+.hx-sidebar-brand { display: flex; align-items: center; gap: 8px; }
+.hx-sidebar-brand-name { font: 600 15px/20px var(--font-sans); letter-spacing: -0.02em; }
 .hx-sidebar-group { padding: var(--space-3) var(--space-2) 0; display: flex; flex-direction: column; gap: 1px; }
+.hx-sidebar-group.hx-sidebar-group--flush { padding-top: 0; }
+.hx-sidebar-group.hx-sidebar-group--loading { gap: 14px; padding-top: 20px; }
 .hx-sidebar-label { padding: 0 var(--space-2) var(--space-1); font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
 .hx-sidebar-item .hx-state { flex-direction: row; }
 .hx-sidebar-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 32px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--sidebar-foreground); font: 400 13px/16px var(--font-sans); text-align: left; cursor: pointer; }
+/* Leise Einträge (Suche, Neuer Bot, Neues Team); Hover und aktiv wie jeder Eintrag */
+.hx-sidebar-item.hx-sidebar-item--muted { color: var(--muted-foreground); }
 .hx-sidebar-item .hx-avatar { --ground: var(--sidebar); }
 .hx-sidebar-item:hover, .hx-sidebar-item[aria-current="page"] { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); }
 .hx-sidebar-item:hover .hx-avatar, .hx-sidebar-item[aria-current="page"] .hx-avatar { --ground: var(--sidebar-accent); }
@@ -186,9 +208,49 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-sidebar-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hx-sidebar-item-sub { font-size: 12px; line-height: 16px; font-weight: 400; color: var(--muted-foreground); white-space: nowrap; }
 .hx-sidebar-glyph { display: inline-grid; place-items: center; width: 20px; height: 20px; flex: none; font: 400 13px/1 var(--font-mono); color: var(--muted-foreground); }
+/* Ausgewählte Option in Listbox und Command-Menü */
+.hx-sidebar-item[aria-selected="true"] { background: var(--accent); color: var(--accent-foreground); }
+.hx-sidebar-empty { padding: 4px 8px 6px; font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
+/* Konto-Zeile unten in der Navigation, optional mit dem Konto-Menü darüber */
+.hx-sidebar-foot { position: relative; flex: none; padding: 8px; border-top: 1px solid var(--sidebar-border); }
+.hx-sidebar-item.hx-sidebar-account { height: 44px; }
+.hx-sidebar-account-text { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; text-align: left; }
+.hx-sidebar-account-text .hx-sidebar-item-name { flex: none; }
+.hx-sidebar-account .hx-sidebar-item-sub { font-family: var(--font-mono); }
+
+/* Menü: hx-popover mit role="menu" oder role="listbox"; Zeilen sind hx-sidebar-item. Position, inset und z-index setzt die Seite. */
+.hx-menu { display: flex; flex-direction: column; gap: 1px; min-width: 200px; }
+.hx-menu.hx-menu--account { width: 248px; }
+.hx-menu--compact .hx-sidebar-item { height: 30px; }
+.hx-menu.hx-menu--list { max-height: 360px; overflow: auto; padding: 6px; }
+[data-device="mobile"] .hx-menu.hx-menu--list { max-height: 300px; }
+.hx-menu--list .hx-sidebar-item { height: auto; min-height: 36px; padding-top: 6px; padding-bottom: 6px; align-items: flex-start; }
+.hx-menu.hx-menu--mention { width: min(320px, 100%); }
+.hx-menu--mention .hx-sidebar-item { height: 36px; }
+.hx-menu .hx-sidebar-label { padding: 6px 8px 4px; }
+.hx-menu--list .hx-sidebar-label { padding-bottom: 2px; }
+.hx-menu-header { display: flex; flex-direction: column; padding: 6px 8px 8px; }
+.hx-menu-name { font: 500 13px/20px var(--font-sans); }
+.hx-menu-meta, .hx-menu-label { font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
+.hx-menu-sep { height: 1px; margin: 4px 0; background: var(--border); }
+.hx-menu-group { display: flex; flex-direction: column; gap: 1px; }
+.hx-menu-field { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; }
+.hx-menu-check { width: 14px; text-align: center; color: var(--primary); }
+.hx-menu-foot { padding: 6px 4px 2px; }
+.hx-menu-foot .hx-btn { width: 100%; }
+/* Sprachmenü der Anmeldung: eigene Zeile mit Häkchen am Ende */
+.hx-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 32px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--foreground); font: 400 13px/20px var(--font-sans); text-align: left; cursor: pointer; }
+.hx-menu-item[aria-checked="true"] { background: var(--accent); }
+[data-device="tablet"] .hx-menu-item, [data-device="mobile"] .hx-menu-item { font-size: 15px; }
+.hx-auth-tools .hx-menu { min-width: 184px; gap: 2px; }
 
 /* Chat: Verlauf von unten nach oben, Bots links ohne Blase, eigene Nachrichten rechts als Blase */
-.hx-chat-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column-reverse; }
+.hx-chat-list { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column-reverse; padding: 24px 24px 20px; }
+[data-device="mobile"] .hx-chat-list { padding: 16px 16px 20px; }
+/* Leerer Chat: hx-empty mittig in der Liste */
+.hx-chat-list.hx-chat-list--empty { justify-content: center; padding: 24px; }
+[data-device="mobile"] .hx-chat-list.hx-chat-list--empty { padding: 16px; }
+.hx-chat-list--empty > .hx-empty { width: 100%; margin: 0 auto; padding: 0; }
 .hx-chat-col { width: 100%; max-width: 800px; margin: 0 auto; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; }
 .hx-day { display: flex; align-items: center; gap: 12px; color: var(--muted-foreground); font: 400 12px/16px var(--font-sans); }
 .hx-day::before, .hx-day::after { content: ""; flex: 1; height: 1px; background: var(--border); }
@@ -235,7 +297,7 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 /* Codeblock */
 .hx-code { border-radius: var(--radius-lg); background: var(--code); color: var(--code-foreground); overflow: hidden; }
 .hx-code-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: 32px; padding: var(--space-1) var(--space-1) 0 var(--space-4); font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
-.hx-code pre { margin: 0; padding: var(--space-2) var(--space-4) var(--space-3); font: 12px/20px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.hx-code pre { margin: 0; padding: var(--space-2) var(--space-4) var(--space-3); font: 12px/20px var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto; }
 .hx-code--terminal { background: var(--terminal); color: var(--terminal-foreground); }
 .hx-code--terminal .hx-code-head { color: var(--terminal-muted); }
 .hx-code--terminal .t-prompt { color: var(--terminal-prompt); }
@@ -254,18 +316,37 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 [data-device="mobile"] .hx-approval-actions .hx-approval-always { flex: 1 1 100%; margin-left: 0; }
 
 /* Composer: Statuszeile (optional) über dem Eingabefeld, darunter die Leiste mit Modell, Effort, Rechten und Senden */
-.hx-chat-foot { flex: none; display: flex; flex-direction: column; }
+.hx-chat-foot { flex: none; display: flex; flex-direction: column; padding: 0 24px 12px; }
+[data-device="mobile"] .hx-chat-foot { padding: 0 16px 16px; }
+/* Team-Chat: ohne Kontext-Anzeige, darum mehr Rand unten (Desktop und Tablet) */
+.hx-chat-foot.hx-chat-foot--team { padding-bottom: 24px; }
+[data-device="mobile"] .hx-chat-foot.hx-chat-foot--team { padding-bottom: 16px; }
+.hx-chat-foot-col { width: 100%; max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; }
 .hx-chat-status { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--card); font: 400 13px/20px var(--font-sans); }
+.hx-chat-status-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hx-composer { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--background); }
 .hx-chat-status + .hx-composer { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
-.hx-composer-input { flex: 1 1 auto; min-width: 0; padding: 5px 4px; border: 0; outline: 0; resize: none; background: transparent; color: var(--foreground); font: 400 14px/22px var(--font-sans); }
+[data-device="mobile"] .hx-composer { gap: 4px; }
+/* Zeile mit Anhängen-Button und Eingabefeld (auf dem Handy auch Senden) */
+.hx-composer-row { display: flex; align-items: flex-start; gap: 6px; }
+[data-device="mobile"] .hx-composer-row { align-items: flex-end; gap: 4px; }
+/* Leiste und Senden (Desktop und Tablet) */
+.hx-composer-tools { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hx-composer-input { flex: 1 1 auto; min-width: 0; min-height: 32px; padding: 5px 4px; border: 0; outline: 0; resize: none; background: transparent; color: var(--foreground); font: 400 14px/22px var(--font-sans); }
+[data-device="tablet"] .hx-composer-input { min-height: 44px; }
+[data-device="mobile"] .hx-composer-input { min-height: 44px; padding-top: 11px; padding-bottom: 11px; }
 .hx-composer-input::placeholder { color: var(--muted-foreground); opacity: 1; }
-.hx-composer-bar { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.hx-composer-bar { display: flex; align-items: center; gap: 2px; min-width: 0; margin-left: -4px; }
 .hx-composer-pick { display: inline-flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; }
 .hx-composer-pick > span:first-child { overflow: hidden; text-overflow: ellipsis; }
 [data-device="mobile"] .hx-composer-pick { max-width: 150px; padding-left: 6px; padding-right: 6px; }
+.hx-composer-caret { font-size: 10px; flex: none; }
+.hx-btn.hx-composer-send { gap: 8px; }
 .hx-composer-ctx { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 8px 4px 0; white-space: nowrap; font: 400 12px/16px var(--font-mono); color: var(--muted-foreground); }
+/* Handy: Kontext-Anzeige als letztes Kind von hx-composer-bar, mit hx-meter--sm ohne Grenze */
+.hx-composer-ctx.hx-composer-ctx--inline { flex: none; margin-left: auto; gap: 6px; padding: 0 4px 0 0; }
 .hx-meter { position: relative; display: block; width: 120px; height: 4px; border-radius: 2px; background: var(--muted); overflow: hidden; }
+.hx-meter.hx-meter--sm { width: 28px; }
 .hx-meter-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--muted-foreground); }
 .hx-meter-limit { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--input); }
 
@@ -347,12 +428,19 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 /* Geräte: data-device="desktop|tablet|mobile" am Wurzelelement (hx-shell oder hx-auth). Tablet und Handy bekommen 44px hohe Felder und 16px Schrift. */
 [data-device="tablet"] :is(.hx-input, .hx-select), [data-device="mobile"] :is(.hx-input, .hx-select) { height: 44px; font-size: 16px; }
 [data-device="tablet"] .hx-textarea, [data-device="mobile"] .hx-textarea { font-size: 16px; }
+/* Code-Eingabe (Authenticator, E-Mail-Code), mit hx-input--mono */
+.hx-input.hx-input--code { height: 44px; font-size: 20px; letter-spacing: 0.3em; text-align: center; }
+[data-device="mobile"] .hx-input.hx-input--code { height: 48px; }
 
 /* App-Shell: Navigation links, Kopf und Seite rechts, optional das Seitenpanel. data-nav="open|rail|closed". */
 .hx-shell { position: relative; display: flex; overflow: hidden; background: var(--background); color: var(--foreground); }
 .hx-shell-side { width: 280px; transition: width .15s cubic-bezier(0.2, 0, 0, 1); }
 .hx-shell-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
-.hx-shell-head { display: flex; align-items: center; gap: 12px; height: 56px; flex: none; padding: 0 20px; border-bottom: 1px solid var(--border); }
+.hx-shell-head { display: flex; align-items: center; gap: 10px; height: 56px; flex: none; padding: 0 24px; border-bottom: 1px solid var(--border); }
+/* Seitentitel im Kopf: h1.hx-shell-title, optional mit hx-state darunter */
+.hx-shell-heading { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
+.hx-shell-heading > .hx-state { align-self: flex-start; }
+.hx-shell-title { margin: 0; font: 500 15px/20px var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hx-shell-side .hx-avatar { --ground: var(--sidebar); }
 .hx-shell[data-nav="rail"] .hx-shell-side { width: 56px; }
 .hx-shell[data-nav="rail"] .hx-shell-side .hx-shell-x { display: none !important; }
@@ -380,10 +468,17 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-shell[data-device="tablet"] .hx-shell-panel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 20; box-shadow: var(--shadow-dialog); }
 .hx-shell[data-device="mobile"] .hx-shell-panel { position: absolute; inset: 0; width: auto; z-index: 30; border-left: 0; }
 .hx-shell[data-device="mobile"] .hx-grip { display: none; }
+.hx-shell-panel .hx-shell-head { padding: 0 20px; }
+[data-device="mobile"] .hx-shell-head { padding: 0 16px; }
 
 /* Tastenkürzel */
 .hx-kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; box-sizing: border-box; padding: 0 5px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 5px; background: var(--background); color: var(--muted-foreground); font: 500 11px/1 var(--font-sans); white-space: nowrap; }
 .hx-keys { display: inline-flex; align-items: center; gap: 3px; flex: none; }
+/* Übersicht der Tastenkürzel: Dialog mit hx-dialog-header--close und hx-dialog-body.hx-shortcuts */
+.hx-dialog-body.hx-shortcuts { gap: 20px; padding-bottom: 24px; }
+.hx-shortcut-group { display: flex; flex-direction: column; gap: 2px; }
+.hx-shortcut-title { margin: 0 0 4px; font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
+.hx-shortcut { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 32px; font: 400 13px/20px var(--font-sans); }
 
 /* Ebene für Dialoge innerhalb der Shell */
 .hx-shell-layer { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: var(--overlay); }
@@ -391,10 +486,16 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 /* Command-Menü (⌘K): Suche über Bots, Teams, Einstellungen, MCP-Server, Skills, Plugins, Seiten und Aktionen */
 .hx-cmd { position: absolute; inset: 0; z-index: 70; display: flex; justify-content: center; align-items: flex-start; padding: 88px 24px 24px; background: var(--overlay); }
 .hx-cmd-box { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-dialog); overflow: hidden; }
+.hx-cmd-head { display: flex; align-items: center; gap: 10px; height: 52px; flex: none; padding: 0 14px; border-bottom: 1px solid var(--border); }
 .hx-cmd-input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--foreground); font: 400 15px/20px var(--font-sans); }
 .hx-cmd-input::placeholder { color: var(--muted-foreground); }
 .hx-cmd-list { flex: 1 1 auto; min-height: 0; max-height: 432px; overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 1px; }
 .hx-cmd-group { padding: 8px 8px 4px; font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
+.hx-cmd-list .hx-sidebar-item { height: 36px; }
+.hx-cmd-empty { padding: 28px 12px; text-align: center; font: 400 13px/20px var(--font-sans); color: var(--muted-foreground); }
+/* Fußzeile mit Tastenhinweisen, nur auf dem Desktop */
+.hx-cmd-foot { display: flex; align-items: center; gap: 16px; flex: none; padding: 8px 14px; border-top: 1px solid var(--border); font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
+.hx-cmd-hint { display: inline-flex; align-items: center; gap: 6px; }
 .hx-shell[data-device="mobile"] .hx-cmd { padding: 0; background: var(--background); }
 .hx-shell[data-device="mobile"] .hx-cmd-box { width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
 .hx-shell[data-device="mobile"] .hx-cmd-list { max-height: none; }
@@ -411,12 +512,17 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-page-col--wide { max-width: 944px; }
 [data-device="tablet"] .hx-page-col { padding: 8px 24px 40px; }
 [data-device="mobile"] .hx-page-col { padding: 4px 16px 32px; }
+/* Spalten-Varianten: nach den Geräte-Regeln und mit hx-page-col verbunden, damit sie auf jedem Gerät gelten */
+.hx-page-col.hx-page-col--list { padding-top: 24px; }
+.hx-page-col.hx-page-col--needs { max-width: 760px; padding-top: 16px; }
+.hx-page-col.hx-page-col--index { padding-top: 16px; }
 .hx-page-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 28px 0; border-top: 1px solid var(--border); }
 .hx-page-section:first-child { border-top: 0; }
 [data-device="tablet"] .hx-page-section, [data-device="mobile"] .hx-page-section { padding: 24px 0; }
 .hx-page-section h2 { margin: 0; font: 500 14px/20px var(--font-sans); }
 .hx-page-section h2 + p { margin: 4px 0 0; font: 400 13px/20px var(--font-sans); color: var(--muted-foreground); }
 .hx-fields { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.hx-fields.hx-fields--tight { gap: 6px; }
 .hx-skel-section { display: flex; flex-direction: column; gap: 14px; padding: 28px 0; border-top: 1px solid var(--border); }
 .hx-skel-section:first-child { border-top: 0; }
 .hx-page-foot { flex: none; border-top: 1px solid var(--border); background: var(--background); }
@@ -424,9 +530,9 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-page-foot-note { margin-right: auto; font: 400 13px/20px var(--font-sans); color: var(--muted-foreground); }
 [data-device="mobile"] .hx-page-foot .hx-btn { flex: 1 1 0; justify-content: center; }
 [data-device="mobile"] .hx-page-foot-note { display: none; }
-[data-device="tablet"] :is(.hx-page-foot, .hx-danger) .hx-btn, [data-device="mobile"] :is(.hx-page-foot, .hx-danger) .hx-btn { height: 44px; }
 .hx-crumb { display: flex; align-items: center; gap: 6px; min-width: 0; font: 500 15px/20px var(--font-sans); }
 .hx-crumb a { color: var(--muted-foreground); text-decoration: none; font-weight: 400; }
+.hx-crumb h1 { margin: 0; font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hx-link { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 .hx-link:hover { color: var(--foreground); }
 .hx-handle { display: flex; align-items: center; gap: 6px; font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
@@ -437,6 +543,7 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-options { display: grid; gap: 8px; }
 .hx-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 [data-device="mobile"] .hx-grid-3 { grid-template-columns: minmax(0, 1fr); }
+.hx-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .hx-option { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 0; box-sizing: border-box; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); color: var(--foreground); text-align: left; cursor: pointer; font: 400 13px/20px var(--font-sans); }
 .hx-option:hover { background: var(--accent); }
 .hx-option[aria-checked="true"] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); }
@@ -489,6 +596,8 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-grid-row--head, .hx-grid-row--head:hover { min-height: 36px; cursor: default; background: var(--muted); font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
 [data-device="tablet"] .hx-grid-row { grid-template-columns: minmax(0, 1fr) auto 16px; }
 [data-device="mobile"] .hx-grid-row { grid-template-columns: minmax(0, 1fr) 16px; }
+/* Ladezeile: Skeleton statt Spalten */
+.hx-grid-row.hx-grid-row--loading { display: flex; gap: 14px; cursor: default; }
 .hx-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .hx-avatar-stack { display: flex; }
 .hx-avatar-stack > * { margin-left: -6px; box-shadow: 0 0 0 2px var(--card); border-radius: 8px; }
@@ -504,12 +613,16 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-item { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border-top: 1px solid var(--border); font: 400 13px/20px var(--font-sans); }
 .hx-item:first-child { border-top: 0; }
 .hx-item .hx-code { margin-top: 6px; }
+.hx-item--wrap { flex-wrap: wrap; }
+/* Kompakte Zeile, z. B. Checkbox-Zeilen in einem Dialog */
+.hx-item.hx-item--compact { min-height: 44px; padding-top: 6px; padding-bottom: 6px; }
+/* Ganze Zeile als Link */
+a.hx-item--link { text-decoration: none; color: inherit; }
 
 /* Braucht dich: Karten für Freigaben, Fragen, Blockaden und Team-Erwähnungen, ältester zuerst */
 .hx-need-tabs { margin: 0 0 20px; border-bottom: 1px solid var(--border); overflow-x: auto; }
 .hx-need-tabs .hx-tab { display: inline-flex; align-items: center; gap: 6px; }
 .hx-need-tabs .hx-tab small { font: 400 12px/16px var(--font-sans); color: var(--muted-foreground); }
-[data-device="tablet"] .hx-need-tabs .hx-tab, [data-device="mobile"] .hx-need-tabs .hx-tab { height: 44px; }
 .hx-need-list { display: flex; flex-direction: column; gap: 12px; }
 .hx-need { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--card); }
 .hx-need-top { display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap; }
@@ -531,10 +644,10 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .hx-settings-nav { flex: none; width: 200px; display: flex; flex-direction: column; gap: 2px; position: sticky; top: 0; align-self: flex-start; }
 .hx-settings-nav a { text-decoration: none; color: inherit; }
 [data-device="desktop"] .hx-settings-nav { padding-top: 22px; }
-.hx-settings-body { flex: 1 1 auto; min-width: 0; }
+.hx-settings-body { flex: 1 1 auto; min-width: 0; max-width: 640px; }
 [data-device="tablet"] .hx-settings { flex-direction: column; gap: 0; padding: 0 24px 40px; }
 [data-device="tablet"] .hx-settings-nav { position: static; width: auto; flex-direction: row; gap: 20px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
-[data-device="tablet"] .hx-settings-nav .hx-sidebar-item { width: auto; height: 48px; padding: 0; border-radius: 0; background: none; border-bottom: 1.5px solid transparent; }
+/* Tablet: Einträge 44px (X7), Regel im Abschnitt „Touch-Größen“ */
 [data-device="tablet"] .hx-settings-nav .hx-sidebar-item[aria-current="page"] { border-bottom-color: var(--foreground); }
 [data-device="mobile"] .hx-settings { display: block; padding: 4px 16px 32px; }
 .hx-settings-now { display: flex; align-items: center; gap: 8px; margin: 22px 0 0; font: 400 13px/20px var(--font-sans); color: var(--muted-foreground); }
@@ -552,20 +665,68 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 
 /* Anmeldung und Registrierung: Logo über einer Karte auf sidebar-Grund; auf dem Handy ohne Karte */
 .hx-auth { position: relative; min-height: 640px; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 96px 24px 48px; box-sizing: border-box; overflow: auto; background: var(--sidebar); color: var(--foreground); }
-.hx-auth-brand { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.hx-auth-brand { display: flex; flex-direction: column; align-items: center; align-self: center; gap: 8px; }
 .hx-auth-brand span { font: 600 26px/1.25 var(--font-sans); letter-spacing: -0.03em; }
 .hx-auth-tools { position: absolute; top: 16px; right: 16px; display: flex; align-items: center; gap: 4px; }
 .hx-auth-card { width: min(400px, 100%); box-sizing: border-box; padding: 28px; display: flex; flex-direction: column; gap: 18px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-xl); }
 .hx-auth-card h1 { margin: 0; font: 500 18px/1.4 var(--font-sans); }
 .hx-auth-card h1 + .hx-hint { margin: 4px 0 0; }
+.hx-auth-card .hx-state { gap: 8px; font-size: 13px; }
+.hx-auth-card .hx-code-head { padding-top: 8px; padding-right: 16px; }
+.hx-auth .hx-link { display: inline-block; font: 400 13px/20px var(--font-sans); }
+.hx-auth-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+/* Fehler der Anmeldung über dem Button; Fehler eines Felds ist span.hx-hint.hx-hint--error[role=alert] */
+.hx-auth-error { padding: 10px 12px; border: 1px solid var(--destructive); border-radius: var(--radius-md); font: 400 13px/20px var(--font-sans); color: var(--destructive); }
 .hx-auth[data-device="tablet"] { padding-top: 120px; }
 .hx-auth[data-device="tablet"] .hx-auth-card { width: min(460px, 100%); padding: 36px; gap: 20px; }
 .hx-auth[data-device="tablet"] .hx-auth-card h1 { font-size: 20px; }
+.hx-auth[data-device="tablet"] .hx-auth-brand span { font-size: 30px; }
+.hx-auth[data-device="tablet"] .hx-link, .hx-auth[data-device="mobile"] .hx-link { padding: 12px 0; }
+.hx-auth[data-device="tablet"] .hx-check, .hx-auth[data-device="mobile"] .hx-check { padding: 10px 0; }
 .hx-auth[data-device="mobile"] { align-items: stretch; gap: 28px; padding: 48px 24px 24px; background: var(--background); }
 .hx-auth[data-device="mobile"] .hx-auth-tools { top: 8px; right: 8px; }
 .hx-auth[data-device="mobile"] .hx-auth-card { width: auto; padding: 0; gap: 20px; border: 0; background: none; }
 .hx-auth[data-device="mobile"] .hx-auth-card h1 { font-size: 22px; }
-.hx-auth[data-device="mobile"] .hx-auth-card :is(.hx-input, .hx-btn) { height: 48px; font-size: 16px; }
-.hx-auth[data-device="tablet"] .hx-auth-card .hx-btn { height: 44px; font-size: 15px; }
 .hx-or { display: flex; align-items: center; gap: 12px; color: var(--muted-foreground); font: 400 12px/16px var(--font-sans); }
 .hx-or::before, .hx-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* Leerer Zustand: optional Bild (Marke oder Avatar), Titel und Satz, optional Aktionen. Standard linksbündig; hx-empty--center nur für „Braucht dich“. */
+.hx-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 520px; padding: 40px 0; }
+.hx-empty.hx-empty--center { align-items: center; text-align: center; max-width: none; padding: 72px 0; }
+.hx-empty-media { display: grid; place-items: center; min-width: 24px; min-height: 24px; }
+.hx-empty-media > .hx-mark { transform: scale(2); }
+.hx-empty-body { display: flex; flex-direction: column; gap: 4px; }
+.hx-empty-title { margin: 0; font: 500 18px/26px var(--font-sans); }
+.hx-empty-text { margin: 0; font: 400 14px/22px var(--font-sans); color: var(--muted-foreground); }
+.hx-empty-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.hx-empty-actions.hx-empty-actions--stack { flex-direction: column; align-self: stretch; }
+.hx-empty-actions--stack .hx-btn { justify-content: flex-start; text-align: left; height: auto; min-height: 36px; padding-top: 8px; padding-bottom: 8px; white-space: normal; }
+
+/* ===== Touch-Größen =====
+   Reihenfolge: 1. Komponenten-Regeln oben tragen die Desktop-Maße (höchstens 0,2,0). 2. G1 folgt nach allen Komponenten-Regeln.
+   3. Verfeinerungen nach G1, an data-device gebunden (ab 0,3,0). 4. Neue Modifier stehen verbunden mit ihrem Block nach dessen Geräte-Regeln.
+   44px ist das Minimum auf Tablet und Handy: nur Kleineres wächst auf 44px, Größeres bleibt. */
+
+/* G1: Tablet und Handy, jedes Ziel mindestens 44 × 44px */
+[data-device="tablet"] .hx-btn, [data-device="mobile"] .hx-btn, [data-device="tablet"] .hx-sidebar-item, [data-device="mobile"] .hx-sidebar-item, [data-device="tablet"] .hx-tab, [data-device="mobile"] .hx-tab, [data-device="tablet"] .hx-menu-item, [data-device="mobile"] .hx-menu-item, [data-device="tablet"] .hx-attachment, [data-device="mobile"] .hx-attachment { height: 44px; }
+[data-device="tablet"] .hx-btn--icon, [data-device="mobile"] .hx-btn--icon { width: 44px; }
+[data-device="tablet"] .hx-switch-row, [data-device="mobile"] .hx-switch-row, [data-device="tablet"] .hx-quote, [data-device="mobile"] .hx-quote, [data-device="tablet"] .hx-check, [data-device="mobile"] .hx-check { min-height: 44px; }
+[data-device="tablet"] .hx-switch, [data-device="mobile"] .hx-switch { transform: scale(1.3); margin-right: 4px; }
+/* Trefferflächen: unsichtbar, die sichtbare Größe bleibt. Der Switch braucht 34px, nach scale(1.3) sind das 44px. */
+[data-device="tablet"] .hx-crumb a, [data-device="mobile"] .hx-crumb a, [data-device="tablet"] .hx-link, [data-device="mobile"] .hx-link { position: relative; }
+[data-device="tablet"] .hx-switch::before, [data-device="mobile"] .hx-switch::before { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 34px); height: max(100%, 34px); transform: translate(-50%, -50%); }
+[data-device="tablet"] .hx-crumb a::before, [data-device="mobile"] .hx-crumb a::before, [data-device="tablet"] .hx-link::before, [data-device="mobile"] .hx-link::before { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
+
+/* Verfeinerungen nach G1: umbrechender Text wächst über 44px hinaus */
+[data-device="tablet"] .hx-empty-actions--stack .hx-btn, [data-device="mobile"] .hx-empty-actions--stack .hx-btn { height: auto; min-height: 44px; }
+[data-device="tablet"] .hx-menu--list .hx-sidebar-item, [data-device="mobile"] .hx-menu--list .hx-sidebar-item { height: auto; min-height: 44px; }
+/* X1: Anmeldung auf dem Handy 48px mit 16px (Felder und Buttons der Karte, Sprachmenü), auf dem Tablet 44px mit 15px */
+.hx-auth[data-device="mobile"] .hx-auth-card :is(.hx-input, .hx-btn), .hx-auth[data-device="mobile"] .hx-menu-item { height: 48px; font-size: 16px; }
+.hx-auth[data-device="tablet"] .hx-auth-card :is(.hx-input, .hx-btn) { height: 44px; font-size: 15px; }
+.hx-auth[data-device] .hx-auth-card .hx-input--code { font-size: 20px; }
+/* X7: Einstellungs-Navigation auf dem Tablet als Tab-Leiste, Einträge 44px */
+[data-device="tablet"] .hx-settings-nav .hx-sidebar-item { width: auto; height: 44px; padding: 0; border-radius: 0; background: none; border-bottom: 1.5px solid transparent; }
+/* X6: größere Ziele auf Tablet und Handy */
+[data-device="tablet"] .hx-option, [data-device="mobile"] .hx-option { min-height: 56px; }
+[data-device="tablet"] .hx-grid-row:not(.hx-grid-row--head), [data-device="mobile"] .hx-grid-row:not(.hx-grid-row--head) { min-height: 68px; }
+[data-device="tablet"] a.hx-item--link, [data-device="mobile"] a.hx-item--link { min-height: 56px; }

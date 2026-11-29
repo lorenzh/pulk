@@ -20,17 +20,19 @@ function mapClassList(
 	defined: ReadonlySet<string>,
 	report: (w: string) => void,
 ): string {
-	const out: string[] = [];
+	// A Set keeps the order of first appearance and writes a class that the element carries next
+	// to its own target only once.
+	const out = new Set<string>();
 	for (const name of value.split(/\s+/).filter(Boolean)) {
 		const target = Object.hasOwn(map, name) ? map[name] : undefined;
 		if (target !== undefined) {
-			out.push(...target.split(" ").filter(Boolean));
+			for (const mapped of target.split(" ").filter(Boolean)) out.add(mapped);
 			continue;
 		}
 		if (!isAllowed(name, defined)) report(`unknown class: ${name}`);
-		out.push(name);
+		out.add(name);
 	}
-	return out.join(" ");
+	return [...out].join(" ");
 }
 
 function mapElement(
@@ -51,8 +53,8 @@ function mapElement(
 	};
 }
 
-// Replaces local classes by their hx- targets and reports every class that is neither mapped,
-// nor defined, nor one of the figure and text helpers.
+// Replaces local classes by their hx- targets, writes each class once, and reports every class
+// that is neither mapped, nor defined, nor one of the figure and text helpers.
 export function mapClasses(
 	nodes: HtmlNode[],
 	map: ClassMap,

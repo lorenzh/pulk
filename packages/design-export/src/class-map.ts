@@ -1,5 +1,5 @@
 // Local class names of the Screens artifact, translated into the hx- classes of Design System
-// version 28. An empty target drops the class. Keep the entries in this order: the unit test
+// version 31. An empty target drops the class. Keep the entries in this order: the unit test
 // compares their JSON form with the digest of the reviewed map.
 export const classMap: Readonly<Record<string, string>> = Object.freeze({
 	"ap-acts": "hx-approval-actions",
@@ -15,7 +15,7 @@ export const classMap: Readonly<Record<string, string>> = Object.freeze({
 	"ch-bubble": "hx-bubble",
 	"ch-col": "hx-chat-col",
 	"ch-ctx": "hx-composer-ctx",
-	"ch-ctx-s": "hx-composer-ctx",
+	"ch-ctx-s": "hx-composer-ctx hx-composer-ctx--inline",
 	"ch-day": "hx-day",
 	"ch-dd": "hx-composer-pick",
 	"ch-file": "hx-attachment",

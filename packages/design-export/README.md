@@ -78,6 +78,8 @@ bun packages/design-export/src/cli.ts <command> …
   - It translates local classes with the class map. A class that is neither mapped, nor an `hx-`
     class defined in `docs/design/bundle.css`, nor `pg`, `pg-eyes`, `num` or `t-*`, is listed on
     standard error. A hole without a value is written as `{{?path}}` and listed on standard error.
+  - It writes each class of an element once, in the order of first appearance, so
+    `class="sh-seg hx-seg"` becomes `class="hx-seg hx-seg--fill"`.
   - `--select` prints the first element that matches a tag, `.class` (after the class map), `#id`
     or `[attr=value]`, for example `--select .hx-shell-main` or `--select main`.
 - `copy <rendered.html>` prints every visible text (text nodes, `aria-label`, `placeholder`,
@@ -97,7 +99,7 @@ with a message that names the file and the cause on invalid input or when `--out
 ### The class map
 
 `src/class-map.ts` maps the local class names of the screens (`sh-*`, `mg-*`, `ch-*`, `ap-*`,
-`nd-*`, `st-*`, `lg-*`) to the `hx-` classes that Design System version 28 promoted them to. It has
+`nd-*`, `st-*`, `lg-*`) to the `hx-` classes that Design System version 31 promoted them to. It has
 114 entries; an empty target drops the class (`sh-slot`, `mg-foot-in`). Its unit test checks the
 entries against the digest of the reviewed map and that every target is defined in
 `docs/design/bundle.css`. When a new Design System version renames or adds a promoted class, update

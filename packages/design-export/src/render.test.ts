@@ -167,6 +167,16 @@ describe("renderTemplate: classes", () => {
 		]);
 	});
 
+	test("writes each class once when a local class stands next to its own target", () => {
+		const { html, warnings } = render(
+			'<dl class="ch-kv hx-dl"></dl><dl class="hx-dl--end ch-kv hx-btn hx-dl"></dl>',
+		);
+		expect(html).toBe(
+			'<dl class="hx-dl hx-dl--end"></dl>\n<dl class="hx-dl--end hx-dl hx-btn"></dl>\n',
+		);
+		expect(warnings).toEqual([]);
+	});
+
 	test("removes a class attribute that the map empties", () => {
 		const { html } = render('<div class="sh-slot"></div>');
 		expect(html).toBe("<div></div>\n");
