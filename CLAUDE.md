@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 pulk is a self-hosted platform for AI bots. A daemon on each machine starts coding agents (Claude Code, Codex, Cursor) over the Agent Client Protocol. A hub serves the web UI, which shows the bot list, the chat and a detail panel. Users pair machines with the hub, create bots on them and approve the commands a bot wants to run.
 
-The repository is a monorepo skeleton with one development tool, the workspace `packages/design-export`. No product workspace exists yet, so nothing below describes the product's code architecture.
+The repository is a monorepo skeleton with two development tools, the workspaces `packages/design-export` and `packages/check-boundaries`. No product workspace exists yet, so nothing below describes the product's code architecture.
 
 ## Commands
 
@@ -29,6 +29,7 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 
 - `apps/*` holds deployable programs, `packages/*` holds shared libraries. Both are Bun workspaces declared in the root `package.json`: a workspace is any directory under `apps/*` or `packages/*`, an app is one under `apps/*`, a library one under `packages/*`.
 - Workspaces depend on each other with `"workspace:*"`.
+- Hub and web libraries are cut by domain into `packages/<domain>-<side>`, with `<side>` one of `core`, `api`, `ui`, around the kernel (`protocol`, `db`, `acp`, `ui`, `shared`, `hub-kit`, `web-kit`). The apps only compose; the daemon is one app. See [ADR 0005](docs/adr/0005-cut-workspaces-by-domain.md) and the [dependency rules](docs/architecture.md#dependency-rules).
 - One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so server code and libraries have no build step; the web UI will be built with Vite.
 - Dev tools are pinned to exact versions in the root `package.json`.
 
@@ -72,7 +73,7 @@ Design work happens in three Claude artifacts. Only the session that changes the
 Rules from the design system that shape the code:
 
 - It is a shadcn/ui theme: the CSS variables use the shadcn names with `oklch()` values, plus `brand`, `state-*`, `code` and `terminal-*`. The generated block for `app/globals.css` is in `docs/design-system.md`.
-- Components are plain CSS with the prefix `hx-`. The theme switches through `data-theme`, the device through `data-device`.
+- The `hx-` components of `docs/design/bundle.css` are plain CSS and the reference. The web UI implements them as React components in `packages/ui` with Tailwind v4 and shadcn/ui, and only `packages/ui` styles (section Web of [docs/code-conventions.md](docs/code-conventions.md)). The theme switches through `data-theme`, the device through `data-device`.
 - A bot has one of seven states: `idle`, `thinking`, `working`, `waiting`, `blocked`, `done`, `offline`. Each shows as a mark plus a fixed word, never as colour alone. `loading` is a display state, not a bot state.
 - Primary blue is for the one primary action of a view, focus, switches, selection, links and mentions. Amber (`brand`) is only for the penguin figure and the logo.
 - Fonts are Geist and Geist Mono. Paths, commands, IDs and output are set in mono.

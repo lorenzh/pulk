@@ -64,9 +64,9 @@ major version. Every other entry says "pinned when added".
 
 ### UI styling and components
 
-| Choice                                                                                  | Purpose                                                       | Status  |
-| --------------------------------------------------------------------------------------- | ------------------------------------------------------------- | ------- |
-| Tailwind v4, shadcn/ui theme, `hx-` components, Geist and Geist Mono, pinned when added | Styling and components of the web UI, after the design system | planned |
+| Choice                                                                                              | Purpose                                                                                                                                                                                                                                                                                         | Status  |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Tailwind v4, shadcn/ui theme, `hx-` components (reference), Geist and Geist Mono, pinned when added | Styling and components of the web UI, after the design system: `packages/ui` implements the `hx-` components of [`design/bundle.css`](design/bundle.css) as React components with Tailwind v4 and shadcn/ui and is the only workspace that styles ([code conventions](code-conventions.md#web)) | planned |
 
 ### Validation and wire types
 
@@ -116,16 +116,16 @@ major version. Every other entry says "pinned when added".
 
 ## Founding decisions
 
-| Decision                                     | Reason                                                                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| React single-page app with Vite; Hono on Bun | The UI is a signed-in live app without a need for server rendering; one hub process and one port are simple to self-host. |
-| SQLite behind a repository interface         | No database server for the self-hoster; the interface keeps PostgreSQL possible.                                          |
-| Drizzle                                      | Typed queries and migrations for SQLite and PostgreSQL; better-auth has an adapter for it.                                |
-| Daemon dials the hub over WebSocket          | Machines sit behind NAT or a firewall; no inbound port is needed.                                                         |
-| Own protocol instead of raw ACP              | The hub and the UI stay independent of ACP details and of single agents.                                                  |
-| better-auth                                  | Login and session code is security-critical; a maintained library replaces own code.                                      |
-| TanStack Router and Query                    | Typed routing and a server-state cache without a framework server.                                                        |
-| Fine package cut                             | Clear boundaries; `db` and `acp` are testable alone.                                                                      |
+| Decision                                     | Reason                                                                                                                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| React single-page app with Vite; Hono on Bun | The UI is a signed-in live app without a need for server rendering; one hub process and one port are simple to self-host.                                                                   |
+| SQLite behind a repository interface         | No database server for the self-hoster; the interface keeps PostgreSQL possible.                                                                                                            |
+| Drizzle                                      | Typed queries and migrations for SQLite and PostgreSQL; better-auth has an adapter for it.                                                                                                  |
+| Daemon dials the hub over WebSocket          | Machines sit behind NAT or a firewall; no inbound port is needed.                                                                                                                           |
+| Own protocol instead of raw ACP              | The hub and the UI stay independent of ACP details and of single agents.                                                                                                                    |
+| better-auth                                  | Login and session code is security-critical; a maintained library replaces own code.                                                                                                        |
+| TanStack Router and Query                    | Typed routing and a server-state cache without a framework server.                                                                                                                          |
+| Domain packages around a layered kernel      | A feature lives in one domain; a domain stays extractable; the boundary script checks domains and sides once it reads the role table; see [ADR 0005](adr/0005-cut-workspaces-by-domain.md). |
 
 The founding stack is approved with change 004. `@agentclientprotocol/sdk` is an approved
 exception to the age threshold of rule 13 of the [constitution](CONSTITUTION.md). Replacing or
