@@ -1,12 +1,12 @@
 # Task 01: Add structure rules for web, hub and daemon to the code conventions
 
 **Origin:** minor-lane request (issue #49, https://github.com/lorenzh/pulk/issues/49), with the owner's decisions of 2026-11-29 in the issue
-**Lane triage:** minor lane. Documentation and lint configuration only: `docs/code-conventions.md` (rule 15), the styling row of `docs/tech-stack.md`, one line each of `CLAUDE.md` and `docs/architecture.md`, and `biome.json`. No product code, no workspace, no dependency, no workflow, no protocol, pairing, command approval or agent start, no trust boundary (rule 20). Biome only gains rules; no gate is lowered or disabled. Rule 14 needs no ADR: Tailwind v4, shadcn/ui, Geist and Geist Mono stay listed, and the `hx-` components stay in `docs/design/` as the reference that `packages/ui` implements (the owner's decision 2026-11-29); no dependency rule of `docs/architecture.md` changes. The cold challenge checks this reading. If the owner answers Q2 with yes, the change also carries amendment K11 to rule 6.
-**Path:** normal (minor lane, not fast). Five existing files change, one of them configuration.
+**Lane triage:** minor lane. Documentation and lint configuration only: `docs/code-conventions.md` (rule 15), the styling row of `docs/tech-stack.md`, one line each of `CLAUDE.md` and `docs/architecture.md`, `biome.json`, and amendment K11 to constitution rule 6. No product code, no workspace, no dependency, no workflow, no protocol, pairing, command approval or agent start, no trust boundary (rule 20). Biome only gains rules; no gate is lowered or disabled. Rule 14 needs no ADR: the Choice cell of `docs/tech-stack.md:69` keeps every listed item (Tailwind v4, shadcn/ui theme, `hx-` components, Geist and Geist Mono) and only marks the `hx-` components as the reference; the Purpose cell adds that `packages/ui` builds React components with Tailwind v4 and shadcn/ui, which is an addition (rule 14: adding a library needs no ADR; rule 13 applies when #34 adds the packages). No dependency rule of `docs/architecture.md` changes.
+**Path:** normal (minor lane, not fast). Six existing files change, one of them configuration, one the constitution.
 **Status:** Specify (draft, not approved)
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K10 (`a25b236`)
-**Complexity:** medium. The text is copied verbatim from this contract, but it introduces the structure pattern for every later workspace and spans five files; the Biome rules are observed on probe files in a scratch repository. The main session rates it.
+**Complexity:** medium. The text is copied verbatim from this contract, but it introduces the structure pattern for every later workspace and spans six files; the Biome rules are observed on probe files in a scratch repository. The main session rates it.
 **Implement tier:** standard (Opus 5.5) · **Verify and task review tier:** standard (Opus 5.5; the one-task verifier row, medium)
 **Routes:**
 
@@ -22,7 +22,7 @@
 
 ## Goal
 
-`docs/code-conventions.md` holds short structure rules for all workspaces and for web, hub and daemon, each naming the tool that checks it or, by a general sentence, the review; `biome.json` enables the Biome rules the text names; `docs/tech-stack.md`, `CLAUDE.md` and `docs/architecture.md` describe the styling decision: Tailwind v4 and shadcn/ui in `packages/ui`, the `hx-` components of `docs/design/bundle.css` as the reference.
+`docs/code-conventions.md` holds short structure rules for all workspaces and for web, hub and daemon; where a tool checks part of a rule, the rule names it, and the review checks the rest; `biome.json` enables the Biome rules the text names; `docs/tech-stack.md`, `CLAUDE.md`, `docs/architecture.md` and constitution rule 6 (K11) describe the styling decision: Tailwind v4 and shadcn/ui in `packages/ui`, the `hx-` components of `docs/design/bundle.css` as the reference.
 
 ## Current state at `a25b236`
 
@@ -45,15 +45,19 @@ Read and reproduced by the main session on 2026-11-29 with Biome 2.6.9:
    - `noTailwindRestyledComponents` reports a shadcn-style component in `packages/ui` that styles a primitive (`<Slot className="rounded-md bg-primary">`), so it must stay off in `packages/ui`.
    - `useFilenamingConvention` with `kebab-case` accepts `__root.tsx`, `_layout.tsx` and `bots_.index.tsx` but reports `$botId.tsx` and `bots.$botId.tsx` (TanStack Router file routes with a camelCase parameter).
    - With the configuration of P2, `bun run check` on the current code exits 0 ("Checked 154 files", boundaries ok), in about the same time as today (100–165 ms).
+   - Re-probed after the cold challenge (scratch copies of `a25b236`, removed): with `text-*` replaced by the text sizes and `*-<colour>` for each of the 64 colours of the theme block in `docs/design-system.md`, `text-center`, `text-balance` and `text-nowrap` pass, `text-sm`, `text-muted-foreground` and `border-muted` are reported, and `box-border` is reported too (its value is the colour name `border`; Tailwind's preflight already sets `border-box`). With the override on `**/*.{ts,tsx}`, `cn("bg-muted")` in a `.ts` file is reported; a plain string constant is not.
+   - Not seen by the rules: `window.fetch` and `globalThis.fetch`, `style={{ color: "red" }}`, the arbitrary values `[color:red]` and `text-[#555]`, class strings outside `className` and class helpers.
+   - Generated and tool-named files fail the new rules: TanStack Router `$botId.tsx`, `bots.$botId.tsx`, `-components.tsx` and `routeTree.gen.ts`, and a Paraglide `hello_world.js` fail `useFilenamingConvention`; a Paraglide `messages.js` with `export *` fails `noBarrelFile`; a `*.stories.tsx` with `export default` fails `noDefaultExport`.
+   - A Tailwind v4 stylesheet (`@theme`) gives the parse error "Tailwind-specific syntax is disabled" until `css.parser.tailwindDirectives` is set. Setting it now is not harmless: Biome then formats the CSS code blocks of `docs/design-system.md` (copied from the artifact), and `bun run check` fails. It is left to #34.
 
 ## In one minute
 
 - `docs/code-conventions.md` bekommt die 21 Regeln aus #49, gekürzt und an die heutigen Dokumente angepasst: ein Abschnitt „Structure" für alle Workspaces, dazu „Web", „Hub" und „Daemon". Der alte Abschnitt „UI" geht in „Web" auf.
-- Deine Entscheidungen sind umgesetzt: Tailwind v4 und shadcn/ui, Styling nur in `packages/ui`; etwa 200 Zeilen pro Datei als Richtwert im Review, Komplexität 15 bleibt die harte Grenze; keine Server-State-Bibliothek im Text (die Regel verweist auf `docs/tech-stack.md`). Zu #50 passend: „ein kleiner Store pro Anliegen" ohne Zustand beim Namen, Storybook und die offenen Paare (Formulare, i18n, Bundler) bleiben bei #50.
-- Werkzeug statt Review, wo Biome 2.6.9 es kann (an Probedateien nachgeprüft): keine Barrel-Dateien außer `src/index.ts`, Dateinamen in kebab-case, keine Default-Exports, nur Funktionskomponenten, kein `fetch` in `.tsx`, und drei Tailwind-Regeln: keine Palettenfarben, außerhalb von `packages/ui` kein Umstylen von Komponenten und keine Farb-, Rahmen-, Radius-, Schatten- oder Schriftklassen. Die React-Hook-Regeln schaltet Biome selbst ein, sobald ein Workspace React nutzt. Der heutige Code besteht alles.
-- Dazu: die Styling-Zeile in `docs/tech-stack.md`, die `hx-`-Zeile in `CLAUDE.md` und die Zeile zu `packages/ui` in `docs/architecture.md`.
-- Deine Wahl: Q1 — die Tailwind-Regeln (Biome „nursery", also noch nicht stabil) jetzt einschalten oder erst mit `packages/ui` (#34)? Q2 — Constitution-Regel 6 („`hx-` component prefix") per K11 anpassen?
-- Bitte prüfen: die Abweichungen von deinem Wortlaut in der Regel-Tabelle (vor allem Regel 11: auch `text-center` wäre außerhalb von `packages/ui` verboten).
+- Deine Entscheidungen sind umgesetzt: Tailwind v4 und shadcn/ui, Styling nur in `packages/ui`; etwa 200 Zeilen pro Datei als Richtwert im Review, Komplexität 15 bleibt die harte Grenze; keine Server-State-Bibliothek im Text. Zu #50 passend: „ein kleiner Store pro Anliegen" ohne Zustand beim Namen; Storybook und die offenen Paare bleiben bei #50.
+- Werkzeug, wo Biome 2.6.9 es kann (an Probedateien nachgeprüft): keine Barrel-Dateien außer `src/index.ts`, Dateinamen in kebab-case, keine Default-Exports, nur Funktionskomponenten, kein globales `fetch` in `.tsx`, und – wie von dir entschieden, schon jetzt – drei Tailwind-Regeln: keine Palettenfarben; außerhalb von `packages/ui` kein Umstylen von Komponenten und keine Farb-, Rahmen-, Radius-, Schatten-, Schriftgrößen- oder Schriftklassen. Ausrichtung wie `text-center` bleibt erlaubt. Den Rest jeder Regel prüft das Review. Der heutige Code besteht alles.
+- Dazu: die Styling-Zeile in `docs/tech-stack.md` (die `hx-`-Komponenten bleiben dort, als Referenz markiert, daher kein ADR), die `hx-`-Zeile in `CLAUDE.md`, die Zeile zu `packages/ui` in `docs/architecture.md` und, wie entschieden, Constitution-Regel 6 per K11.
+- Nach der Spec-Prüfung eingearbeitet: Overrides für generierte und werkzeugbenannte Dateien (Routen, Paraglide, Stories), bekannte Lücken der Werkzeuge (`window.fetch`, Klassen in reinen Strings, `style`, beliebige Werte) als Review-Sache; `tailwindDirectives` für Tailwind-CSS bleibt bei #34.
+- Keine offenen Fragen.
 
 ## Minor-lane approval contract
 
@@ -66,54 +70,53 @@ Read and reproduced by the main session on 2026-11-29 with Biome 2.6.9:
 | 3   | Size                 | About 200 lines per file and small functions as a guideline checked in the review; cognitive complexity 15 stays the hard limit; no line-count rule in Biome                                           | owner decision 2026-11-29 (issue #49); Current state 5          | criteria 1, 2     |
 | 4   | Server-state library | Not chosen here; the text points to `docs/tech-stack.md`                                                                                                                                               | owner decision 2026-11-29 (issue #49); issue #50                | criterion 1       |
 | 5   | Alignment with #50   | Global UI state lives in "one small store per concern" (Zustand, decided in #50, is not named until it is in `docs/tech-stack.md`); Storybook, the bundler and the open pairs of #50 are not mentioned | issue #50 (owner decisions 2026-11-29 on Zustand and Storybook) | criterion 1       |
-| 6   | Tool or review       | A rule names its tool where Biome 2.6.9 or `bun run boundaries` checks it; one sentence makes the review the check for every other rule                                                                | issue #49, acceptance criteria                                  | criteria 1–3      |
-| 7   | Tests                | No unit test: documentation and configuration; executable observations, with probe files red at `BASE` and green with the change (rule 9)                                                              | rule 9; rule 19 ("configuration")                               | criteria 2–3      |
+| 6   | Tool or review       | A rule names its tool where Biome 2.6.9 or `bun run boundaries` checks part of it; the part a tool checks is checked by it, everything else in the review                                              | issue #49, acceptance criteria; cold challenge at `fe51a6a`     | criteria 1–3      |
+| 7   | Tests                | No unit test: documentation and configuration; executable observations, with probe files red at `BASE` and green with the change (rule 9)                                                              | rule 9; rule 19 ("configuration")                               | criteria 2–4      |
+| 8   | Tailwind rules now?  | Yes: `noTailwindRawColors`, `noTailwindRestyledComponents` and `noTailwindRestrictedClasses` are enabled in this change, although they are in Biome's nursery group                                    | owner answer to Q1, 2026-11-29                                  | criteria 2–4      |
+| 9   | Constitution rule 6  | Amended with K11 (the next free number on `origin/main`, after K10 of change 022)                                                                                                                      | owner answer to Q2, 2026-11-29                                  | criterion 5       |
 
 **Author proposals, confirmed by Spec approval:**
 
-| #   | Proposal                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| P1  | `docs/code-conventions.md` (rule 15): a section `## Structure` after `## Files and names` with the text of Appendix A1; the section `## UI` (lines 110–112) is replaced by the sections `## Web`, `## Hub` and `## Daemon` with the text of Appendix A2, before `## Git`; the line edits and the frontmatter of Appendix A3. All other text stays. Reason: the owner's rules, worded against the documents as they are (rule map below).                                                                                                                                                                  |
-| P2  | `biome.json`: becomes exactly Appendix B. It adds at error level `noBarrelFile` (off for `**/src/index.ts`), `noDefaultExport`, `useFilenamingConvention` (`kebab-case`, ASCII), `useReactFunctionComponents`, `noTailwindRawColors`; for `**/*.tsx` `noRestrictedGlobals` with `fetch`; for `**/*.tsx` outside `packages/ui` `noTailwindRestyledComponents` and `noTailwindRestrictedClasses` with nine class patterns. Nothing existing changes. Q1 can move the three Tailwind rules out (variant B).                                                                                                  |
-| P3  | `docs/tech-stack.md:69`, the row of "UI styling and components" becomes: Choice "Tailwind v4 and shadcn/ui in `packages/ui`, Geist and Geist Mono, pinned when added"; Purpose "Styling and components of the web UI: `packages/ui` implements the design system with them as React components and is the only workspace that styles ([code conventions](code-conventions.md#web)); the `hx-` components of [`design/bundle.css`](design/bundle.css) are the reference"; Status `planned`. Biome re-aligns the table.                                                                                     |
-| P4  | `CLAUDE.md:75` becomes: "- The `hx-` components of `docs/design/bundle.css` are plain CSS and the reference. The web UI implements them as React components in `packages/ui` with Tailwind v4 and shadcn/ui, and only `packages/ui` styles (section Web of [docs/code-conventions.md](docs/code-conventions.md)). The theme switches through `data-theme`, the device through `data-device`."                                                                                                                                                                                                             |
-| P5  | `docs/architecture.md:83` becomes: "Responsibility: the components of the design system as React components built with Tailwind v4 and shadcn/ui, the theme and the tokens. The `hx-` components of `docs/design/bundle.css` are their reference." (wrapped at 100 columns like the file). Reason: otherwise the document contradicts P3 (rule 12); a responsibility text, not a dependency rule, so no ADR. The "Must not" line stays.                                                                                                                                                                   |
-| P6  | Only if Q2 is answered yes. K11, constitution rule 6 (line 56): "shadcn variable names, `hx-` component prefix," becomes "shadcn variable names, the `hx-` components of `docs/design/bundle.css` as the reference for the React components of `packages/ui`,"; the rest of the rule stays; its Source cell appends `; change 049`. Section 8 gets one row after K10, dated with the day of approval, approver Lorenz Hilpert: "K11: rule 6, `hx-` components as reference" — "`packages/ui` implements the `hx-` components with Tailwind v4 and shadcn/ui; `bundle.css` is the reference (change 049)". |
+| #   | Proposal                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1  | `docs/code-conventions.md` (rule 15): a section `## Structure` after `## Files and names` with the text of Appendix A1; the section `## UI` (lines 110–112) is replaced by the sections `## Web`, `## Hub` and `## Daemon` with the text of Appendix A2, before `## Git`; the line edits, the new bullet in `## Files and names` and the frontmatter of Appendix A3. All other text stays. Reason: the owner's rules, worded against the documents as they are (rule map below).                                                                                                                                                                                                                                                                                                         |
+| P2  | `biome.json`: becomes exactly Appendix B. It adds at error level `noBarrelFile` (off for `**/src/index.ts`), `noDefaultExport`, `useFilenamingConvention` (`kebab-case`, ASCII), `useReactFunctionComponents`, `noTailwindRawColors`; for `**/*.tsx` `noRestrictedGlobals` with `fetch`; for `**/*.{ts,tsx}` outside `packages/ui` `noTailwindRestyledComponents` and `noTailwindRestrictedClasses` with 87 patterns: ten utility families (`bg-*`, `border-*`, `divide-*`, `outline-*`, `ring-*`, `rounded-*`, `shadow-*`, `font-*`, `leading-*`, `tracking-*`), the 13 text sizes (`text-xs` to `text-9xl`) and `*-<colour>` for the 64 colours of the theme block of `docs/design-system.md`. Nothing existing changes; `css.parser.tailwindDirectives` is not set (Current state 5). |
+| P3  | `docs/tech-stack.md:69`, the row of "UI styling and components" becomes: Choice "Tailwind v4, shadcn/ui theme, `hx-` components (reference), Geist and Geist Mono, pinned when added"; Purpose "Styling and components of the web UI, after the design system: `packages/ui` implements the `hx-` components of [`design/bundle.css`](design/bundle.css) as React components with Tailwind v4 and shadcn/ui and is the only workspace that styles ([code conventions](code-conventions.md#web))"; Status `planned`. Every item of the Choice cell stays (lane triage); Biome re-aligns the table.                                                                                                                                                                                        |
+| P4  | `CLAUDE.md:75` becomes: "- The `hx-` components of `docs/design/bundle.css` are plain CSS and the reference. The web UI implements them as React components in `packages/ui` with Tailwind v4 and shadcn/ui, and only `packages/ui` styles (section Web of [docs/code-conventions.md](docs/code-conventions.md)). The theme switches through `data-theme`, the device through `data-device`."                                                                                                                                                                                                                                                                                                                                                                                            |
+| P5  | `docs/architecture.md:83` becomes: "Responsibility: the components of the design system as React components built with Tailwind v4 and shadcn/ui, the theme and the tokens. The `hx-` components of `docs/design/bundle.css` are their reference." (wrapped at 100 columns like the file). Reason: otherwise the document contradicts P3 (rule 12); a responsibility text, not a dependency rule, so no ADR. The "Must not" line stays.                                                                                                                                                                                                                                                                                                                                                  |
+| P6  | K11 (decision 9), constitution rule 6 (line 56): "shadcn variable names, `hx-` component prefix," becomes "shadcn variable names, the `hx-` components of `docs/design/bundle.css` as the reference for the React components of `packages/ui`,"; the rest of the rule stays; its Source cell appends `; change 049`. Section 8 gets one row after K10, dated with the day of approval, approver Lorenz Hilpert: "K11: rule 6, `hx-` components as the reference" — "`packages/ui` implements the `hx-` components with Tailwind v4 and shadcn/ui; `bundle.css` is the reference (change 049)". Biome re-aligns both tables.                                                                                                                                                              |
 
 **Rule map** (issue #49 rule → where in P1 → check → deviation from the issue's wording):
 
-| #   | Where     | Check                                                                                              | Deviation and reason                                                                                                                                                                                                                                                           |
-| --- | --------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | Structure | Biome `useFilenamingConvention` (name case); review                                                | Adds "an adapter" to the list.                                                                                                                                                                                                                                                 |
-| 2   | Structure | review                                                                                             | "reach the logic as data or as a function passed in" says how I/O meets pure logic.                                                                                                                                                                                            |
-| 3   | Structure | review                                                                                             | none                                                                                                                                                                                                                                                                           |
-| 4   | Structure | Biome `noExcessiveCognitiveComplexity` (existing)                                                  | none                                                                                                                                                                                                                                                                           |
-| 5   | Structure | Biome `noBarrelFile`, off for `**/src/index.ts`                                                    | "re-exports (`export … from`)" instead of "bundles": the tool reports every re-export outside `src/index.ts`, also in a file with other code (Current state 5).                                                                                                                |
-| 6   | Structure | review                                                                                             | "module-level singleton that holds state or a connection", except the web UI's stores for global UI state: #50 decided Zustand, whose stores are module-level.                                                                                                                 |
-| 7   | Structure | review                                                                                             | Names `src/index.ts` or `src/main.ts` and what wiring is.                                                                                                                                                                                                                      |
-| 8   | Structure | review (owner decision 3)                                                                          | "a longer file needs a reason".                                                                                                                                                                                                                                                |
-| 9   | Web       | Biome `noRestrictedGlobals` (`fetch` in `.tsx`); review                                            | "clients talk to the hub"; hooks reach them "through the server-state cache of `tech-stack.md`" without a library name (decisions 4, 5).                                                                                                                                       |
-| 10  | Web       | `bun run boundaries` (imports of `packages/ui`); review                                            | The counterpart and section go into the component's doc comment; drift: "the review compares … until a tool catches the drift" (the issue leaves the tool to #34).                                                                                                             |
-| 11  | Web       | Biome `noTailwindRestyledComponents`, `noTailwindRestrictedClasses`, `noTailwindRawColors`; review | "Other UI code" instead of "domain `*-ui` packages" (#48 is open). Also allows margins and sizes on components (what the tool allows; needed to place a component). Also forbids borders, rings and shadows. `text-*` also forbids alignment such as `text-center` (observed). |
-| 12  | Web       | review                                                                                             | none                                                                                                                                                                                                                                                                           |
-| 13  | Web       | Biome `useReactFunctionComponents`, `noDefaultExport`                                              | none                                                                                                                                                                                                                                                                           |
-| 14  | Web       | review (Biome's React domain checks hook order and effect dependencies by itself)                  | Adds where server and global UI state live, with libraries from `tech-stack.md` (decisions 4, 5).                                                                                                                                                                              |
-| 15  | Web       | review                                                                                             | "A page (the component that a route renders)" instead of "Pages in `*-ui` packages" (#48).                                                                                                                                                                                     |
-| 16  | Web       | review                                                                                             | "find elements by role and visible text" without naming Testing Library, which is not in `docs/tech-stack.md`.                                                                                                                                                                 |
-| 17  | Hub       | review                                                                                             | "the hub and every workspace that holds its routes, message handlers or storage" instead of "`*-api` packages" (#48).                                                                                                                                                          |
-| 18  | Hub       | review                                                                                             | none                                                                                                                                                                                                                                                                           |
-| 19  | Hub       | `bun run boundaries` (no `packages/db` in web UI and daemon); review                               | Names the better-auth exception of `docs/architecture.md` (section Data).                                                                                                                                                                                                      |
-| 20  | Daemon    | review                                                                                             | "per agent" instead of "per harness", the term of `docs/architecture.md`.                                                                                                                                                                                                      |
-| 21  | Daemon    | review                                                                                             | none                                                                                                                                                                                                                                                                           |
+| #   | Where     | Check                                                                                                                                                            | Deviation and reason                                                                                                                                                                                                                                                                                                   |
+| --- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Structure | Biome `useFilenamingConvention` (name case); review (one main thing, test next to it)                                                                            | Adds "an adapter" to the list. Files and names gains the override clause for tool-named and generated files (Current state 5).                                                                                                                                                                                         |
+| 2   | Structure | review                                                                                                                                                           | "reach the logic as data or as a function passed in" says how I/O meets pure logic.                                                                                                                                                                                                                                    |
+| 3   | Structure | review                                                                                                                                                           | none                                                                                                                                                                                                                                                                                                                   |
+| 4   | Structure | Biome `noExcessiveCognitiveComplexity` (existing)                                                                                                                | none                                                                                                                                                                                                                                                                                                                   |
+| 5   | Structure | Biome `noBarrelFile`, off for `**/src/index.ts`                                                                                                                  | "re-exports (`export … from`)" instead of "bundles": the tool reports every re-export outside `src/index.ts`, also in a file with other code (Current state 5).                                                                                                                                                        |
+| 6   | Structure | review                                                                                                                                                           | "module-level singleton that holds state or a connection", except the web UI's stores for global UI state: #50 decided Zustand, whose stores are module-level.                                                                                                                                                         |
+| 7   | Structure | review                                                                                                                                                           | Names `src/index.ts`, `src/main.ts` or `src/main.tsx` and what wiring is.                                                                                                                                                                                                                                              |
+| 8   | Structure | review (owner decision 3)                                                                                                                                        | "a longer file needs a reason".                                                                                                                                                                                                                                                                                        |
+| 9   | Web       | Biome `noRestrictedGlobals` (global `fetch` in `.tsx`); review (`window.fetch`, `globalThis.fetch`, client calls)                                                | "clients talk to the hub"; hooks reach them "through the server-state cache of `tech-stack.md`" without a library name (decisions 4, 5); the text names the gaps.                                                                                                                                                      |
+| 10  | Web       | `bun run boundaries` (imports of `packages/ui`); review (presentational, typed variants, doc comment, drift)                                                     | The counterpart and section go into the component's doc comment; drift: "the review compares … until a tool catches the drift" (the issue leaves the tool to #34).                                                                                                                                                     |
+| 11  | Web       | Biome `noTailwindRestyledComponents`, `noTailwindRestrictedClasses`, `noTailwindRawColors` (decision 8); review (plain class strings, arbitrary values, `style`) | "Other UI code" instead of "domain `*-ui` packages" (#48 is open). Also allows margins and sizes on components (what the tool allows; needed to place a component) and alignment such as `text-center` (layout). Also forbids borders, outlines, dividers, rings and shadows. `box-border` is caught as a side effect. |
+| 12  | Web       | review                                                                                                                                                           | none                                                                                                                                                                                                                                                                                                                   |
+| 13  | Web       | Biome `useReactFunctionComponents`, `noDefaultExport`; review (`<Name>Props`)                                                                                    | none                                                                                                                                                                                                                                                                                                                   |
+| 14  | Web       | review (Biome's React domain checks hook order and effect dependencies by itself)                                                                                | Adds where server and global UI state live, with libraries from `tech-stack.md` (decisions 4, 5).                                                                                                                                                                                                                      |
+| 15  | Web       | review                                                                                                                                                           | "A page (the component that a route renders)" instead of "Pages in `*-ui` packages" (#48).                                                                                                                                                                                                                             |
+| 16  | Web       | review                                                                                                                                                           | "find elements by role and visible text" without naming Testing Library, which is not in `docs/tech-stack.md`.                                                                                                                                                                                                         |
+| 17  | Hub       | review                                                                                                                                                           | "the hub and every workspace that holds its routes, message handlers or storage" instead of "`*-api` packages" (#48).                                                                                                                                                                                                  |
+| 18  | Hub       | review                                                                                                                                                           | none                                                                                                                                                                                                                                                                                                                   |
+| 19  | Hub       | `bun run boundaries` (no `packages/db` in web UI and daemon); review                                                                                             | Names the better-auth exception of `docs/architecture.md` (section Data).                                                                                                                                                                                                                                              |
+| 20  | Daemon    | review                                                                                                                                                           | "per agent" instead of "per harness", the term of `docs/architecture.md`.                                                                                                                                                                                                                                              |
+| 21  | Daemon    | review                                                                                                                                                           | none                                                                                                                                                                                                                                                                                                                   |
 
-Also tool-checked after P1 and P2: "File names are kebab-case" and "Use named exports only" of the existing sections; the latter gains the override clause for files whose name or default export a tool prescribes (TanStack Router routes with a `$param`, configuration files, stories).
+Also tool-checked after P1 and P2: "File names are kebab-case" and "Use named exports only" of the existing sections. A new bullet in `## Files and names` says that a file whose name, default export or re-exports a tool prescribes gets an override in `biome.json` from the change that adds it, and that a generated file is ignored there instead.
 
-**Open questions:**
+**Open questions:** None. Q1 and Q2 of the first draft were answered by the owner on 2026-11-29 (decisions 8 and 9).
 
-- **Q1 — Tailwind rules now or with `packages/ui`?** The three Tailwind rules are in Biome's nursery group: not yet stable, they can change or be renamed in a Biome release (a rename shows as a configuration error in `bun run check`, not silently). (A, recommended) Enable them now, as in Appendix B: the guard stands before the first line of Tailwind, the current code passes, the probes show they work; #34 tunes them against real shadcn/ui code (for example `tailwind.stylesheet`). (B) Leave them out of `biome.json` now; the Web rule then names "review" for styling until the change that adds Tailwind enables them, and Appendix B loses the third override and `nursery`.
-- **Q2 — Amend constitution rule 6?** Rule 6 lists "`hx-` component prefix". After decision 2 the React components of `packages/ui` use Tailwind classes, not `hx-` classes; `hx-` names their reference. (A, recommended) Amend with K11 as in P6, so rule 6 says what is built. (B) Keep rule 6, read as "the `hx-` components are the reference"; then P6 is dropped.
-
-**New policy answers and permanence:** P1 to P5 are permanent project documentation once approved (rule 15). If Q2 is answered A, K11 is permanent constitution text. No ADR (rule 14: no choice of `docs/tech-stack.md` is replaced or removed, no dependency rule changes, no gate is lowered; Biome only gains rules).
+**New policy answers and permanence:** P1 to P5 are permanent project documentation once approved (rule 15). K11 (P6) is permanent constitution text: rule 6 names the `hx-` components as the reference for `packages/ui`. No ADR (lane triage: no choice of `docs/tech-stack.md` is replaced or removed, no dependency rule changes, no gate is lowered; Biome only gains rules).
 
 **Execution agreement:**
 
@@ -121,23 +124,23 @@ Also tool-checked after P1 and P2: "File names are kebab-case" and "Use named ex
   - rule 5 and rule 7: changed files pass `bun run check`; hooks are not skipped;
   - rule 9: documentation and configuration, so executable observations replace tests;
   - rule 12: documentation is the final criterion;
-  - rule 15: the documents change only as P1 to P5 (and P6 with Q2);
+  - rule 15: the documents change only as P1 to P5; the constitution only as P6;
   - rule 17: the branch review follows `lorenzh:reviewing-changes`, saved as `review.md`;
   - rule 18: the frontmatter of `docs/code-conventions.md` changes as Appendix A3; the others stay;
   - rule 20: no trust boundary is touched.
 - **Surface and limitation:** native Agent tool, Anthropic models only, separate contexts.
 - **Unexpected decisions:** a change to the wording of Appendix A or B, to another Biome rule, to `docs/design-system.md`, `docs/design/`, `package.json`, `lefthook.yml`, CI, or any file outside the list is not yours to decide: ask and wait.
-- **Amendment number:** K11 assumes no other change is approved with an amendment first; otherwise the main session renumbers before the merge and records it as an execution decision (precedent: `f99facf`).
-- **Overlap:** #50 changes `docs/tech-stack.md` (web UI rows, possibly the founding decisions) and may add rules for Zustand and Storybook to the conventions; #48 may rename `*-ui`/`*-api` workspaces in `docs/architecture.md`; #34 builds `packages/ui` and may tune the Biome rules of P2. Whichever change merges second merges `main` into its branch and keeps both edits.
-- **Required human gate:** Spec approval by Lorenz Hilpert, with Q1 and Q2 answered.
+- **Amendment number:** K11 is the next free number on `origin/main` (K10 is change 022, merged). If another change is approved with an amendment first, the main session renumbers before the merge and records it as an execution decision (precedent: `f99facf`).
+- **Overlap:** #50 changes `docs/tech-stack.md` (web UI rows, possibly the founding decisions) and may add rules for Zustand and Storybook to the conventions; #48 may rename `*-ui`/`*-api` workspaces in `docs/architecture.md`; #34 builds `packages/ui`, sets `css.parser.tailwindDirectives` for its stylesheet (and decides how the CSS blocks of `docs/design-system.md` stay unformatted), adds the overrides for its tool-named files and may tune the Biome rules of P2. Whichever change merges second merges `main` into its branch and keeps both edits.
+- **Required human gate:** Spec approval by Lorenz Hilpert.
 - **Publication:**
   - A draft PR with `Closes #49` from `049-code-conventions`.
   - The verifier commits; a cold branch review follows (rule 17). The main session marks the PR ready after the local gates and the review (K7), then observes CI.
   - The agent does not merge unless the owner asks.
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
-**Cold spec verdict:** pending
-**Gate state:** pending (Specify draft)
+**Cold spec verdict:** not-ready at `fe51a6a` (requested Fable 5.2, effective Opus 5.5 as the fallback, self-reported); blocking: (1) P3 removed "`hx-` components" from the Choice cell and widened "shadcn/ui theme", which removes a listed choice, so the no-ADR reading did not match the edit — resolved: the Choice cell keeps every item and marks the `hx-` components "(reference)", the lane triage argues from the actual edit; (2) the intro "a rule that names a tool is checked by that tool" let reviewers skip rules that a tool checks only in part — resolved: "The part of a rule that a tool checks is checked by that tool; everything else is checked in the review." Non-blocking notes worked in: override clause for tool-named and generated files in Files and names; `tailwindDirectives` left to #34 (setting it now fails `bun run check`); explicit text sizes and theme colours instead of `text-*`; the `fetch` gaps named; `main.tsx`; "the code it touches"; a separate negative probe for component margins; expected lines in criterion 7; further probes with known negatives. Focused recheck pending.
+**Gate state:** pending (Specify draft, owner answers recorded as decisions 8 and 9)
 **Presented version:** —
 **Publication evidence:** —
 **Approved by:** —
@@ -165,7 +168,7 @@ None yet.
 
 - `docs/code-conventions.md`, `biome.json`, `package.json`
 - `docs/tech-stack.md` (line 69), `CLAUDE.md` (section Design, line 75), `docs/architecture.md` (section `packages/ui`, line 83)
-- `docs/CONSTITUTION.md`: rule 6, section 8 (only if Q2 is A)
+- `docs/CONSTITUTION.md`: rule 6, section 8
 - `docs/design-system.md` (section "Use it"), to confirm it stays true
 
 ## Files this task may change
@@ -175,7 +178,7 @@ None yet.
 - `docs/tech-stack.md`
 - `CLAUDE.md`
 - `docs/architecture.md`
-- `docs/CONSTITUTION.md` (only if Q2 is A)
+- `docs/CONSTITUTION.md` (rule 6 and section 8 only)
 
 **Out of bounds:** everything else, including `docs/design-system.md`, `docs/design/`, `docs/README.md`, `package.json`, `lefthook.yml`, `.github/` and the workspaces. **Workspace:** the repository root; do not commit.
 
@@ -191,23 +194,26 @@ printf 'export function Button({ className }: { className?: string }) {\n\tretur
 printf 'export function Raw() {\n\treturn <div className="bg-slate-950" />;\n}\n' > packages/ui/src/raw.tsx
 printf 'export { Button } from "./button.tsx";\n' > packages/ui/src/index.ts
 printf 'export { Raw } from "./raw.tsx";\n' > packages/ui/src/re-export.ts
-printf 'import { Button } from "@pulk/ui";\n\nexport function BotsPage() {\n\treturn (\n\t\t<div className="flex gap-2 p-4 text-muted-foreground">\n\t\t\t<Button className="mt-4 w-full rounded-none" />\n\t\t</div>\n\t);\n}\n' > apps/web/src/bots-page.tsx
+printf 'import { Button } from "@pulk/ui";\n\nexport function BotsPage() {\n\treturn (\n\t\t<div className="flex gap-2 p-4 text-muted-foreground">\n\t\t\t<Button className="rounded-none" />\n\t\t</div>\n\t);\n}\n' > apps/web/src/bots-page.tsx
 printf 'export function Centered() {\n\treturn <div className="text-center" />;\n}\n' > apps/web/src/centered.tsx
 printf 'export function Loader() {\n\tfetch("/api/bots");\n\treturn null;\n}\n' > apps/web/src/loader.tsx
 printf 'export function BotAvatar() {\n\treturn null;\n}\n' > apps/web/src/BotAvatar.tsx
 printf 'export default function page() {\n\treturn null;\n}\n' > apps/web/src/default-page.tsx
 printf 'import { Component } from "react";\n\nexport class Old extends Component {\n\trender() {\n\t\treturn null;\n\t}\n}\n' > apps/web/src/old.tsx
+printf 'import { Button } from "@pulk/ui";\n\nexport function Placed() {\n\treturn <Button className="mt-4 w-full" />;\n}\n' > apps/web/src/placed.tsx
+printf 'export function Sized() {\n\treturn <p className="text-sm" />;\n}\n' > apps/web/src/sized.tsx
 ```
 
 1. **Conventions text.** In `docs/code-conventions.md` the sections run `Files and names`, `Structure`, `TypeScript`, …, `Security`, `Web`, `Hub`, `Daemon`, `Git` (`grep -n '^## '`), and `grep -c '^## UI$'` prints 0. The section `## Structure` (from its heading to the last line before the empty line that precedes `## TypeScript`) is byte-identical to Appendix A1, and the text from `## Web` to the last line before the empty line that precedes `## Git` is byte-identical to Appendix A2 (`diff` exit 0 each). Every line of Appendix A3 is in the file (`grep -Fx`), the replaced lines are gone, and `git diff -w BASE -- docs/code-conventions.md` has no other hunk.
 2. **Biome configuration.** `jq -S . biome.json` equals `jq -S .` of Appendix B (`diff` exit 0). On the current code, `bun run check` exits 0.
-3. **Red and green.** In `<R>` from `BASE` with the probe files: `./node_modules/.bin/biome lint packages/ui apps/web` reports none of the rules of P2 (red: exit 0, "Checked 12 files", no diagnostic). In `<R>` from the change: the same command exits 1 and reports exactly these ten diagnostics: `useFilenamingConvention` on `BotAvatar.tsx`; `noTailwindRestrictedClasses` on `bots-page.tsx` line 5 (`text-muted-foreground`) and line 6 (`rounded-none`); `noTailwindRestyledComponents` on `bots-page.tsx` line 6; `noTailwindRestrictedClasses` on `centered.tsx`; `noDefaultExport` on `default-page.tsx`; `noRestrictedGlobals` on `loader.tsx` with the message "A component never calls fetch (docs/code-conventions.md, Web)."; `useReactFunctionComponents` on `old.tsx`; `noTailwindRawColors` on `raw.tsx`; `noBarrelFile` on `re-export.ts`. Nothing is reported for `button.tsx`, `index.ts`, the layout classes `flex gap-2 p-4` or `mt-4 w-full`. With variant B of Q1, the five Tailwind diagnostics (`noTailwindRestrictedClasses` three times, `noTailwindRestyledComponents`, `noTailwindRawColors`) are absent at both revisions, and the other five hold.
-4. **Styling documents.** `docs/tech-stack.md` has the row of P3 and `git diff -w BASE -- docs/tech-stack.md` touches only that table (Biome re-aligns its header and separator rows); `CLAUDE.md:75` reads as P4; `docs/architecture.md` reads as P5 and the rest of the section `packages/ui` is unchanged. With Q2 = A, rule 6, its Source cell and the K11 row read as P6, and `git diff -w --word-diff BASE -- docs/CONSTITUTION.md` changes no other word except Biome's re-alignment dashes; with Q2 = B, `docs/CONSTITUTION.md` is unchanged.
-5. **Links and frontmatter.** Every relative link in the changed Markdown files resolves: each path exists relative to its file, and each `#anchor` matches a heading of its target (`#quality-gates`, `#web`, `#structure`, `#files-and-names`, `#typescript` in `docs/code-conventions.md`, `#data` in `docs/architecture.md`). The frontmatter of `docs/code-conventions.md` has 6 tags and 10 keywords as Appendix A3; the frontmatter of `docs/tech-stack.md` and `docs/architecture.md` is unchanged (rule 18).
-6. **Surface.** `git diff --name-only BASE -- . ':!docs/specs/049-code-conventions'` lists only files from "Files this task may change", and `git status --porcelain` shows no untracked file outside the change folder. `git diff BASE` contains no `/home/`, `/root/`, `/tmp/`, `/Users/` or e-mail address.
-7. **Documentation (rule 12).** `grep -rn "Components are plain CSS" CLAUDE.md docs --exclude-dir=specs` exits 1; `grep -rn "hx-. components" CLAUDE.md docs/architecture.md docs/tech-stack.md docs/code-conventions.md` finds only lines that call them the reference or the counterpart; `docs/design-system.md` and `docs/README.md` are unchanged and still true (the first describes `bundle.css`, the second calls the conventions "the rules for writing code in pulk").
-8. **Gates.** `bun run fix` leaves `git diff` unchanged; `bun run check`, `bun run typecheck`, `bun test` and `bunx lefthook run pre-push --force` exit 0.
-9. After the PR is marked ready (K7), the job `ci` of its head commit is `success`; observed by delivery.
+3. **Red and green.** In `<R>` from `BASE` with the probe files: `./node_modules/.bin/biome lint packages/ui apps/web` reports none of the rules of P2 (red: exit 0, "Checked 14 files", no diagnostic). In `<R>` from the change: the same command exits 1 and reports exactly these ten diagnostics: `useFilenamingConvention` on `BotAvatar.tsx`; `noTailwindRestrictedClasses` on `bots-page.tsx` line 5 (`text-muted-foreground`) and line 6 (`rounded-none`); `noTailwindRestyledComponents` on `bots-page.tsx` line 6; `noDefaultExport` on `default-page.tsx`; `noRestrictedGlobals` on `loader.tsx` with the message "A component never calls fetch (docs/code-conventions.md, Web)."; `useReactFunctionComponents` on `old.tsx`; `noTailwindRestrictedClasses` on `sized.tsx` (`text-sm`); `noTailwindRawColors` on `raw.tsx`; `noBarrelFile` on `re-export.ts`. Negative probes, nothing reported: `button.tsx` (styling inside `packages/ui`), `index.ts` (the public interface), `centered.tsx` (`text-center` is layout), `placed.tsx` (`mt-4 w-full` on a component), and `flex gap-2 p-4` on the native element of `bots-page.tsx`.
+4. **Further probes (known limits).** In `<R>` from the change, after the script of Appendix C, `./node_modules/.bin/biome lint` on the new files reports `noTailwindRestrictedClasses` on `classes.ts` line 3 (`cn("bg-muted")`) and on `sneaky.tsx` (`box-border`), and, as the cases that need an override or an ignore entry from the change that adds them (Files and names): `useFilenamingConvention` on `routes/$botId.tsx`, `routes/bots.$botId.tsx`, `routes/-components.tsx`, `routeTree.gen.ts` and `paraglide/messages/hello_world.js`; `noBarrelFile` on `paraglide/messages.js`; `noDefaultExport` on `button.stories.tsx`; and the parse error "Tailwind-specific syntax is disabled" on `globals.css`. It reports nothing for the plain string on `classes.ts` line 4, for `globalThis.fetch` and `window.fetch`, for `style={{ color: "red" }}`, `[color:red]` or `text-[#555]` in `sneaky.tsx`: these are the gaps that Web names as the review's part.
+5. **Styling documents.** `docs/tech-stack.md` has the row of P3 and `git diff -w BASE -- docs/tech-stack.md` touches only that table (Biome re-aligns its header and separator rows); `CLAUDE.md:75` reads as P4; `docs/architecture.md` reads as P5 and the rest of the section `packages/ui` is unchanged. Rule 6, its Source cell and the K11 row read as P6, and `git diff -w --word-diff BASE -- docs/CONSTITUTION.md` changes no other word except Biome's re-alignment dashes.
+6. **Links and frontmatter.** Every relative link in the changed Markdown files resolves: each path exists relative to its file, and each `#anchor` matches a heading of its target (`#quality-gates`, `#web`, `#structure`, `#files-and-names`, `#typescript` in `docs/code-conventions.md`, `#data` in `docs/architecture.md`). The frontmatter of `docs/code-conventions.md` has 6 tags and 10 keywords as Appendix A3; the frontmatter of `docs/tech-stack.md`, `docs/architecture.md` and `docs/CONSTITUTION.md` is unchanged (rule 18).
+7. **Surface.** `git diff --name-only BASE -- . ':!docs/specs/049-code-conventions'` lists only files from "Files this task may change", and `git status --porcelain` shows no untracked file outside the change folder. `git diff BASE` contains no `/home/`, `/root/`, `/tmp/`, `/Users/` or e-mail address.
+8. **Documentation (rule 12).** `grep -rn "Components are plain CSS" CLAUDE.md docs --exclude-dir=specs` exits 1. `grep -rn "hx-. components" CLAUDE.md docs/architecture.md docs/tech-stack.md docs/code-conventions.md docs/CONSTITUTION.md` prints exactly five lines: `CLAUDE.md:75` (P4), the second line of the `packages/ui` responsibility in `docs/architecture.md` (P5), `docs/tech-stack.md:69` (P3), and in `docs/CONSTITUTION.md` the row of rule 6 and the K11 row (P6). `git diff --quiet BASE -- docs/design-system.md docs/README.md` exits 0: the first still describes `bundle.css`, the second still calls the conventions "the rules for writing code in pulk".
+9. **Gates.** `bun run fix` leaves `git diff` unchanged; `bun run check`, `bun run typecheck`, `bun test` and `bunx lefthook run pre-push --force` exit 0.
+10. After the PR is marked ready (K7), the job `ci` of its head commit is `success`; observed by delivery.
 
 ## Baseline commands for this surface
 
@@ -227,9 +233,9 @@ The text from the heading `## Structure` up to the empty line before `## TypeScr
 ## Structure
 
 Keep it simple: each file, component and service does one thing and does it well. These rules
-apply to every workspace, the development tools included. A rule that names a tool is checked by
-that tool; every other rule is checked in the task review and the branch review. A file written
-before these rules is brought in line when a change edits it.
+apply to every workspace, the development tools included. The part of a rule that a tool checks is
+checked by that tool; everything else is checked in the review. When a change edits a file written
+before these rules, the code it touches follows them.
 
 - One file holds one main thing (a component, a hook, a service, an adapter) and is named after
   it in kebab-case (Biome `useFilenamingConvention`). Its test sits next to it.
@@ -243,8 +249,8 @@ before these rules is brought in line when a change edits it.
 - Dependencies are passed as parameters, for example `createApproveCommand({ repo, events })`.
   No dependency injection framework, and no module-level singleton that holds state or a
   connection, except the stores for global UI state of the web UI (see [Web](#web)).
-- An app's entry point (`src/index.ts` or `src/main.ts`) only wires: it reads the configuration,
-  creates the parts, connects them and starts. It holds no logic.
+- An app's entry point (`src/index.ts`, `src/main.ts` or `src/main.tsx`) only wires: it reads the
+  configuration, creates the parts, connects them and starts. It holds no logic.
 - Size: a file stays around 200 lines and a function stays small. This is a guideline that the
   review checks; a longer file needs a reason. The hard limit is cognitive complexity 15.
 ```
@@ -263,7 +269,8 @@ screens in [`screens/`](screens/README.md).
 - Three roles: components display, hooks (`use-<name>.ts`) hold state and logic, clients talk to
   the hub. Hooks reach the clients through the server-state cache of
   [`tech-stack.md`](tech-stack.md). A component calls neither `fetch` nor a client (Biome
-  `noRestrictedGlobals` reports `fetch` in `.tsx` files).
+  `noRestrictedGlobals` reports the global `fetch` in `.tsx` files, but not `window.fetch`,
+  `globalThis.fetch` or a client call).
 - `packages/ui` is presentational: the shadcn/ui components adapted to the design system, and
   own components in the same style (for example the state mark, `BotAvatar`, `Composer`,
   `ApprovalCard`, `EmptyState`). It holds no data access and no app state, and it imports no
@@ -275,10 +282,16 @@ screens in [`screens/`](screens/README.md).
 - Styling: only `packages/ui` sets the look with Tailwind classes. Other UI code uses its
   components and adds layout only: layout utilities on its own elements (`flex`, `grid`, `gap-*`,
   `p-*`, `max-w-*`), and margins and sizes on components, never its own colours, radii, borders,
-  shadows or typography. Biome checks this in `.tsx` files outside `packages/ui` with
-  `noTailwindRestyledComponents` and `noTailwindRestrictedClasses` (`bg-*`, `text-*`, `font-*`,
-  `leading-*`, `tracking-*`, `rounded-*`, `border-*`, `ring-*`, `shadow-*`), and everywhere with
-  `noTailwindRawColors`: colours come from the tokens, never from Tailwind's palette.
+  shadows or typography; alignment such as `text-center` is layout. Biome checks part of this in
+  `.ts` and `.tsx` files outside `packages/ui`: `noTailwindRestyledComponents` reports colour,
+  spacing, type, shape, effect and motion utilities on a component, and
+  `noTailwindRestrictedClasses` reports `bg-*`, `border-*`, `divide-*`, `outline-*`, `ring-*`,
+  `rounded-*`, `shadow-*`, `font-*`, `leading-*`, `tracking-*`, the text sizes and every colour of
+  the theme on any utility. `noTailwindRawColors` reports Tailwind's palette colours everywhere:
+  colours come from the tokens. A change that adds a colour token adds it to that list in
+  [`biome.json`](../biome.json). The tools do not see class strings outside `className` and class
+  helpers such as `cn(…)`, arbitrary values such as `text-[#555]` or `[color:red]`, or `style`
+  attributes.
 - Composition over configuration: a component that needs more than about five props, or boolean
   props that exclude each other, is split or takes `children` or slots.
 - Components are function components with named exports (Biome `useReactFunctionComponents` and
@@ -324,24 +337,23 @@ tags: [code-conventions, structure, testing, quality-gates, tooling, security]
 keywords: [single responsibility, react, tailwind, typescript, zod, error handling, bun test, cognitive complexity, workspace imports, accessibility]
 ```
 
-Line 19 becomes:
+Line 19 becomes these two lines (the second is new):
 
 ```markdown
 - File names are kebab-case (Biome `useFilenamingConvention`).
+- A file whose name, default export or re-exports a tool prescribes, such as a route file, a story or a configuration file, gets an override in [`biome.json`](../biome.json) from the change that adds it. A generated file, such as a route tree or translation messages, is ignored there instead.
 ```
 
-Line 27 becomes these three lines:
+Line 27 becomes:
 
 ```markdown
-- Use named exports only (Biome `noDefaultExport`). A file whose name or default export a tool
-  prescribes, such as a route or configuration file, gets an override in
-  [`biome.json`](../biome.json) from the change that adds it.
+- Use named exports only (Biome `noDefaultExport`), except where an override of [Files and names](#files-and-names) applies.
 ```
 
 After line 73 (the bullet on `bun run boundaries` in `## Quality gates`), this line is added:
 
 ```markdown
-- Beyond Biome's recommended rules, [`biome.json`](../biome.json) enables at error level the rules named in [Structure](#structure), [Files and names](#files-and-names), [TypeScript](#typescript) and [Web](#web): `noBarrelFile`, `useFilenamingConvention`, `noDefaultExport`, `useReactFunctionComponents`, `noRestrictedGlobals` for `fetch` in `.tsx` files, and the Tailwind rules `noTailwindRawColors`, `noTailwindRestyledComponents` and `noTailwindRestrictedClasses`.
+- Beyond Biome's recommended rules, [`biome.json`](../biome.json) enables at error level the rules named in [Files and names](#files-and-names), [TypeScript](#typescript), [Structure](#structure) and [Web](#web): `noBarrelFile`, `useFilenamingConvention`, `noDefaultExport`, `useReactFunctionComponents`, `noRestrictedGlobals` for `fetch` in `.tsx` files, and the Tailwind rules `noTailwindRawColors`, `noTailwindRestyledComponents` and `noTailwindRestrictedClasses`.
 ```
 
 The dropped keywords are `naming`, `coverage` and `logging`; the tag `quality-gates` and the section titles still cover them.
@@ -440,7 +452,7 @@ The dropped keywords are `naming`, `coverage` and `logging`; the tag `quality-ga
 			}
 		},
 		{
-			"includes": ["**/*.tsx", "!packages/ui/**"],
+			"includes": ["**/*.{ts,tsx}", "!packages/ui/**"],
 			"linter": {
 				"rules": {
 					"nursery": {
@@ -450,14 +462,92 @@ The dropped keywords are `naming`, `coverage` and `logging`; the tag `quality-ga
 							"options": {
 								"classes": {
 									"bg-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
-									"text-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
 									"font-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
 									"leading-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
 									"tracking-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
 									"rounded-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
 									"border-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
 									"ring-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
-									"shadow-*": "Only packages/ui styles (docs/code-conventions.md, Web)."
+									"shadow-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"outline-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"divide-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-xs": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-sm": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-base": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-lg": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-2xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-3xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-4xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-5xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-6xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-7xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-8xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-9xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-background": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-card": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-card-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-popover": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-popover-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-primary": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-primary-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-brand": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-brand-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-secondary": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-secondary-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-muted": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-muted-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-accent": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-accent-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-destructive": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-destructive-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-border": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-input": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-ring": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-1": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-2": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-3": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-4": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-5": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-primary": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-primary-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-accent": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-accent-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-border": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-ring": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-success": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-success-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-warning": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-warning-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-info": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-info-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-idle": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-idle-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-thinking": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-thinking-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-working": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-working-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-waiting": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-waiting-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-blocked": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-blocked-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-done": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-done-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-offline": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-offline-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-overlay": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-code": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-code-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-muted": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-prompt": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-ok": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-error": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-border": "Only packages/ui styles (docs/code-conventions.md, Web)."
 								}
 							}
 						}
@@ -467,4 +557,21 @@ The dropped keywords are `naming`, `coverage` and `logging`; the tag `quality-ga
 		}
 	]
 }
+```
+
+## Appendix C: further probes
+
+Run in `<R>` from the change, after the probe script of the acceptance criteria (criterion 4):
+
+```sh
+mkdir -p apps/web/src/routes apps/web/src/paraglide/messages
+printf 'import { cn } from "./cn.ts";\n\nexport const card = cn("bg-muted");\nexport const plain = "bg-muted rounded-lg";\n' > apps/web/src/classes.ts
+printf 'export const cn = (...c: string[]) => c.join(" ");\n' > apps/web/src/cn.ts
+printf 'export function Sneaky() {\n\tglobalThis.fetch("/a");\n\twindow.fetch("/b");\n\treturn <p style={{ color: "red" }} className="[color:red] text-[#555] box-border" />;\n}\n' > apps/web/src/sneaky.tsx
+for f in '$botId' 'bots.$botId' '-components'; do printf 'export const R = 1;\n' > "apps/web/src/routes/$f.tsx"; done
+printf 'export const routeTree = 1;\n' > apps/web/src/routeTree.gen.ts
+printf 'export const hello_world = () => "Hi";\n' > apps/web/src/paraglide/messages/hello_world.js
+printf 'export * from "./messages/hello_world.js";\n' > apps/web/src/paraglide/messages.js
+printf 'export default { title: "Button" };\n' > packages/ui/src/button.stories.tsx
+printf '@import "tailwindcss";\n@theme inline {\n\t--color-x: red;\n}\n' > packages/ui/src/globals.css
 ```
