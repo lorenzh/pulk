@@ -62,7 +62,8 @@ bun packages/design-export/src/cli.ts <command> …
   `&#99999999;`, stays as text.
 
 Every command prints its usage and exits 1 on an unknown command or a missing argument, and exits 1
-with a message that names the file and the cause on invalid input.
+with a message that names the file and the cause on invalid input or when `--out` cannot be written
+(`<file>: cannot write (<code>)`).
 
 `src/index.ts` exports the pure functions behind the commands: `tokensCss`, `parseTokens`,
 `parseHtml`, `formatHtml`, `readDcFile`, `expandTemplate`, `cleanMarkup`, `mapClasses`,
