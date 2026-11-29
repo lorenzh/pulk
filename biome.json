@@ -20,11 +20,30 @@
 			"complexity": {
 				"noExcessiveCognitiveComplexity": {
 					"level": "error",
-					"options": { "maxAllowedComplexity": 15 }
+					"options": {
+						"maxAllowedComplexity": 15
+					}
 				}
 			},
 			"correctness": {
 				"noUndeclaredDependencies": "error"
+			},
+			"performance": {
+				"noBarrelFile": "error"
+			},
+			"style": {
+				"noDefaultExport": "error",
+				"useFilenamingConvention": {
+					"level": "error",
+					"options": {
+						"filenameCases": ["kebab-case"],
+						"requireAscii": true
+					}
+				},
+				"useReactFunctionComponents": "error"
+			},
+			"nursery": {
+				"noTailwindRawColors": "error"
 			}
 		}
 	},
@@ -40,5 +59,143 @@
 				"organizeImports": "on"
 			}
 		}
-	}
+	},
+	"overrides": [
+		{
+			"includes": ["**/src/index.ts"],
+			"linter": {
+				"rules": {
+					"performance": {
+						"noBarrelFile": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.tsx"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedGlobals": {
+							"level": "error",
+							"options": {
+								"deniedGlobals": {
+									"fetch": "A component never calls fetch (docs/code-conventions.md, Web)."
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["**/*.{ts,tsx}", "!packages/ui/**"],
+			"linter": {
+				"rules": {
+					"nursery": {
+						"noTailwindRestyledComponents": "error",
+						"noTailwindRestrictedClasses": {
+							"level": "error",
+							"options": {
+								"classes": {
+									"bg-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"font-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"leading-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"tracking-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"rounded-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"border-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"ring-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"shadow-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"outline-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"divide-*": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"rounded": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"border": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"shadow": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"ring": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"outline": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-xs": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-sm": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-base": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-lg": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-2xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-3xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-4xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-5xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-6xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-7xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-8xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"text-9xl": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-background": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-card": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-card-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-popover": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-popover-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-primary": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-primary-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-brand": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-brand-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-secondary": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-secondary-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-muted": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-muted-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-accent": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-accent-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-destructive": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-destructive-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-border": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-input": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-ring": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-1": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-2": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-3": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-4": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-chart-5": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-primary": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-primary-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-accent": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-accent-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-border": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-sidebar-ring": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-success": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-success-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-warning": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-warning-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-info": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-info-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-idle": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-idle-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-thinking": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-thinking-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-working": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-working-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-waiting": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-waiting-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-blocked": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-blocked-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-done": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-done-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-offline": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-state-offline-soft": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-overlay": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-code": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-code-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-foreground": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-muted": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-prompt": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-ok": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-error": "Only packages/ui styles (docs/code-conventions.md, Web).",
+									"*-terminal-border": "Only packages/ui styles (docs/code-conventions.md, Web)."
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	]
 }
