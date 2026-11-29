@@ -36,10 +36,11 @@ One of `proposed`, `accepted` or `superseded by NNNN`. Spec approval of change 0
 - A binary downloaded with a browser on macOS is blocked by Gatekeeper while it is unsigned.
 - Signing of binaries and images and the security of the update path are not decided here. They are an open point of `docs/security.md` that this change adds, decided in a future ADR.
 - The owner `lorenzh` in the image name changes with a rename of the repository, and the name of the image and of the binaries is a contract for self-hosters. A rename is a breaking change for them and needs a changeset that says so.
+- A package pushed to the registry for the first time is private by default; the image package is made public once, by the change that builds the workflow.
 - Release builds start from the release of [0001](0001-one-semver-version-and-changesets.md); building the workflow is a later change.
 
 ## Alternatives considered
 
-- npm packages (`bunx @pulk/hub`, `bunx @pulk/daemon`): simple, but every machine needs Bun and an npm account, and the supply chain of npm is part of the update path.
+- npm packages (`bunx @pulk/hub`, `bunx @pulk/daemon`): simple, but every machine needs Bun, and the npm supply chain becomes part of the update path.
 - Running from the Git repository (`git pull`, `bun install`): no release artefact and least effort, but not made for self-hosters without a development environment.
 - A Windows binary: the agents the daemon starts and the signing of a Windows binary are further open questions.
