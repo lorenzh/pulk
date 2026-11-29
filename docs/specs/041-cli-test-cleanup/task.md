@@ -3,7 +3,7 @@
 **Origin:** minor-lane request (issue #41, https://github.com/lorenzh/pulk/issues/41), the can-fix findings of the branch review of change 037
 **Lane triage:** minor lane. One development-tool workspace (`packages/design-export`), no product code, no shared contract outside the tool, no dependency, no protocol, pairing, command approval or agent start. Not the fast path: control flow changes.
 **Path:** normal (minor lane, not fast).
-**Status:** spec in preparation
+**Status:** approved, in implementation
 **Verify attempts:** 0 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended up to change 011 (`0405d18`)
 **Complexity:** low. Two local fixes with tests, in an existing workspace. The main session rates it.
@@ -82,10 +82,10 @@ Reproduced by the main session on 2026-11-29:
 - **Limits:** 3 attempts, 3 branch cycles, 3 publication attempts.
 
 **Cold spec verdict:** ready at `5bb8399` (requested Opus 5.5, effective Opus 5.5); the leak, the write error and Bun's hook behaviour under `-t` reproduced, P1 and P2 tried on a scratch copy. Five non-blocking findings worked in: line numbers, criterion 1 (run from the root, clean before each run, exit codes ignored, red runs recorded), decision 3 for the test-free fix of P1 with rule 19 quoted, the P3 fixture resolved from `import.meta.dir`, P4 unconditional.
-**Gate state:** pending
-**Presented version:** pending
-**Publication evidence:** pending
-**Approved by:** pending
+**Gate state:** approved
+**Presented version:** `5fa3384`
+**Publication evidence:** draft PR #42 (https://github.com/lorenzh/pulk/pull/42)
+**Approved by:** Lorenz Hilpert, 2026-11-29 ("Spec freigegeben")
 
 ## Execution decisions
 
