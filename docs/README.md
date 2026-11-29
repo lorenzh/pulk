@@ -49,4 +49,4 @@ A document with the line `Status: target state` describes what will be built, no
 - approval: a permission request of an agent and the answer to it.
 - conversation: the chat with a bot.
 - domain: one area of the product with its own data and behaviour, such as `auth` or `machines`; on the hub and web side it is split into the packages `<domain>-core`, `<domain>-api` and `<domain>-ui` ([ADR 0005](adr/0005-cut-workspaces-by-domain.md)).
-- kernel: the libraries without a domain on which the domain packages build: `protocol`, `db`, `acp`, `ui`, `shared`, `hub-kit` and `web-kit`.
+- kernel: the libraries without a domain: `protocol`, `db`, `acp`, `ui`, `shared`, `hub-kit` and `web-kit`. The domain packages build on all of them except `acp`, which only `apps/daemon` uses.

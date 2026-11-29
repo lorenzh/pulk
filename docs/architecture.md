@@ -306,6 +306,8 @@ in that workspace's `package.json`.
   ([ADR 0005](adr/0005-cut-workspaces-by-domain.md), decision 4), for the message types its
   domain owns. `hub-kit` delivers it over that machine's connection and reports "not delivered"
   when the machine is not connected; nothing on the daemon treats a missing message as "allow".
+  Before it sends, the module checks with the request's `Context` that the machine belongs to the
+  acting owner ([security.md](security.md), rules 1 and 2); without that check it does not send.
 - When the connection breaks, the daemon reconnects with exponential backoff.
 - The hub never receives raw ACP messages.
 - The daemon sends its protocol version when it connects. The hub refuses a version it does not
