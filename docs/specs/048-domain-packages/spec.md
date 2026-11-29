@@ -49,7 +49,7 @@
 Proposed under rule 15 (see "Proposed changes to project documents"). The documentation task applies:
 
 - **Overview:** one paragraph that the hub and web libraries are cut by domain around a layered kernel and the daemon stays one app, linking ADR 0005.
-- **Components:** `apps/hub` and `apps/web` become composition roots: each passes its side's domain modules to its kit and holds no domain logic. `apps/daemon` stays one app, cut by responsibility, and imports the `-core` packages for message schemas. The "Must not" lines follow the matrix below. `packages/protocol` and `packages/db` lose what moves to the domains (ADR 0005, decision 3). New sections for `packages/hub-kit` and `packages/web-kit`, and one section "Domain packages" that names the three sides, the five domains with the data each owns, and the naming rule.
+- **Components:** `apps/hub` and `apps/web` become composition roots: each passes its side's domain modules to its kit and holds no domain logic. `apps/daemon` stays one app, cut by responsibility (process start, the approval module, the hub connection), and imports the `-core` packages for message schemas; the adapters, one per harness, stay in `packages/acp` only. Every permission request goes from the adapter to the approval module of `apps/daemon`, and only that module answers the agent, after the hub has recorded the approval and sent it (`docs/security.md` rule 1). The "Must not" lines follow the matrix below. `packages/protocol` and `packages/db` lose what moves to the domains (ADR 0005, decision 3). New sections for `packages/hub-kit` and `packages/web-kit`, and one section "Domain packages" that names the three sides, the five domains with the data each owns, and the naming rule.
 - **Dependency rules:** the first table after the heading, the same in content (Biome may realign the columns):
 
   |                             | protocol | db  | acp | ui  | shared | hub-kit | web-kit |
@@ -68,7 +68,7 @@ Proposed under rule 15 (see "Proposed changes to project documents"). The docume
   | `packages/check-boundaries` | no       | no  | no  | no  | no     | no      | no      |
 
   Under it, a subsection "Domain packages" with the role table of ADR 0005, decision 6, identical in content; a subsection "Domain rules" with C1 to C5 (source: owner, 2026-11-29) and the nine rules of decision 5; and the check table of decision 7. The subsection "Development tools" says that the script does not know domain packages yet, that none can be added until the follow-up of B5 (named by its issue number) lands, and that review checks the domain rules until then.
-- **Daemon–hub connection:** messages are envelopes from `packages/protocol` whose payload schemas come from the `-core` of the domain that owns the message type; the hub dispatches by type to the owning module.
+- **Daemon–hub connection:** messages are envelopes from `packages/protocol` whose payload schemas come from the `-core` of the domain that owns the message type; the hub dispatches by type to the owning module, and a module sends to a daemon through the `send(machineId, message)` capability of `hub-kit` (ADR 0005, decision 4), which reports "not delivered" when the machine is not connected.
 - **Live updates:** unchanged in substance: the browser uses HTTP for every request and action; the one WebSocket, held by `web-kit` and served by `hub-kit`, carries only live updates from the hub; modules publish to it.
 - **Data:** each entity is listed under its owning domain; no foreign key and no join across domains; table names start with the domain name; migrations run at hub start in the order of registration, one ledger per module; a reference to a removed row of another domain fails closed.
 - **Open points:** a new point "What happens to an event when the hub stops between the commit and the listener (future ADR); proposed default: an outbox row written in the same SQLite transaction as the change"; the RPC point names rule 9 of ADR 0005 (the HTTP contract is Zod schemas in `-core` with a small typed client; `hono/client` is not used).
@@ -94,7 +94,7 @@ Requests for the main session; this spec performs none of them:
 
 ### Failure and boundary cases
 
-- A matrix that the script cannot parse (a role-table row first under the heading, a label with `<d>`) fails `bun run check` with exit code 2; the role table therefore never comes first.
+- A role table placed as the first table under `## Dependency rules` fails `bun run check` with exit code 2 (its header cell `Row imports column` is not empty), so the role table never comes first. A label such as `` `packages/<d>-core` `` alone is accepted by the label pattern; the role table is still not read as the matrix.
 - A role table in `docs/architecture.md` that differs in content from the one in ADR 0005 fails the change.
 - An ADR that names any status other than `proposed` before approval, or that changes after approval except its status line, fails the change.
 - A document that says domain packages exist, that the script checks C1 or C5 before the follow-up lands, or that names `<domain>-daemon` or `daemon-kit` as planned, fails the change.
@@ -134,7 +134,7 @@ Rule 9 exemption: documentation only; each criterion is an executable observatio
    diff <(role "$ADR") <(role docs/architecture.md)   # no output
    ```
 
-5. `docs/architecture.md` holds C1 to C5, the new open point and no daemon packages: `grep -c '^- \*\*C[1-5] ·' docs/architecture.md` prints `5`; `grep -c 'between the commit and the listener' docs/architecture.md` prints at least `1`; `grep -c 'daemon-kit\|<d>-daemon' docs/architecture.md` prints `0`.
+5. `docs/architecture.md` holds C1 to C5, the new open point and no daemon packages: `grep -c '^- \*\*C[1-5] ·' docs/architecture.md` prints `5`; `grep -c 'between the commit and the listener' docs/architecture.md` prints at least `1`; `grep -c 'daemon-kit\|<d>-daemon\|<domain>-daemon\|DaemonModule' docs/architecture.md` prints `0`.
 6. `CLAUDE.md`, `docs/tech-stack.md`, `docs/code-conventions.md` and `docs/README.md` carry B3 and B4: `grep -l '0005-cut-workspaces-by-domain' CLAUDE.md docs/tech-stack.md docs/code-conventions.md docs/README.md` lists all four files.
 7. Every relative Markdown link in the changed files resolves (no output):
 
@@ -161,7 +161,7 @@ Rule 9 exemption: documentation only; each criterion is an executable observatio
 
 - **Browser–hub.** Threat: a module mounts a route without authentication; one domain trusts another domain's ID without checking the owner; a browser sends a message over the WebSocket that no one validates. Considered: routes sit behind the authenticator unless marked public (decision 4); a query filters by the owner from the `Context` (rule 6, `docs/security.md` rule 2); a cross-domain owner check fails closed when the row is missing or the contract call fails (rule 7); CSRF and `Origin` checks are applied by `hub-kit` to every module; the browser WebSocket carries only hub-to-browser live updates, so no browser message reaches a handler.
 - **Hub–daemon.** Threat: a message type handled by two modules, or a payload that reaches a handler unparsed. Considered: one owner per message type, a duplicate stops the hub at start; the owning `-core` schema parses the payload before the handler; the envelope keeps the size limit.
-- **Command approval.** The gate of `docs/security.md` rule 1 stays whole: `approvals-api` records the approval, and the approval module of `apps/daemon` waits for that record before it answers "allow".
+- **Command approval.** The gate of `docs/security.md` rule 1 stays whole: `approvals-api` records the approval and sends it with the `send` capability of `hub-kit`; the adapters in `packages/acp` hand every permission request to the approval module of `apps/daemon`, which alone answers the agent and answers "allow" only after that record has arrived. An undelivered message leaves the request unanswered.
 - No fixed rule of `docs/security.md` changes.
 
 ## Proposed changes to project documents (rule 15)
@@ -232,8 +232,9 @@ Limitations: all workers are Anthropic models, so no cross-provider review exist
 ## Cold spec challenge
 
 **Reviewer:** requested `fable`, effective Opus 5.5 (fallback; self-reported), native Agent tool, cold context; same model as the spec author.
-**Verdict:** not-ready at `006fdf3` — 2 blocking findings: (1) the daemon side (`<domain>-daemon`, `daemon-kit`, `DaemonModule`); resolved by the owner's decision 7 (one app, no `<domain>-daemon`, no `daemon-kit`); (2) the spec claimed that the boundary script checks C1 and C5, which it cannot before it reads the role table (scratch evidence: `auth-core`, `auth-api`, `auth-ui` have no row; `apps/hub` declaring `@pulk/auth-api` is forbidden); corrected in the summary, decision 4, ADR decision 7 and the ADR consequences. Non-blocking findings worked in: routes composed in code and named in the B5 comment for #50; browser actions over HTTP, WebSocket for live updates only; fail-closed cross-domain owner checks; the security review made required; the outbox as proposed default and fail-closed orphan references; lane and rating reasons; exact commands for criteria 1 to 4, 7 and 9 and a new criterion 10 for B5.
-**Focused recheck:** pending.
+**Verdict:** not-ready at `006fdf3` — 2 blocking findings: (1) `DaemonModule` had no contracts or events, and the approval gate was split between `bots-daemon` (holding the ACP client, receiving permission requests) and `approvals-daemon` ("waits for the record"), so `docs/security.md` rule 1 depended on an undefined link; resolved by the owner's decision 7 (one app, no `<domain>-daemon`, no `daemon-kit`, no `DaemonModule`); (2) the spec claimed that the boundary script checks C1 and C5, which it cannot before it reads the role table (scratch evidence: `auth-core`, `auth-api`, `auth-ui` have no row; `apps/hub` declaring `@pulk/auth-api` is forbidden); corrected in the summary, decision 4, ADR decision 7 and the ADR consequences. Non-blocking findings worked in: routes composed in code and named in the B5 comment for #50; browser actions over HTTP, WebSocket for live updates only; fail-closed cross-domain owner checks; the security review made required; the outbox as proposed default and fail-closed orphan references; lane and rating reasons; exact commands for criteria 1 to 4, 7 and 9 and a new criterion 10 for B5.
+**Focused recheck 1:** not-ready at `aabe215` — 2 blocking: (1) the verdict above described finding 1 too vaguely; (2) the approval gate's home was stated only in the trust-boundary section, and the ADR placed the adapters both in `packages/acp` and in `apps/daemon`. Resolved: ADR decision 1 and B2 now say that the adapters live only in `packages/acp` and hand every permission request to the approval module of `apps/daemon`, which alone answers after the hub's record. Non-blocking resolved: the failure case on `<d>` labels corrected (only a role table placed first gives exit code 2); criterion 5 also greps `<domain>-daemon` and `DaemonModule`; `hub-kit` gains a `send(machineId, message)` capability for messages to daemons (ADR decision 4, B2).
+**Focused recheck 2:** pending.
 
 ## Approval
 
