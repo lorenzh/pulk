@@ -8,7 +8,7 @@
 - **Changes:** `bun run boundaries` kennt Domain-Packages. Ein korrektes `packages/auth-core` und `apps/hub` mit `@pulk/auth-api` gehen durch; verbotene Imports und `-core`-Zyklen fallen durch. Die Doku sagt nicht mehr, Domain-Packages seien blockiert.
 - **How it works:** Script liest weiter die Kernel-Matrix (ADR 0004). Zusätzlich die Role-Table unter `### Domain packages` nach der Matrix. Domain-Workspaces erkennt es an `-<core|api|ui>`; Rechte kommen aus der Role-Table (`own core` / `other core` / `*-api` / `*-ui`). Kernel-Zellen der Apps müssen in beiden Tabellen gleich sein, sonst Exit 2. `-core`-Zyklen nur über `package.json`.
 - **Unchanged:** Kernel-Matrix-Format, relative-Import-Regel, keine echten Domain-Packages anlegen, kein JSON/YAML für die Matrix.
-- **Please check:** Namenskonvention ohne Domänen-Allowlist; Role-Table immer Pflicht; Cursor-Task dauerhaft in der Constitution; Markdown bleibt einzige Quelle.
+- **Please check:** Namenskonvention ohne Domänen-Allowlist; Role-Table immer Pflicht; Constitution: Host-Surfaces generisch (kalte Anthropic-Worker, gleiche Tiers); Markdown bleibt einzige Quelle.
 
 ## Problem
 
@@ -105,15 +105,15 @@ Under rule 15 (see proposed document changes):
 
 ## Resolved decisions
 
-| Question                               | Answer                                                                                                                                                       | Source            | Acceptance impact                          |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- | ------------------------------------------ |
-| Domain package recognition             | Naming convention `packages/<domain>-(core\|api\|ui)`; `<domain>` must not be a kernel/tool name from the kernel matrix; domains table is documentation only | owner, 2026-11-30 | B2, B5, failure cases                      |
-| App kernel cells differ between tables | Exit 2; role table may only mirror app kernel cells; domain columns from role table only                                                                     | owner, 2026-11-30 | B1, B3                                     |
-| Locate role table                      | First table under `### Domain packages` after the kernel matrix under `## Dependency rules`                                                                  | owner, 2026-11-30 | B1                                         |
-| `-core` cycle edges                    | Only `@pulk/*-core` in domain `-core` `package.json` dependency fields                                                                                       | owner, 2026-11-30 | B4, B5                                     |
-| JSON/YAML matrix                       | Keep Markdown as single source (ADR 0004); no format split                                                                                                   | owner, 2026-11-30 | Out of scope; B6                           |
-| Cold-worker surface                    | Cursor Task/subagents allowed with constitution tier bindings; **permanent** constitution amendment                                                          | owner, 2026-11-30 | Execution agreement; Constitution proposal |
-| Role table always required             | Yes; missing/invalid → exit 2 even without domain workspaces                                                                                                 | owner, 2026-11-30 | B1                                         |
+| Question                               | Answer                                                                                                                                                                       | Source                                      | Acceptance impact                          |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------ |
+| Domain package recognition             | Naming convention `packages/<domain>-(core\|api\|ui)`; `<domain>` must not be a kernel/tool name from the kernel matrix; domains table is documentation only                 | owner, 2026-11-30                           | B2, B5, failure cases                      |
+| App kernel cells differ between tables | Exit 2; role table may only mirror app kernel cells; domain columns from role table only                                                                                     | owner, 2026-11-30                           | B1, B3                                     |
+| Locate role table                      | First table under `### Domain packages` after the kernel matrix under `## Dependency rules`                                                                                  | owner, 2026-11-30                           | B1                                         |
+| `-core` cycle edges                    | Only `@pulk/*-core` in domain `-core` `package.json` dependency fields                                                                                                       | owner, 2026-11-30                           | B4, B5                                     |
+| JSON/YAML matrix                       | Keep Markdown as single source (ADR 0004); no format split                                                                                                                   | owner, 2026-11-30                           | Out of scope; B6                           |
+| Cold-worker surface                    | Permanent constitution amendment: any host surface with cold Anthropic workers and the same tier bindings (examples: Claude Code Agent, Cursor Task); not a closed host list | owner, 2026-11-30 (rework: generic wording) | Execution agreement; Constitution proposal |
+| Role table always required             | Yes; missing/invalid → exit 2 even without domain workspaces                                                                                                                 | owner, 2026-11-30                           | B1                                         |
 
 **Open questions:** None.
 
@@ -122,7 +122,7 @@ Under rule 15 (see proposed document changes):
 Under constitution rule 15:
 
 1. **`docs/architecture.md`** — "Development tools" and the domain-rules check table: as in B6.
-2. **`docs/CONSTITUTION.md`** — amendment (owner, 2026-11-30, permanence: permanent): extend §7 Allowed surfaces and Stable bindings so **Cursor Task / subagents (Anthropic models)** is an allowed surface alongside the Claude Code native Agent tool, with the same tier → model bindings (quick Sonnet 5.5, standard Opus 5.5, deep Fable 5.2), isolation, and fallbacks. Record as the next `K*` amendment row on Spec approval.
+2. **`docs/CONSTITUTION.md`** — amendment (owner, 2026-11-30, permanence: permanent; wording rework same day): change §7 **Allowed surfaces** from a Claude-Code-only sentence to: any host surface that provides cold Anthropic workers with the constitution's tier → model bindings, isolation, and fallbacks; name Claude Code's native Agent tool and Cursor Task/subagents as **examples**, not as an exclusive list. Keep "No external CLI without an amendment." Replace the surface-keyed **Stable bindings** table with **one** binding table keyed by tier only (quick → Sonnet 5.5, standard → Opus 5.5, deep → Fable 5.2) that applies to every allowed host surface. Record as the next `K*` amendment row on Spec approval.
 3. **`packages/check-boundaries/README.md`** — developer docs for the new behaviour (rule 11 / documentation task).
 
 No ADR file change required beyond what architecture already states for #54.
@@ -135,13 +135,13 @@ No ADR file change required beyond what architecture already states for #54.
 4. Scratch fixture: cycle `auth-core` → `bots-core` → `auth-core` fails with a rule 4 violation.
 5. On the change branch head with today's workspaces only: `bun run boundaries` and `bun run check` exit 0; existing `packages/check-boundaries` tests still pass.
 6. `docs/architecture.md` no longer states that domain packages are blocked or that the script does not read the role table.
-7. Constitution §7 lists Cursor Task as an allowed surface after approval of this Spec's amendment.
+7. After approval of this Spec's amendment: Constitution §7 Allowed surfaces uses the generic host-surface wording (cold Anthropic workers, same tier bindings; Claude Code and Cursor Task as examples) and keeps "No external CLI without an amendment."; Stable bindings is one tier-keyed table (not per host surface).
 8. Tests for the new behaviour are written first (rule 9); coverage threshold still met.
 
 ## Execution agreement
 
 **Inherited policy:** `docs/CONSTITUTION.md` on `origin/main` at `0d2ea41958cad6a55a9264030abc876141647dc8`, §6 delivery and §7 execution (tiers, unexpected decisions, attempt limits 3/3, publication limit 3, terminal incomplete draft, no human Plan gate).
-**New policy answers and permanence:** Cursor Task/subagents as an allowed surface — **permanent** constitution amendment (owner, 2026-11-30). All other execution rules inherited unchanged.
+**New policy answers and permanence:** Allowed worker surfaces generalized to any host with cold Anthropic workers and the constitution tier bindings (examples include Claude Code Agent and Cursor Task) — **permanent** constitution amendment (owner, 2026-11-30; wording rework same day). All other execution rules inherited unchanged.
 **Run-only exceptions (this Spec challenge only):** Deep-tier Anthropic models (Fable 5.2, then Opus 5.5, then Sonnet 5.5) were unavailable (weekly usage). Owner approved one cold challenge on Grok 4.7 (`grok-4.7-high`), cross-provider, this run only. Not a constitution amendment.
 **Change rating:** medium (extends an existing package with a second table and derived columns; does not invent a new check style).
 
@@ -171,27 +171,28 @@ No ADR file change required beyond what architecture already states for #54.
 ## Cold spec challenge
 
 **Reviewer:** requested `claude-fable-5-2-high` (unavailable) → Anthropic fallbacks unavailable → run-only `grok-4.7-high`; effective: Grok 4.7 (worker self-report)
-**Verdict:** ready
-**Focused recheck:** unused
+**Verdict:** ready (after focused recheck fix)
+**Focused recheck:** 1 (Grok 4.7) — Stable bindings must be tier-keyed only; fixed in proposed document change 2 and AC7.
 
-| Finding                                                                                                                                                                       | Evidence                             | Resolution                                             |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------ |
-| None blocking. Non-blocking: ADR/architecture kebab-case naming is prose, not a script predicate (owner settled suffix + non-kernel domain).                                  | ADR 0005 decision 2; spec B2         | No change — machine predicate is B2.                   |
-| None blocking. Non-blocking: mixed `own core`/`other core` on an app row has no separate exit-2 rule; effective yes still follows the cells.                                  | spec B3; architecture role table     | Accepted — today's app rows keep matching pairs.       |
-| None blocking. Non-blocking: exit-2 and `ui-core` cases are in behaviour/failure sections more than the numbered AC list; `ui-core` message text is free within rule-3 class. | spec B1, B5, failure cases; AC 1–8   | Accepted — still testable under B1/B2 and criterion 8. |
-| None blocking. Non-blocking: role-table corner cell `Row imports column` vs empty kernel corner.                                                                              | architecture.md; matrix.ts; AC5      | Accepted — AC5 requires today's file to parse.         |
-| None blocking. Non-blocking: this challenge used run-only Grok; permanent amendment stays Anthropic Cursor Task.                                                              | constitution §7; execution agreement | Recorded under run-only exceptions.                    |
-| None blocking. Non-blocking: In one minute matches the contract.                                                                                                              | spec summary vs B1–B6                | No change.                                             |
+| Finding                                                                                                                                                                       | Evidence                             | Resolution                                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------- |
+| None blocking. Non-blocking: ADR/architecture kebab-case naming is prose, not a script predicate (owner settled suffix + non-kernel domain).                                  | ADR 0005 decision 2; spec B2         | No change — machine predicate is B2.                                |
+| None blocking. Non-blocking: mixed `own core`/`other core` on an app row has no separate exit-2 rule; effective yes still follows the cells.                                  | spec B3; architecture role table     | Accepted — today's app rows keep matching pairs.                    |
+| None blocking. Non-blocking: exit-2 and `ui-core` cases are in behaviour/failure sections more than the numbered AC list; `ui-core` message text is free within rule-3 class. | spec B1, B5, failure cases; AC 1–8   | Accepted — still testable under B1/B2 and criterion 8.              |
+| None blocking. Non-blocking: role-table corner cell `Row imports column` vs empty kernel corner.                                                                              | architecture.md; matrix.ts; AC5      | Accepted — AC5 requires today's file to parse.                      |
+| None blocking. Non-blocking: this challenge used run-only Grok; permanent amendment stays Anthropic host surfaces (generic wording after rework).                             | constitution §7; execution agreement | Recorded under run-only exceptions; wording reworked.               |
+| None blocking. Non-blocking: In one minute matches the contract.                                                                                                              | spec summary vs B1–B6                | No change.                                                          |
+| Blocking (recheck): Stable bindings still offered a per-example-surface table alternative.                                                                                    | proposed change 2 before fix         | Fixed: one tier-keyed Stable bindings table only; AC7 strengthened. |
 
 ## Approval
 
-- Gate state: awaiting approval
-- Presented version: `a66840cdc4eab5d489ad1bb5e721c759b1539140` (`docs/specs/054-domain-role-table/spec.md` on branch `054-domain-role-table`)
-- Publication evidence: draft PR https://github.com/lorenzh/pulk/pull/62 ; head `a66840cdc4eab5d489ad1bb5e721c759b1539140` matches remote; target `main`; `isDraft: true`; attempts 1/3
+- Gate state: awaiting approval (rework 1: Constitution Allowed-surfaces wording)
+- Presented version: (set after republication commit)
+- Publication evidence: draft PR https://github.com/lorenzh/pulk/pull/62 ; target `main`; `isDraft: true`; attempts 2/3 after republication
 - Approved by:
 - Approved version:
 - Scope: behavior, resolved decisions, execution agreement, and the listed Constitution amendment.
-- Rework rounds: 0
+- Rework rounds: 1
 
 ## Execution decisions
 
