@@ -1,5 +1,15 @@
 [test]
+# The preload lives in packages/ui (it registers happy-dom as the global DOM for the component
+# tests), but bun reads this file for every `bun test`, so it runs before the tests of every
+# workspace, not only those of packages/ui.
+preload = ["./packages/ui/test-setup.ts"]
 coverage = true
 coverageSkipTestFiles = true
 coverageThreshold = { lines = 0.8, functions = 0.8 }
-coveragePathIgnorePatterns = ["packages/design-export/src/sandbox.ts", "packages/design-export/src/cli.ts"]
+coveragePathIgnorePatterns = [
+	"packages/design-export/src/sandbox.ts",
+	"packages/design-export/src/cli.ts",
+	"packages/ui/demo/**",
+	"packages/ui/test-setup.ts",
+	"packages/ui/drift/run.ts",
+]

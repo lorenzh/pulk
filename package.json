@@ -13,7 +13,8 @@
 		"typecheck": "tsc --noEmit",
 		"test": "bun test",
 		"prepare": "lefthook install",
-		"boundaries": "bun packages/check-boundaries/src/cli.ts"
+		"boundaries": "bun packages/check-boundaries/src/cli.ts",
+		"drift": "bun run --cwd packages/ui drift"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.9",

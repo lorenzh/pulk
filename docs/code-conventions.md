@@ -151,8 +151,10 @@ screens in [`screens/`](screens/README.md).
   workspace except `packages/shared` (`bun run boundaries`). Variants are typed props, not free
   class strings. The doc comment of each component names its `hx-` counterpart in
   [`design/bundle.css`](design/bundle.css) and its section in
-  [`design-system.md`](design-system.md); the review compares a changed component with that
-  counterpart until a tool catches the drift.
+  [`design-system.md`](design-system.md); `bun run drift` compares the computed
+  styles of every component case with its counterpart and needs Chromium
+  ([`packages/ui`](../packages/ui/README.md)); the review still reads a changed component against
+  that counterpart.
 - Styling: only `packages/ui` sets the look with Tailwind classes. Other UI code uses its
   components and adds layout only: layout utilities on its own elements (`flex`, `grid`, `gap-*`,
   `p-*`, `max-w-*`), and margins and sizes on components, never its own colours, radii, borders,
