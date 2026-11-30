@@ -2312,8 +2312,166 @@ The German copy was translated by the exporter and is confirmed at Spec approval
   </div>
   ```
 
+## Account menu – language
+
+- **Artifact version:** `1796075448-d896`
+- **Issue:** #60
+- **What shows:** As "Account menu" (issue #61), with the row "Language" pressed. To the right of the account menu, its bottom aligned with the row, a submenu (`hx-menu--compact`, at least 184px wide) opens with one radio row per language, each named in its own language and marked with `lang`: "English" (checked, with ✓ at the end) and "Deutsch". The row "Language" shows the current language on its right.
+- **Transitions:**
+  - A language → switches the interface at once, closes the submenu, and the row shows the new language
+  - `Esc` or "Language" again → closes the submenu
+
+- **Copy:**
+
+  | English                    | German                        |
+  | -------------------------- | ----------------------------- |
+  | Account menu               | Kontomenü                     |
+  | Sam Example                | Sam Example                   |
+  | sam@example.com            | sam@example.com               |
+  | Settings                   | Einstellungen                 |
+  | Security                   | Sicherheit                    |
+  | API keys                   | API-Keys                      |
+  | Machines                   | Maschinen                     |
+  | Harnesses                  | Harnesses                     |
+  | MCP servers                | MCP-Server                    |
+  | Skills                     | Skills                        |
+  | Plugins                    | Plugins                       |
+  | Hub administration         | Hub-Verwaltung                |
+  | Theme                      | Design                        |
+  | Light                      | Hell                          |
+  | Dark                       | Dunkel                        |
+  | System                     | System                        |
+  | Language                   | Sprache                       |
+  | English                    | Englisch                      |
+  | ✓                          | ✓                             |
+  | Deutsch                    | Deutsch                       |
+  | Keyboard shortcuts         | Tastenkürzel                  |
+  | ?                          | ?                             |
+  | Sign out                   | Abmelden                      |
+  | Navigation                 | Navigation                    |
+  | pulk                       | pulk                          |
+  | Collapse navigation (⌘B)   | Navigation einklappen (⌘B)    |
+  | Search                     | Suchen                        |
+  | ⌘                          | ⌘                             |
+  | K                          | K                             |
+  | Needs you: 4 waiting       | Braucht dich: 4 warten        |
+  | Needs you, 4 waiting       | Braucht dich, 4 warten        |
+  | Needs you                  | Braucht dich                  |
+  | 4                          | 4                             |
+  | Bots                       | Bots                          |
+  | Reviewer, needs approval   | Reviewer, wartet auf Freigabe |
+  | Reviewer                   | Reviewer                      |
+  | needs approval             | wartet auf Freigabe           |
+  | Builder, working           | Builder, arbeitet             |
+  | Builder                    | Builder                       |
+  | working                    | arbeitet                      |
+  | Researcher, has a question | Researcher, hat eine Frage    |
+  | Researcher                 | Researcher                    |
+  | has a question             | hat eine Frage                |
+  | Inbox, ready               | Inbox, bereit                 |
+  | Inbox                      | Inbox                         |
+  | ready                      | bereit                        |
+  | Deploy, blocked            | Deploy, blockiert             |
+  | Deploy                     | Deploy                        |
+  | blocked                    | blockiert                     |
+  | New bot                    | Neuer Bot                     |
+  | +                          | +                             |
+  | Teams                      | Teams                         |
+  | Team release               | Team release                  |
+  | Re                         | Re                            |
+  | release                    | release                       |
+  | Team docs                  | Team docs                     |
+  | Do                         | Do                            |
+  | docs                       | docs                          |
+  | New team                   | Neues Team                    |
+  | Sam Example, account menu  | Sam Example, Kontomenü        |
+  | @sam                       | @sam                          |
+  | Page title                 | Seitentitel                   |
+  | Page actions               | Seitenaktionen                |
+  | Page content               | Seiteninhalt                  |
+
+- **Markup:**
+
+  ```html
+  <div class="hx-popover hx-menu hx-menu--account" role="menu" aria-label="Account menu">
+    <div class="hx-menu-header">
+      <span class="hx-menu-name">Sam Example</span>
+      <span class="hx-menu-meta">sam@example.com</span>
+    </div>
+    <div class="hx-menu-sep" role="separator"></div>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Settings</span>
+    </button>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Security</span>
+    </button>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">API keys</span>
+    </button>
+    <div class="hx-menu-sep" role="separator"></div>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Machines</span>
+    </button>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Harnesses</span>
+    </button>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">MCP servers</span>
+    </button>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Skills</span>
+    </button>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Plugins</span>
+    </button>
+    <div class="hx-menu-sep" role="separator"></div>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Hub administration</span>
+    </button>
+    <div class="hx-menu-sep" role="separator"></div>
+    <div class="hx-menu-field">
+      <span class="hx-menu-label" id="th-lbl">Theme</span>
+      <div class="hx-seg hx-seg--fill" role="group" aria-labelledby="th-lbl">
+        <button type="button" class="hx-btn hx-btn--sm hx-btn--secondary" aria-pressed="true">Light</button>
+        <button type="button" class="hx-btn hx-btn--sm hx-btn--ghost" aria-pressed="false">Dark</button>
+        <button type="button" class="hx-btn hx-btn--sm hx-btn--ghost" aria-pressed="false">System</button>
+      </div>
+    </div>
+    <div>
+      <button type="button" role="menuitem" aria-haspopup="menu" aria-expanded="true" class="hx-sidebar-item">
+        <span class="hx-sidebar-item-name">Language</span>
+        <span class="hx-sidebar-item-sub">English</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 3l3 3-3 3"></path>
+        </svg>
+      </button>
+      <div class="hx-popover hx-menu hx-menu--compact" role="menu" aria-label="Language">
+        <button type="button" role="menuitemradio" aria-checked="true" lang="en" class="hx-sidebar-item">
+          <span class="hx-sidebar-item-name">English</span>
+          <span class="hx-menu-check" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" role="menuitemradio" aria-checked="false" lang="de" class="hx-sidebar-item">
+          <span class="hx-sidebar-item-name">Deutsch</span>
+          <span class="hx-menu-check" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Keyboard shortcuts</span>
+      <span class="hx-keys">
+        <kbd class="hx-kbd">?</kbd>
+      </span>
+    </button>
+    <div class="hx-menu-sep" role="separator"></div>
+    <button type="button" role="menuitem" class="hx-sidebar-item">
+      <span class="hx-sidebar-item-name">Sign out</span>
+    </button>
+  </div>
+  ```
+
 ## Devices
 
 - **Desktop** (`data-device="desktop"`): as the states above. The navigation is open (280px) by default and can be collapsed to a rail (56px); the side panel sits next to the page and pushes it.
 - **Tablet** (`data-device="tablet"`): the navigation is a rail of 56px by default; open (board "App shell · Tablet · Navigation open"), it lies 320px wide over the page. The side panel lies over the page. Every button in the head and every row of the navigation is at least 44px high, icon buttons 44 × 44px (touch rule G1). The command menu is a centred box without the footer with key hints; every hit is at least 44px high. The keyboard shortcuts dialog is a desktop layer; the screens show it on the desktop only.
 - **Phone** (`data-device="mobile"`): no navigation on the page; a menu button on the left of the head opens it as a drawer (86 %, at most 320px) over a scrim (board "App shell · Phone · Navigation open"). The side panel fills the screen. Head padding 0 16px; actions in the head only as icons. The command menu fills the screen; in its head a small ghost button "Cancel" replaces the `Esc` key cap and closes it; there is no footer. Hits are at least 44px high.
+- **Account menu – language**: desktop only in the screens. On tablet and phone the submenu follows the touch rules of the menu rows (G1).

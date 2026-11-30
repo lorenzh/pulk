@@ -3164,8 +3164,288 @@ The German copy was translated by the exporter and is confirmed at Spec approval
   </aside>
   ```
 
+## Bot chat – tool calls
+
+- **Artifact version:** `1796075448-d896`
+- **Issue:** #60
+- **What shows:** As "Bot chat – working" (head, status line, composer and context meter unchanged), with a history that shows tool calls. Under a bot message stand tool lines (`hx-tool`) close below each other, without frame or surface: each line is a button with the state mark, the tool name (medium weight), the argument in mono (muted, shortened), on the right the state word with the duration and a chevron `›`. Three lines are collapsed and done ("Read", "Edit", "Terminal … done · 6.1 s"). The failed call "Terminal · npm test · failed · 8.4 s" carries the `blocked` mark and starts open: its chevron is turned down and below it the output lies in a terminal block (`hx-terminal`, mono on `code`): the command with the `$` prompt, a muted run line, a passing file with ✓ and a failing test with ✗. A second bot message shows inline code and a code block (`hx-code`) whose head holds the file name "src/limits.ts" on the left and the ghost button "Copied" on the right, the state just after a click on "Copy"; below it the last tool line "Edit · src/routes/public.ts · running" with the `working` mark.
+- **Transitions:**
+  - A tool line → opens or closes its output (`aria-expanded`, `data-open`)
+  - "Copy" in the code block head → copies the file content and reads "Copied" for a moment
+  - Composer, pickers and "Stop" → as in "Bot chat – working"
+
+- **Copy:**
+
+  | English                                                                                                                       | German                                                                                                                        |
+  | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+  | Builder                                                                                                                       | Builder                                                                                                                       |
+  | working                                                                                                                       | arbeitet                                                                                                                      |
+  | Open side panel (⌘.)                                                                                                          | Seitenleiste öffnen (⌘.)                                                                                                      |
+  | Today                                                                                                                         | Heute                                                                                                                         |
+  | You, 09:20                                                                                                                    | Du, 09:20                                                                                                                     |
+  | Run the tests and fix what fails.                                                                                             | Führ die Tests aus und behebe, was fehlschlägt.                                                                               |
+  | 09:20                                                                                                                         | 09:20                                                                                                                         |
+  | On it. One test fails; I am fixing it.                                                                                        | Mache ich. Ein Test schlägt fehl; ich behebe ihn.                                                                             |
+  | Read                                                                                                                          | Read                                                                                                                          |
+  | src/limits.ts                                                                                                                 | src/limits.ts                                                                                                                 |
+  | done                                                                                                                          | fertig                                                                                                                        |
+  | ›                                                                                                                             | ›                                                                                                                             |
+  | 86 lines                                                                                                                      | 86 Zeilen                                                                                                                     |
+  | Terminal                                                                                                                      | Terminal                                                                                                                      |
+  | npm test                                                                                                                      | npm test                                                                                                                      |
+  | failed · 8.4 s                                                                                                                | fehlgeschlagen · 8,4 s                                                                                                        |
+  | $                                                                                                                             | $                                                                                                                             |
+  | RUN v2.1.4 ~/bots/builder                                                                                                     | RUN v2.1.4 ~/bots/builder                                                                                                     |
+  | ✓ limits.test.ts (12 tests)                                                                                                   | ✓ limits.test.ts (12 tests)                                                                                                   |
+  | ✗ limits.header.test.ts > sends Retry-After when over the limit                                                               | ✗ limits.header.test.ts > sends Retry-After when over the limit                                                               |
+  | Tests 1 failed \| 12 passed (13)                                                                                              | Tests 1 failed \| 12 passed (13)                                                                                              |
+  | Edit                                                                                                                          | Edit                                                                                                                          |
+  | done · +4 −1                                                                                                                  | fertig · +4 −1                                                                                                                |
+  | 4 lines added, 1 removed                                                                                                      | 4 Zeilen hinzugefügt, 1 entfernt                                                                                              |
+  | done · 6.1 s                                                                                                                  | fertig · 6,1 s                                                                                                                |
+  | ✓ limits.header.test.ts (1 test)                                                                                              | ✓ limits.header.test.ts (1 test)                                                                                              |
+  | Tests 13 passed (13)                                                                                                          | Tests 13 passed (13)                                                                                                          |
+  | 09:23                                                                                                                         | 09:23                                                                                                                         |
+  | The 429 response had no                                                                                                       | Der 429-Antwort fehlte der                                                                                                    |
+  | Retry-After                                                                                                                   | Retry-After                                                                                                                   |
+  | header. This is the change:                                                                                                   | Header. Das ist die Änderung:                                                                                                 |
+  | Copied                                                                                                                        | Kopiert                                                                                                                       |
+  | if (count > limit) { res.setHeader("Retry-After", String(resetIn)); return res.status(429).json({ error: "rate_limited" }); } | if (count > limit) { res.setHeader("Retry-After", String(resetIn)); return res.status(429).json({ error: "rate_limited" }); } |
+  | src/routes/public.ts                                                                                                          | src/routes/public.ts                                                                                                          |
+  | running                                                                                                                       | läuft                                                                                                                         |
+  | Waiting for the edit …                                                                                                        | Warte auf die Änderung …                                                                                                      |
+  | Editing src/routes/public.ts                                                                                                  | Bearbeitet src/routes/public.ts                                                                                               |
+  | 1 queued                                                                                                                      | 1 in der Warteschlange                                                                                                        |
+  | Stop                                                                                                                          | Stoppen                                                                                                                       |
+  | Add a file, a photo or a camera picture                                                                                       | Datei, Foto oder Kamerabild hinzufügen                                                                                        |
+  | Message Builder … type / for commands and skills                                                                              | Nachricht an Builder … / für Befehle und Skills                                                                               |
+  | Model · Claude Code, current Sonnet                                                                                           | Modell · Claude Code, aktuell Sonnet                                                                                          |
+  | Sonnet                                                                                                                        | Sonnet                                                                                                                        |
+  | ▾                                                                                                                             | ▾                                                                                                                             |
+  | Effort, current Medium                                                                                                        | Effort, aktuell mittel                                                                                                        |
+  | Effort medium                                                                                                                 | Effort mittel                                                                                                                 |
+  | Permissions · Claude Code, current Auto-accept edits                                                                          | Rechte · Claude Code, aktuell Änderungen automatisch annehmen                                                                 |
+  | Auto-accept edits                                                                                                             | Änderungen automatisch annehmen                                                                                               |
+  | Enter sends · Shift+Enter for a new line                                                                                      | Enter sendet · Shift+Enter für eine neue Zeile                                                                                |
+  | Send                                                                                                                          | Senden                                                                                                                        |
+  | Context used: 38 %, 76k of 200k tokens. The session restarts at 60 %.                                                         | Kontext belegt: 38 %, 76k von 200k Tokens. Die Session startet bei 60 % neu.                                                  |
+  | The session restarts at 60 % and hands over to itself.                                                                        | Die Session startet bei 60 % neu und übergibt an sich selbst.                                                                 |
+  | Context 38 % · 76k / 200k                                                                                                     | Kontext 38 % · 76k / 200k                                                                                                     |
+  | Navigation                                                                                                                    | Navigation                                                                                                                    |
+  | pulk                                                                                                                          | pulk                                                                                                                          |
+  | Collapse navigation (⌘B)                                                                                                      | Navigation einklappen (⌘B)                                                                                                    |
+  | Search                                                                                                                        | Suchen                                                                                                                        |
+  | ⌘                                                                                                                             | ⌘                                                                                                                             |
+  | K                                                                                                                             | K                                                                                                                             |
+  | Needs you: 4 waiting                                                                                                          | Braucht dich: 4 warten                                                                                                        |
+  | Needs you, 4 waiting                                                                                                          | Braucht dich, 4 warten                                                                                                        |
+  | Needs you                                                                                                                     | Braucht dich                                                                                                                  |
+  | 4                                                                                                                             | 4                                                                                                                             |
+  | Bots                                                                                                                          | Bots                                                                                                                          |
+  | Reviewer, needs approval                                                                                                      | Reviewer, wartet auf Freigabe                                                                                                 |
+  | Reviewer                                                                                                                      | Reviewer                                                                                                                      |
+  | needs approval                                                                                                                | wartet auf Freigabe                                                                                                           |
+  | Builder, working                                                                                                              | Builder, arbeitet                                                                                                             |
+  | Researcher, has a question                                                                                                    | Researcher, hat eine Frage                                                                                                    |
+  | Researcher                                                                                                                    | Researcher                                                                                                                    |
+  | has a question                                                                                                                | hat eine Frage                                                                                                                |
+  | Inbox, ready                                                                                                                  | Inbox, bereit                                                                                                                 |
+  | Inbox                                                                                                                         | Inbox                                                                                                                         |
+  | ready                                                                                                                         | bereit                                                                                                                        |
+  | Deploy, blocked                                                                                                               | Deploy, blockiert                                                                                                             |
+  | Deploy                                                                                                                        | Deploy                                                                                                                        |
+  | blocked                                                                                                                       | blockiert                                                                                                                     |
+  | New bot                                                                                                                       | Neuer Bot                                                                                                                     |
+  | +                                                                                                                             | +                                                                                                                             |
+  | Teams                                                                                                                         | Teams                                                                                                                         |
+  | Team release                                                                                                                  | Team release                                                                                                                  |
+  | Re                                                                                                                            | Re                                                                                                                            |
+  | release                                                                                                                       | release                                                                                                                       |
+  | Team docs                                                                                                                     | Team docs                                                                                                                     |
+  | Do                                                                                                                            | Do                                                                                                                            |
+  | docs                                                                                                                          | docs                                                                                                                          |
+  | New team                                                                                                                      | Neues Team                                                                                                                    |
+  | Sam Example, account menu                                                                                                     | Sam Example, Kontomenü                                                                                                        |
+  | Sam Example                                                                                                                   | Sam Example                                                                                                                   |
+  | @sam                                                                                                                          | @sam                                                                                                                          |
+
+- **Markup:**
+
+  ```html
+  <div class="hx-shell-main">
+    <header class="hx-shell-head">
+      <span class="hx-avatar hx-avatar--pg" data-state="static" aria-hidden="true">
+        <!-- penguin -->
+      </span>
+      <div class="hx-shell-heading">
+        <h1 class="hx-shell-title">Builder</h1>
+        <span class="hx-state" data-state="working"><span class="hx-mark" data-state="working" aria-hidden="true"></span>working</span>
+      </div>
+      <button type="button" class="hx-btn hx-btn--ghost hx-btn--icon" aria-label="Open side panel (⌘.)" title="Open side panel (⌘.)" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <rect x="2" y="3" width="12" height="10" rx="2"></rect>
+          <path d="M10 3v10"></path>
+        </svg>
+      </button>
+    </header>
+    <div class="hx-chat-list">
+      <div class="hx-chat-col">
+        <div class="hx-day" role="separator">Today</div>
+        <article class="hx-msg--me" aria-label="You, 09:20">
+          <div class="hx-bubble">Run the tests and fix what fails.</div>
+          <time>09:20</time>
+        </article>
+        <article class="hx-msg">
+          <span class="hx-avatar hx-avatar--pg" data-state="static" aria-hidden="true">
+            <!-- penguin -->
+          </span>
+          <div class="hx-msg-body">
+            <div class="hx-msg-meta">
+              <span>Builder</span>
+              <time>09:20</time>
+            </div>
+            <p>On it. One test fails; I am fixing it.</p>
+            <div>
+              <div class="hx-tool" data-open="false">
+                <button type="button" class="hx-tool-head" aria-expanded="false">
+                  <span class="hx-mark" data-state="done" aria-hidden="true"></span>
+                  <span class="hx-tool-name">Read</span>
+                  <span class="hx-tool-arg">src/limits.ts</span>
+                  <span class="hx-tool-meta">done</span>
+                  <span class="hx-tool-chevron" aria-hidden="true">›</span>
+                </button>
+                <pre class="hx-terminal">
+                  <span class="t-muted">86 lines</span>
+                </pre>
+              </div>
+              <div class="hx-tool" data-open="true">
+                <button type="button" class="hx-tool-head" aria-expanded="true">
+                  <span class="hx-mark" data-state="blocked" aria-hidden="true"></span>
+                  <span class="hx-tool-name">Terminal</span>
+                  <span class="hx-tool-arg">npm test</span>
+                  <span class="hx-tool-meta">failed · 8.4 s</span>
+                  <span class="hx-tool-chevron" aria-hidden="true">›</span>
+                </button>
+                <pre class="hx-terminal"><span class="t-prompt">$</span> npm test <span class="t-muted">RUN v2.1.4 ~/bots/builder</span> <span class="t-ok">✓ limits.test.ts (12 tests)</span> <span class="t-err">✗ limits.header.test.ts &gt; sends Retry-After when over the limit</span> <span class="t-muted">Tests 1 failed | 12 passed (13)</span></pre>
+              </div>
+              <div class="hx-tool" data-open="false">
+                <button type="button" class="hx-tool-head" aria-expanded="false">
+                  <span class="hx-mark" data-state="done" aria-hidden="true"></span>
+                  <span class="hx-tool-name">Edit</span>
+                  <span class="hx-tool-arg">src/limits.ts</span>
+                  <span class="hx-tool-meta">done · +4 −1</span>
+                  <span class="hx-tool-chevron" aria-hidden="true">›</span>
+                </button>
+                <pre class="hx-terminal">
+                  <span class="t-muted">4 lines added, 1 removed</span>
+                </pre>
+              </div>
+              <div class="hx-tool" data-open="false">
+                <button type="button" class="hx-tool-head" aria-expanded="false">
+                  <span class="hx-mark" data-state="done" aria-hidden="true"></span>
+                  <span class="hx-tool-name">Terminal</span>
+                  <span class="hx-tool-arg">npm test</span>
+                  <span class="hx-tool-meta">done · 6.1 s</span>
+                  <span class="hx-tool-chevron" aria-hidden="true">›</span>
+                </button>
+                <pre class="hx-terminal"><span class="t-prompt">$</span> npm test <span class="t-ok">✓ limits.test.ts (12 tests)</span> <span class="t-ok">✓ limits.header.test.ts (1 test)</span> <span class="t-muted">Tests 13 passed (13)</span></pre>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="hx-msg">
+          <span class="hx-avatar hx-avatar--pg" data-state="static" aria-hidden="true">
+            <!-- penguin -->
+          </span>
+          <div class="hx-msg-body">
+            <div class="hx-msg-meta">
+              <span>Builder</span>
+              <time>09:23</time>
+            </div>
+            <p>The 429 response had no <code class="hx-code-inline">Retry-After</code> header. This is the change:</p>
+            <div class="hx-code">
+              <div class="hx-code-head">
+                <span>src/limits.ts</span>
+                <button type="button" class="hx-btn hx-btn--ghost hx-btn--sm" aria-live="polite">Copied</button>
+              </div>
+              <pre>if (count &gt; limit) { res.setHeader("Retry-After", String(resetIn)); return res.status(429).json({ error: "rate_limited" }); }</pre>
+            </div>
+            <div>
+              <div class="hx-tool" data-open="false">
+                <button type="button" class="hx-tool-head" aria-expanded="false">
+                  <span class="hx-mark" data-state="working" aria-hidden="true"></span>
+                  <span class="hx-tool-name">Edit</span>
+                  <span class="hx-tool-arg">src/routes/public.ts</span>
+                  <span class="hx-tool-meta">running</span>
+                  <span class="hx-tool-chevron" aria-hidden="true">›</span>
+                </button>
+                <pre class="hx-terminal">
+                  <span class="t-muted">Waiting for the edit …</span>
+                </pre>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+    <div class="hx-chat-foot">
+      <div class="hx-chat-foot-col">
+        <div class="hx-chat-status" role="status">
+          <span class="hx-mark" data-state="working" aria-hidden="true"></span>
+          <span class="hx-chat-status-text">Editing src/routes/public.ts</span>
+          <span class="hx-badge hx-badge--outline">1 queued</span>
+          <button type="button" class="hx-btn hx-btn--outline hx-btn--sm"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="currentColor"></rect></svg>Stop</button>
+        </div>
+        <div class="hx-composer">
+          <div class="hx-composer-row">
+            <div>
+              <button type="button" class="hx-btn hx-btn--ghost hx-btn--icon" aria-label="Add a file, a photo or a camera picture" aria-haspopup="menu" aria-expanded="false">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <path d="M8 3v10M3 8h10"></path>
+                </svg>
+              </button>
+            </div>
+            <textarea class="hx-composer-input" rows="2" aria-label="Message Builder … type / for commands and skills" aria-autocomplete="list" placeholder="Message Builder … type / for commands and skills" value=""></textarea>
+          </div>
+          <div class="hx-composer-tools">
+            <div class="hx-composer-bar">
+              <div>
+                <button type="button" class="hx-btn hx-btn--ghost hx-btn--sm hx-composer-pick" aria-haspopup="menu" aria-expanded="false" aria-label="Model · Claude Code, current Sonnet">
+                  <span>Sonnet</span>
+                  <span class="hx-composer-caret" aria-hidden="true">▾</span>
+                </button>
+              </div>
+              <div>
+                <button type="button" class="hx-btn hx-btn--ghost hx-btn--sm hx-composer-pick" aria-haspopup="menu" aria-expanded="false" aria-label="Effort, current Medium">
+                  <span>Effort medium</span>
+                  <span class="hx-composer-caret" aria-hidden="true">▾</span>
+                </button>
+              </div>
+              <div>
+                <button type="button" class="hx-btn hx-btn--ghost hx-btn--sm hx-composer-pick" aria-haspopup="menu" aria-expanded="false" aria-label="Permissions · Claude Code, current Auto-accept edits">
+                  <span>Auto-accept edits</span>
+                  <span class="hx-composer-caret" aria-hidden="true">▾</span>
+                </button>
+              </div>
+            </div>
+            <button type="button" class="hx-btn hx-btn--sm hx-composer-send" title="Enter sends · Shift+Enter for a new line">Send<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2L7.2 8.8M14 2L9.6 14l-2.4-5.2L2 6.4z"></path></svg></button>
+          </div>
+        </div>
+        <div class="hx-composer-ctx" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="38" aria-label="Context used: 38 %, 76k of 200k tokens. The session restarts at 60 %." title="The session restarts at 60 % and hands over to itself.">
+          <span class="hx-meter" aria-hidden="true">
+            <span class="hx-meter-fill"></span>
+            <span class="hx-meter-limit"></span>
+          </span>
+          <span>Context 38 % · 76k / 200k</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  ```
+
 ## Devices
 
 - **Desktop** (`data-device="desktop"`): as the states above. The navigation is open on the left; the side panel sits next to the chat and pushes it.
 - **Tablet** (`data-device="tablet"`): the navigation is a rail of 56px (icons only; the words of the rows are hidden). The side panel lies over the chat instead of next to it. Every control, icon button and menu row is at least 44px high (touch rule G1 of the design system); the composer text field is 44px. The rest of the layout is as on the desktop.
 - **Phone** (`data-device="mobile"`): the navigation is a drawer behind a menu button in the head. The side panel fills the screen. The composer is one row: `+`, a one-line text field ("Message Builder …", without the hint on `/`) and an icon-only "Send" button; below it the pickers and, inline at their end, a small context meter. Model and effort share one picker ("Sonnet · Medium"): it opens a menu "Model and effort" with a group per setting (Opus, Sonnet, Haiku; Low, Medium, High) and an outline button "Done" in a menu footer (`hx-menu-foot`), the board "Chat · Phone · Bot chat · Model and effort menu". Paddings shrink to 16px.
+- **Tool calls on tablet and phone** (boards "Chat · Tablet · Bot chat · Tool calls" and "Chat · Phone · Bot chat · Tool calls"): the same lines and code block; the tool lines and "Copy" follow the touch rule G1 of the design system; a long argument is cut with an ellipsis.

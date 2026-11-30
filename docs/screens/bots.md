@@ -3672,8 +3672,148 @@ The German copy was translated by the exporter and is confirmed at Spec approval
   </div>
   ```
 
+## Memory
+
+- **Artifact version:** `1796075448-d896`
+- **Issue:** #60
+- **What shows:** The memory of the bot "Builder", shared by the bots of the space. The head shows the breadcrumb "Builder › Memory" (the bot name as a link, the page as title). The page column (as on the bot settings, without the save footer) starts with a muted hint sentence, then the entries (`hx-memory`) below each other without cards, separated by a fine line. Each entry has a head line with the key in mono (`hx-memory-key`), an optional state, and on the right its actions as small buttons; below it the text with inline code. The first entry `repo/test-command` is new from a bot: state `waiting` ("needs approval") and the actions "Approve" (primary), "Discard" (ghost) and "History" (ghost). The entries `api/rate-limit` and `deploy/key-rotation` are approved and have no state, only "History"; the history of `api/rate-limit` is open and lists its lines (`hx-memory-log`, small and muted): date and time · who · what (created, approved, changed).
+- **Transitions:**
+  - "Approve" → the entry loses its state; from now on all bots read it
+  - "Discard" → the entry is removed
+  - "History" → opens or closes the history lines of that entry
+  - "Builder" in the breadcrumb → the chat with Builder (area `chat`)
+  - Entry point: the command `/memory` in the composer of a bot chat
+
+- **Copy:**
+
+  | English                                                                                                                                             | German                                                                                                                                                    |
+  | --------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Breadcrumb                                                                                                                                          | Brotkrumen                                                                                                                                                |
+  | Builder                                                                                                                                             | Builder                                                                                                                                                   |
+  | Memory                                                                                                                                              | Memory                                                                                                                                                    |
+  | Builder reads these entries at the start of every session. A new entry of a bot waits for your approval; after that all bots of this space read it. | Builder liest diese Einträge zu Beginn jeder Session. Ein neuer Eintrag eines Bots wartet auf deine Freigabe; danach lesen ihn alle Bots dieses Bereichs. |
+  | repo/test-command                                                                                                                                   | repo/test-command                                                                                                                                         |
+  | needs approval                                                                                                                                      | wartet auf Freigabe                                                                                                                                       |
+  | Approve                                                                                                                                             | Erlauben                                                                                                                                                  |
+  | Discard                                                                                                                                             | Verwerfen                                                                                                                                                 |
+  | History                                                                                                                                             | Verlauf                                                                                                                                                   |
+  | Tests run with                                                                                                                                      | Tests laufen mit                                                                                                                                          |
+  | npm test                                                                                                                                            | npm test                                                                                                                                                  |
+  | ; the header tests need                                                                                                                             | ; die Header-Tests brauchen                                                                                                                               |
+  | --filter limits                                                                                                                                     | --filter limits                                                                                                                                           |
+  | .                                                                                                                                                   | .                                                                                                                                                         |
+  | api/rate-limit                                                                                                                                      | api/rate-limit                                                                                                                                            |
+  | The public API allows 60 requests per minute per key. Internal services are exempt. Over the limit it answers                                       | Die öffentliche API erlaubt 60 Anfragen pro Minute und Key. Interne Dienste sind ausgenommen. Über dem Limit antwortet sie mit                            |
+  | 429                                                                                                                                                 | 429                                                                                                                                                       |
+  | with                                                                                                                                                | und                                                                                                                                                       |
+  | Retry-After                                                                                                                                         | Retry-After                                                                                                                                               |
+  | 28.11. 14:02 · Builder · created                                                                                                                    | 28.11. 14:02 · Builder · erstellt                                                                                                                         |
+  | 28.11. 14:10 · Sam Example · approved                                                                                                               | 28.11. 14:10 · Sam Example · freigegeben                                                                                                                  |
+  | 29.11. 10:31 · Reviewer · changed                                                                                                                   | 29.11. 10:31 · Reviewer · geändert                                                                                                                        |
+  | 29.11. 10:40 · Sam Example · approved                                                                                                               | 29.11. 10:40 · Sam Example · freigegeben                                                                                                                  |
+  | deploy/key-rotation                                                                                                                                 | deploy/key-rotation                                                                                                                                       |
+  | The production deploy key is rotated every 90 days. Deploy asks for the new key in its chat.                                                        | Der Deploy-Key für Produktion wird alle 90 Tage gewechselt. Deploy fragt in seinem Chat nach dem neuen Key.                                               |
+  | Navigation                                                                                                                                          | Navigation                                                                                                                                                |
+  | pulk                                                                                                                                                | pulk                                                                                                                                                      |
+  | Collapse navigation (⌘B)                                                                                                                            | Navigation einklappen (⌘B)                                                                                                                                |
+  | Search                                                                                                                                              | Suchen                                                                                                                                                    |
+  | ⌘                                                                                                                                                   | ⌘                                                                                                                                                         |
+  | K                                                                                                                                                   | K                                                                                                                                                         |
+  | Needs you: 4 waiting                                                                                                                                | Braucht dich: 4 warten                                                                                                                                    |
+  | Needs you, 4 waiting                                                                                                                                | Braucht dich, 4 warten                                                                                                                                    |
+  | Needs you                                                                                                                                           | Braucht dich                                                                                                                                              |
+  | 4                                                                                                                                                   | 4                                                                                                                                                         |
+  | Bots                                                                                                                                                | Bots                                                                                                                                                      |
+  | Reviewer, needs approval                                                                                                                            | Reviewer, wartet auf Freigabe                                                                                                                             |
+  | Reviewer                                                                                                                                            | Reviewer                                                                                                                                                  |
+  | Builder, working                                                                                                                                    | Builder, arbeitet                                                                                                                                         |
+  | working                                                                                                                                             | arbeitet                                                                                                                                                  |
+  | Researcher, has a question                                                                                                                          | Researcher, hat eine Frage                                                                                                                                |
+  | Researcher                                                                                                                                          | Researcher                                                                                                                                                |
+  | has a question                                                                                                                                      | hat eine Frage                                                                                                                                            |
+  | Inbox, ready                                                                                                                                        | Inbox, bereit                                                                                                                                             |
+  | Inbox                                                                                                                                               | Inbox                                                                                                                                                     |
+  | ready                                                                                                                                               | bereit                                                                                                                                                    |
+  | Deploy, blocked                                                                                                                                     | Deploy, blockiert                                                                                                                                         |
+  | Deploy                                                                                                                                              | Deploy                                                                                                                                                    |
+  | blocked                                                                                                                                             | blockiert                                                                                                                                                 |
+  | New bot                                                                                                                                             | Neuer Bot                                                                                                                                                 |
+  | +                                                                                                                                                   | +                                                                                                                                                         |
+  | Teams                                                                                                                                               | Teams                                                                                                                                                     |
+  | Team release                                                                                                                                        | Team release                                                                                                                                              |
+  | Re                                                                                                                                                  | Re                                                                                                                                                        |
+  | release                                                                                                                                             | release                                                                                                                                                   |
+  | Team docs                                                                                                                                           | Team docs                                                                                                                                                 |
+  | Do                                                                                                                                                  | Do                                                                                                                                                        |
+  | docs                                                                                                                                                | docs                                                                                                                                                      |
+  | New team                                                                                                                                            | Neues Team                                                                                                                                                |
+  | Sam Example, account menu                                                                                                                           | Sam Example, Kontomenü                                                                                                                                    |
+  | Sam Example                                                                                                                                         | Sam Example                                                                                                                                               |
+  | @sam                                                                                                                                                | @sam                                                                                                                                                      |
+
+- **Markup:**
+
+  ```html
+  <div class="hx-shell-main">
+    <header class="hx-shell-head">
+      <div class="hx-shell-heading">
+        <nav aria-label="Breadcrumb" class="hx-crumb">
+          <a href="#">Builder</a>
+          <span class="hx-icon" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 3l3 3-3 3"></path>
+            </svg>
+          </span>
+          <h1>Memory</h1>
+        </nav>
+      </div>
+    </header>
+    <div class="hx-page-scroll">
+      <div class="hx-page-col">
+        <p class="hx-hint">Builder reads these entries at the start of every session. A new entry of a bot waits for your approval; after that all bots of this space read it.</p>
+        <div>
+          <article class="hx-memory">
+            <div class="hx-memory-head">
+              <span class="hx-memory-key">repo/test-command</span>
+              <span class="hx-state" data-state="waiting"><span class="hx-mark" data-state="waiting" aria-hidden="true"></span>needs approval</span>
+              <span class="hx-grow"></span>
+              <button type="button" class="hx-btn hx-btn--sm">Approve</button>
+              <button type="button" class="hx-btn hx-btn--ghost hx-btn--sm">Discard</button>
+              <button type="button" class="hx-btn hx-btn--ghost hx-btn--sm" aria-expanded="false" aria-controls="log-m1">History</button>
+            </div>
+            <p class="hx-memory-text">Tests run with <code class="hx-code-inline">npm test</code>; the header tests need <code class="hx-code-inline">--filter limits</code>.</p>
+          </article>
+          <article class="hx-memory">
+            <div class="hx-memory-head">
+              <span class="hx-memory-key">api/rate-limit</span>
+              <span class="hx-grow"></span>
+              <button type="button" class="hx-btn hx-btn--ghost hx-btn--sm" aria-expanded="true" aria-controls="log-m2">History</button>
+            </div>
+            <p class="hx-memory-text">The public API allows 60 requests per minute per key. Internal services are exempt. Over the limit it answers <code class="hx-code-inline">429</code> with <code class="hx-code-inline">Retry-After</code>.</p>
+            <ul class="hx-memory-log" id="log-m2">
+              <li>28.11. 14:02 · Builder · created</li>
+              <li>28.11. 14:10 · Sam Example · approved</li>
+              <li>29.11. 10:31 · Reviewer · changed</li>
+              <li>29.11. 10:40 · Sam Example · approved</li>
+            </ul>
+          </article>
+          <article class="hx-memory">
+            <div class="hx-memory-head">
+              <span class="hx-memory-key">deploy/key-rotation</span>
+              <span class="hx-grow"></span>
+              <button type="button" class="hx-btn hx-btn--ghost hx-btn--sm" aria-expanded="false" aria-controls="log-m3">History</button>
+            </div>
+            <p class="hx-memory-text">The production deploy key is rotated every 90 days. Deploy asks for the new key in its chat.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </div>
+  ```
+
 ## Devices
 
 - **Desktop** (`data-device="desktop"`): as the states above.
 - **Tablet** (`data-device="tablet"`): the navigation is a rail of 56px. The page and its sections are as on the desktop; margins shrink, fields are 44px high in 16px, buttons (footer and danger zone too) at least 44px and option cards at least 56px (touch rules G1 and X6 of the design system).
 - **Phone** (`data-device="mobile"`): the head of "New bot" has a menu button on the left ("Open navigation, 4 waiting for you") that opens the navigation as a drawer. The head of the bot settings has a back button ("Back to Builder") and the title "Settings" in place of the breadcrumb. Margins shrink and fields are 44px high in 16px. In the page footer the two buttons share the width; the phone screen still shows the note, although the section Page of the design system drops it on the phone (open question for the Spec approver).
+- **Memory on tablet and phone** (boards "Bots · Tablet · Memory" and "Bots · Phone · Memory"): the same entries in the page column; buttons follow the touch rule G1 of the design system. On the phone a back button "Back to Builder" and the title "Memory" replace the breadcrumb.
