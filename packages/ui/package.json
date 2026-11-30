@@ -8,7 +8,7 @@
 	},
 	"scripts": {
 		"demo": "tailwindcss -i src/styles.css -o demo/styles.out.css && bun run demo:watch",
-		"demo:watch": "tailwindcss -i src/styles.css -o demo/styles.out.css --watch & bun ./demo/index.html",
+		"demo:watch": "tailwindcss -i src/styles.css -o demo/styles.out.css --watch=always & bun ./demo/index.html",
 		"drift": "bun drift/run.ts"
 	},
 	"dependencies": {
