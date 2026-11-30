@@ -1,12 +1,19 @@
 import { join } from "node:path";
 import { caseId, devices, themes } from "./matrix.ts";
+import { badgeReference } from "./reference/badge.ts";
+import { botAvatarReference } from "./reference/bot-avatar.ts";
 import { buttonReference } from "./reference/button.ts";
+import { calloutReference } from "./reference/callout.ts";
+import { cardReference } from "./reference/card.ts";
 import { checkboxReference } from "./reference/checkbox.ts";
 import { dialogReference } from "./reference/dialog.ts";
+import { emptyStateReference } from "./reference/empty-state.ts";
 import { fieldReference } from "./reference/field.ts";
+import { loaderReference } from "./reference/loader.ts";
 import { menuReference } from "./reference/menu.ts";
 import { segmentedControlReference } from "./reference/segmented-control.ts";
 import { selectReference } from "./reference/select.ts";
+import { stateMarkReference } from "./reference/state-mark.ts";
 import { switchReference } from "./reference/switch.ts";
 import { tabsReference } from "./reference/tabs.ts";
 
@@ -21,6 +28,13 @@ export const reference: Record<string, Record<string, string>> = {
 	"segmented-control": segmentedControlReference,
 	menu: menuReference,
 	dialog: dialogReference,
+	"state-mark": stateMarkReference,
+	"bot-avatar": botAvatarReference,
+	badge: badgeReference,
+	card: cardReference,
+	callout: calloutReference,
+	loader: loaderReference,
+	"empty-state": emptyStateReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

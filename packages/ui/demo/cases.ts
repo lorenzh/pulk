@@ -1,11 +1,18 @@
 import type { ReactNode } from "react";
+import { badgeCases } from "./cases/badge.tsx";
+import { botAvatarCases } from "./cases/bot-avatar.tsx";
 import { buttonCases } from "./cases/button.tsx";
+import { calloutCases } from "./cases/callout.tsx";
+import { cardCases } from "./cases/card.tsx";
 import { checkboxCases } from "./cases/checkbox.tsx";
 import { dialogCases } from "./cases/dialog.tsx";
+import { emptyStateCases } from "./cases/empty-state.tsx";
 import { fieldCases } from "./cases/field.tsx";
+import { loaderCases } from "./cases/loader.tsx";
 import { menuCases } from "./cases/menu.tsx";
 import { segmentedControlCases } from "./cases/segmented-control.tsx";
 import { selectCases } from "./cases/select.tsx";
+import { stateMarkCases } from "./cases/state-mark.tsx";
 import { switchCases } from "./cases/switch.tsx";
 import { tabsCases } from "./cases/tabs.tsx";
 
@@ -35,4 +42,11 @@ export const catalog: Record<string, Record<string, Case>> = {
 	"segmented-control": segmentedControlCases,
 	menu: menuCases,
 	dialog: dialogCases,
+	"state-mark": stateMarkCases,
+	"bot-avatar": botAvatarCases,
+	badge: badgeCases,
+	card: cardCases,
+	callout: calloutCases,
+	loader: loaderCases,
+	"empty-state": emptyStateCases,
 };

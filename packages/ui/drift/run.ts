@@ -62,6 +62,20 @@ const properties = [
 	"margin-bottom",
 	"margin-left",
 	"transform",
+	// Task 05: the mark of an avatar sits at its bottom right; the figure and its eyes, the
+	// offline look and the initial of an avatar.
+	"position",
+	"top",
+	"right",
+	"bottom",
+	"left",
+	"rotate",
+	"scale",
+	"translate",
+	"transform-origin",
+	"filter",
+	"object-fit",
+	"text-transform",
 ];
 
 /**
@@ -76,6 +90,20 @@ const beforeProperties = [
 	"width",
 	"height",
 	"transform",
+	// Task 05: the shape of a state mark and of the loader is their `::before` (colour, corners,
+	// ring of `offline`, turn of `waiting` and `blocked`, size factor). Its border style is not
+	// read: Tailwind's preflight gives every `::before` `border: 0 solid`, bundle.css leaves it
+	// `none`, and a zero width draws nothing either way.
+	"box-sizing",
+	"background-color",
+	"background-image",
+	"border-top-left-radius",
+	"border-top-width",
+	"border-top-color",
+	"border-right-color",
+	"rotate",
+	"scale",
+	"translate",
 ];
 
 /** Read for the part that has keyboard focus (`:focus-visible` after Tab). */
@@ -209,6 +237,37 @@ function blurFocusRing(): void {
 	}
 }
 
+// Runs in a page. The state marks and the loader move without end (bundle.css `hx-mark-phase`,
+// `hx-loader`), so their computed styles depend on the moment they are read. Every endless
+// animation is paused at its start and every finite one (a transition, an enter animation) is
+// finished, so that both pages are read in the same, static frame, independent of timing.
+function freezeAnimations(): void {
+	for (const animation of document.getAnimations()) {
+		const timing = animation.effect?.getComputedTiming();
+		if (timing?.iterations === Number.POSITIVE_INFINITY) {
+			animation.pause();
+			animation.currentTime = 0;
+		} else {
+			animation.finish();
+		}
+	}
+}
+
+// Reads the parts of a full page once more with `prefers-reduced-motion: reduce`, where the marks
+// and the loader stand still in other shapes (bundle.css). The page restyles without a reload;
+// afterwards it returns to the normal setting and is frozen again for the reads that follow.
+async function readReducedMotion(page: Page): Promise<Sample[]> {
+	await page.emulateMedia({ reducedMotion: "reduce" });
+	await page.evaluate(freezeAnimations);
+	const samples = (await readParts(page)).map((s) => ({
+		...s,
+		part: `${s.part} (reduced motion)`,
+	}));
+	await page.emulateMedia({ reducedMotion: "no-preference" });
+	await page.evaluate(freezeAnimations);
+	return samples;
+}
+
 type Loaded = { page: Page; errors: string[] };
 
 async function open(browser: Browser, url: string): Promise<Loaded> {
@@ -240,6 +299,7 @@ async function open(browser: Browser, url: string): Promise<Loaded> {
 		)
 		.catch(() => errors.push(`${url}: no part rendered within 5 s`));
 	await page.evaluate(() => document.fonts.ready.then(() => undefined));
+	await page.evaluate(freezeAnimations);
 	return { page, errors };
 }
 
@@ -302,20 +362,25 @@ async function main(): Promise<number> {
 			overlayErrors.push(...overlay.errors);
 			await overlay.page.close();
 		}
-		// The focus ring is compared on the full pages; an open overlay holds the focus itself.
 		const isOverlay = (s: Sample) => overlayIds.includes(s.case);
+		// Reduced motion is compared on the full pages, before the focus sweep moves the focus.
+		const expectedReduced = (await readReducedMotion(reference.page)).filter(
+			(s) => !isOverlay(s),
+		);
+		const actualReduced = await readReducedMotion(catalog.page);
+		// The focus ring is compared on the full pages; an open overlay holds the focus itself.
 		const expectedFocus = (await readFocus(reference.page)).filter(
 			(s) => !isOverlay(s),
 		);
 		const actualFocus = await readFocus(catalog.page);
 		const differences = compare(
-			[...expected, ...expectedFocus],
-			[...actual, ...actualFocus],
+			[...expected, ...expectedReduced, ...expectedFocus],
+			[...actual, ...actualReduced, ...actualFocus],
 		);
 		const errors = [...reference.errors, ...catalog.errors, ...overlayErrors];
 		const cases = new Set(expected.map((s) => s.case)).size;
 		console.log(
-			`drift: ${cases} cases, ${expected.length} parts, ${expectedFocus.length} focused parts; ${differences.length} differences, ${errors.length} errors`,
+			`drift: ${cases} cases, ${expected.length} parts, ${expectedReduced.length} parts with reduced motion, ${expectedFocus.length} focused parts; ${differences.length} differences, ${errors.length} errors`,
 		);
 		if (differences.length > 0 || errors.length > 0) {
 			report(differences, errors);
