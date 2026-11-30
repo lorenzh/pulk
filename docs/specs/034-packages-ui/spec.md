@@ -199,11 +199,11 @@ No trust boundary of `docs/security.md` is touched: `packages/ui` is presentatio
 
 ## Approval
 
-- Gate state: awaiting approval
+- Gate state: approved
 - Presented version: commit `e2061085ac402873a0e1888910b00c6cdbc94ff1` (spec.md and pr.md at that commit)
 - Publication evidence: draft https://github.com/lorenzh/pulk/pull/59, head `e2061085ac402873a0e1888910b00c6cdbc94ff1`, target `main`, draft; attempts 1/3; log.md row Spec publication
-- Approved by: pending
-- Approved version: pending
+- Approved by: Lorenz Hilpert on 2026-11-30
+- Approved version: commit `$V` (presented version, unchanged); the approval commit records it, applies the amendment K12 to `docs/CONSTITUTION.md` and changes only the Approval block of this file
 - Scope: behaviour, resolved decisions, execution agreement and the constitution amendment K12.
 - Rework rounds: 0
 
