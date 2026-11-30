@@ -112,10 +112,31 @@ updates Execution decisions, coverage, and tasks. It does not reopen a human gat
 
 ## Outcome
 
-**Verdict:** fix
-**Cycle count:** 3 of 3
-**Delivery disposition:** finding 7 is open at the cycle limit. It is a one-comment wording correction and changes no behaviour, and every gate holds at 2ede3dc. The agreed failure disposition applies: the PR stays a draft marked incomplete with the unmet check. The exception is when the owner accepts the corrected comment without a further review cycle.
+**Verdict:** clean
+**Cycle count:** 4 of 4. The limit of 3 was raised once by the owner (Lorenz Hilpert, 2026-11-30) for the focused fourth pass below.
+**Delivery disposition:** ready.
 
 ## Correction after cycle 3 (not reviewed again)
 
 After the cycle 3 report the main session corrected the two comments the passes named: the comment of `focusCatalogMenuRow` in `packages/ui/drift/run.ts` (finding 7, false: an open menu already holds the focus, the explicit focus is a guard) and the placement of the token-group comment in `packages/ui/src/styles.test.ts` (comprehension note, unclear placement). The change is comment lines only (`git diff -U0` shows no other change). After it `bun run check`, `bun run typecheck` and `bun test` (221 pass, 0 fail) pass; `bun run drift` was not repeated, because no code changed. No fourth review cycle exists: this correction has no independent verdict. The owner decides whether it is accepted as it stands (Constitution section 7, cycle limit 3).
+
+## Cycle 4 (focused pass on the comment correction)
+
+**Head:** `aa6784c` **Scope:** the correction after cycle 3 (`git diff 2ede3dc..aa6784c -- packages`) and the gate table.
+**Passes:** comprehension Sonnet 5.5 (requested; the Agent tool selects the model) · correctness requested Fable 5.2, effective Opus 5.5 (Fable usage limit until 2026-12-01 06:00 Europe/Berlin). Both are Anthropic models, so the cross-family rule is not met.
+
+**Correctness verdict:** clean. The diff changes comment lines only. In a throwaway worktree the reviewer logged `document.activeElement` in all 24 menu cases: the open menu holds the focus before the explicit `page.focus`, the result is the same with that call skipped, and ArrowDown moves to the first row. The corrected comment is true. The moved comment in `styles.test.ts` sits above the array it describes and is true. Its 62 added comment lines in `drift/run.ts` were read against the code; none is false. Findings 1, 2, 3, 6 and 7 are fixed with evidence.
+
+| Command                         | Now                                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| `bun install --frozen-lockfile` | exit 0, no changes                                                                      |
+| `bun run check`                 | 283 files, no fixes, boundaries ok                                                      |
+| `bun run typecheck`             | exit 0                                                                                  |
+| `bun test`                      | 221 pass, 0 fail, 35 files; 100.00 % functions, 99.77 % lines                           |
+| `bun run boundaries`            | ok (3 workspaces, 118 files)                                                            |
+| `bun audit`                     | no vulnerabilities (219 packages)                                                       |
+| `bun run drift`                 | 564 cases, 1992 parts, 222 focused, 24 menu rows; 0 differences, 0 errors; self-test ok |
+
+**Comprehension verdict:** clear for both corrected comments. One vagueness ("even if that changes") was not counted as unclear.
+**Note (not a finding):** the comment in `open()` says a status-500 load "is reported". That is true, through the error "no part rendered within 5 s"; Playwright's `goto` does not reject on HTTP 500.
+**CI:** none for this head (draft pull request); the job `ci` runs when the pull request is marked ready.
