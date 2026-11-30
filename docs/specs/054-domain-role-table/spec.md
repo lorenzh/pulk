@@ -186,8 +186,8 @@ No ADR file change required beyond what architecture already states for #54.
 ## Approval
 
 - Gate state: awaiting approval
-- Presented version: (set after publication commit)
-- Publication evidence: (set after draft PR verification)
+- Presented version: `a66840cdc4eab5d489ad1bb5e721c759b1539140` (`docs/specs/054-domain-role-table/spec.md` on branch `054-domain-role-table`)
+- Publication evidence: draft PR https://github.com/lorenzh/pulk/pull/62 ; head `a66840cdc4eab5d489ad1bb5e721c759b1539140` matches remote; target `main`; `isDraft: true`; attempts 1/3
 - Approved by:
 - Approved version:
 - Scope: behavior, resolved decisions, execution agreement, and the listed Constitution amendment.
