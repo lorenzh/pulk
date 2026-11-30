@@ -21,6 +21,9 @@
         "zod": "4.6.7",
       },
     },
+    "packages/hub-kit": {
+      "name": "@pulk/hub-kit",
+    },
     "packages/ui": {
       "name": "@pulk/ui",
       "dependencies": {
@@ -121,6 +124,8 @@
     "@pulk/check-boundaries": ["@pulk/check-boundaries@workspace:packages/check-boundaries"],
 
     "@pulk/design-export": ["@pulk/design-export@workspace:packages/design-export"],
+
+    "@pulk/hub-kit": ["@pulk/hub-kit@workspace:packages/hub-kit"],
 
     "@pulk/ui": ["@pulk/ui@workspace:packages/ui"],
 

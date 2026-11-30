@@ -1,0 +1,96 @@
+import { createHttpHandler, type RegisteredRoute, routeKey } from "./http.ts";
+import type {
+	Authenticators,
+	Hub,
+	HubConfiguration,
+	HubModule,
+	HubRoute,
+	RouteAddress,
+} from "./hub-module.ts";
+
+function authenticator<K extends keyof Authenticators>(
+	modules: readonly HubModule[],
+	kind: K,
+) {
+	const providers = modules
+		.map((module) => module.authenticators?.[kind])
+		.filter((provider) => provider !== undefined);
+	const [provider] = providers;
+	if (providers.length !== 1 || typeof provider !== "function") {
+		throw new TypeError(`Expected exactly one ${kind} authenticator`);
+	}
+	return provider;
+}
+
+const forbiddenMethods = new Set(["CONNECT", "TRACE", "TRACK"]);
+
+function registrationKey({ method, path }: RouteAddress): string {
+	if (
+		!/^[!#$%&'*+.^_`|~0-9A-Z-]+$/.test(method) ||
+		forbiddenMethods.has(method) ||
+		new Request("https://hub.invalid", { method }).method !== method
+	) {
+		throw new TypeError("Invalid route method");
+	}
+	if (
+		!path.startsWith("/") ||
+		new URL(`https://hub.invalid${path}`).pathname !== path
+	) {
+		throw new TypeError("Expected a canonical route pathname");
+	}
+	return routeKey(method, path);
+}
+
+function registerRoute(
+	routes: Map<string, RegisteredRoute>,
+	allowed: ReadonlySet<string>,
+	moduleName: string,
+	{ method, path, public: declaration, fetch }: HubRoute,
+) {
+	if (!path.startsWith("/")) {
+		throw new TypeError("Expected a module-relative route starting with /");
+	}
+	const key = registrationKey({ method, path: `/api/${moduleName}${path}` });
+	if (routes.has(key)) throw new TypeError(`Duplicate route: ${key}`);
+	const isPublic = declaration === true;
+	if (isPublic && !allowed.has(key)) {
+		throw new TypeError(`Public route missing from allow-list: ${key}`);
+	}
+	if (typeof fetch !== "function")
+		throw new TypeError(`Missing route adapter: ${key}`);
+	routes.set(key, { relativePath: path, isPublic, fetch });
+}
+
+function registerRoutes(
+	modules: readonly HubModule[],
+	publicRoutes: readonly RouteAddress[],
+) {
+	const allowed = new Set(publicRoutes.map(registrationKey));
+	const routes = new Map<string, RegisteredRoute>();
+	const names = new Set<string>();
+	for (const { name, routes: declarations } of modules) {
+		if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || names.has(name)) {
+			throw new TypeError(`Invalid or duplicate module name: ${name}`);
+		}
+		names.add(name);
+		for (const route of declarations ?? [])
+			registerRoute(routes, allowed, name, route);
+	}
+	return routes;
+}
+
+export function composeHub(
+	modules: readonly HubModule[],
+	configuration: HubConfiguration,
+): Hub {
+	const browser = authenticator(modules, "browser");
+	authenticator(modules, "daemon");
+	const routes = registerRoutes(modules, configuration.publicRoutes);
+	const { checkCsrf, checkRateLimit } = configuration;
+	if (typeof checkCsrf !== "function" || typeof checkRateLimit !== "function") {
+		throw new TypeError("Missing browser security policy");
+	}
+	return {
+		fetch: createHttpHandler(routes, browser, checkCsrf, checkRateLimit),
+	};
+}
