@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** open
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K12 (`9c383b2`)
 **Complexity:** medium — new workspace, introduces the toolchain and the token stylesheet; spans root config files
 **Implement tier:** standard (Opus 5.5) · **Verify and task review tier:** standard (Opus 5.5)
@@ -120,23 +120,104 @@ Failed implementation edits are not committed as successful work. Preserve count
 
 ## Verify log
 
-| Attempt | Criteria met | Baseline held | Notes |
-| ------- | ------------ | ------------- | ----- |
+| Attempt | Criteria met | Baseline held | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------- | ------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1       | 11 / 11      | yes           | `bun run boundaries` → `boundaries: ok (3 workspaces, 43 files)`. `packages/ui/package.json`: private, ESM, exports `.` → `./src/index.ts`, `./styles.css` → `./src/styles.css`, no workspace dependency; the 14 packages with exact versions (same set in `bun.lock` workspace entry; `playwright-core` 1.63.0 as in `design-export`). `bun install` → no changes; `bun install --frozen-lockfile` → exit 0; `bun audit` → `No vulnerabilities found (checked 219 packages)`. `tsconfig.json` lib `["esnext", "dom", "dom.iterable"]`, `sandbox.ts` comment changed only; `bun run typecheck` → exit 0. `bunfig.toml` preload `./packages/ui/test-setup.ts` and the three ignore patterns; `bun test` → `138 pass, 0 fail, Ran 138 tests across 16 files`, All files 100.00 / 99.56, exit 0 (126 + 12 new). `bun test packages/ui/src/setup.test.tsx` → 1 pass; `bun test packages/ui/src/lib/cn.test.ts` → 3 pass; `bun test packages/ui/src/styles.test.ts` → 8 pass; `bun test packages/design-export` → 56 pass, no `design-export` test file in `git status`. Variable names of `docs/design/tokens.css` all present in `styles.css` (diff of name sets empty). `bun run check` → `Checked 205 files … No fixes applied`, boundaries ok. README frontmatter: 5 tags, 9 keywords; purpose, entries, commands. Failing-first evidence present for `cn`, the smoke test and the tokens test. Coverage-ignore reason: the task record does not restate it, but the packet criterion itself states it (generated page and browser driver, proven by the drift run); accepted. Experiment: with the `docs/**` override removed from `biome.json`, `biome check .` → `Found 1 error` (embedded `@theme inline` block of `docs/design-system.md`); file restored byte-identical. |
 
-**Verifier:** pending
-**Verdict:** pending
+**Verifier:** requested Opus 5.5 (`opus`); effective model Opus 5.5 (`claude-opus-5-5`), fresh context
+**Verdict:** met
 
 ## Task review
 
-| #   | Question                               | Answer  | Evidence |
-| --- | -------------------------------------- | ------- | -------- |
-| 1   | Rules in force obeyed?                 | pending |          |
-| 2   | Stayed inside the surface?             | pending |          |
-| 3   | Work finished?                         | pending |          |
-| 4   | Diff legible without author reasoning? | pending |          |
+| #   | Question                               | Answer | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --- | -------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Rules in force obeyed?                 | yes    | Rule 1: English comments. Rule 3: Bun only (`bun.lock`). Rule 4 and 13: exactly the 14 approved packages, exact pins, nothing else added (root `package.json` unchanged), `bun audit` clean. Rule 5: `bun run check` passes. Rule 9: failing-first output recorded for `cn`, smoke test and tokens. Rule 11 and 18: README with purpose, entries, commands, example and frontmatter. Rule 19: every test serves a criterion; ignore patterns match the criterion. Rule 20: no secret. Web rules: `packages/ui` imports no workspace, no component, no user-visible text. |
+| 2   | Stayed inside the surface?             | yes    | `git status`: `.gitignore`, `biome.json`, `bun.lock`, `bunfig.toml`, `tsconfig.json`, `packages/design-export/src/sandbox.ts` (comment only), the task file, and nine new files under `packages/ui/` all listed in the packet. The `docs/**` override in `biome.json` (`tailwindDirectives: false`) is justified: removing it makes `biome check .` fail on the embedded CSS of `docs/design-system.md`, which is out of bounds for this task.                                                                                                                           |
+| 3   | Work finished?                         | yes    | No TODO, FIXME or stub in `packages/ui`; all criteria met.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| 4   | Diff legible without author reasoning? | yes    | Small config diffs; `styles.css` has section comments naming its sources; tests are named after the criteria. The `docs/**` override has no inline comment, but its effect is checkable as above.                                                                                                                                                                                                                                                                                                                                                                        |
 
-**Verdict:** pending
+**Verdict:** clean
 
-| Note | Mark | Why |
-| ---- | ---- | --- |
-| None |      |     |
+| Note                                                                                                                                                                  | Mark | Why                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------ |
+| The `docs/**` override in `biome.json` keeps baseline behaviour for docs; Task 06 may drop it when it reformats the `@theme inline` block of `docs/design-system.md`. | info | Track at Task 06 so the override does not stay without need. |
+
+## Implementation record
+
+**Implementer:** Opus 5.5, fresh context. Nothing committed.
+
+### Files changed
+
+- New: `packages/ui/package.json`, `packages/ui/README.md`, `packages/ui/test-setup.ts`, `packages/ui/src/index.ts`, `packages/ui/src/styles.css`, `packages/ui/src/styles.test.ts`, `packages/ui/src/lib/cn.ts`, `packages/ui/src/lib/cn.test.ts`, `packages/ui/src/setup.test.tsx`
+- Changed: `bun.lock`, `tsconfig.json`, `bunfig.toml`, `biome.json`, `.gitignore`, `packages/design-export/src/sandbox.ts` (comment only)
+- Root `package.json`: unchanged.
+
+### Criteria
+
+| Criterion                                             | Command                                                         | Result                                                                                                                                                                                          |
+| ----------------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Workspace, exports, `cn` exported, no other workspace | `bun run boundaries`                                            | `boundaries: ok (3 workspaces, 43 files)`                                                                                                                                                       |
+| Exact pins, nothing else added                        | `bun install` then `bun install --frozen-lockfile`; `bun audit` | `Checked 149 installs across 223 packages (no changes)`; `No vulnerabilities found (checked 219 packages)`. All 14 packages in `packages/ui/package.json` without `^`/`~`.                      |
+| `lib` has `dom`, `dom.iterable`; sandbox comment      | `bun run typecheck`                                             | exit 0                                                                                                                                                                                          |
+| Preload and coverage ignores                          | `bun test`                                                      | `138 pass, 0 fail` (126 existing + 12 new), coverage threshold met (All files 100.00 / 99.56)                                                                                                   |
+| Smoke test                                            | `bun test packages/ui/src/setup.test.tsx`                       | 1 pass                                                                                                                                                                                          |
+| `cn`                                                  | `bun test packages/ui/src/lib/cn.test.ts`                       | 3 pass                                                                                                                                                                                          |
+| `styles.css` structure and tokens                     | `bun test packages/ui/src/styles.test.ts`                       | 8 pass                                                                                                                                                                                          |
+| Biome Tailwind directives, `.gitignore`               | `bun run check`                                                 | Biome: no errors on 205 files; boundaries ok                                                                                                                                                    |
+| README frontmatter                                    | `bun run check`                                                 | pass                                                                                                                                                                                            |
+| design-export tests unchanged                         | `bun test packages/design-export`                               | 56 pass; also 56 pass with the preload removed (`bun --config=/tmp/nopreload.toml test packages/design-export`) and with the base `bunfig.toml` from `HEAD`. No design-export test file edited. |
+
+### Failing-first evidence
+
+`cn` (before `cn.ts` existed), `bun test packages/ui/src/lib/cn.test.ts`:
+
+```
+error: Cannot find module './cn.ts' from '.../packages/ui/src/lib/cn.test.ts'
+ 0 pass
+ 1 fail
+```
+
+Smoke test (before `test-setup.ts` and the preload existed), `bun test packages/ui/src/setup.test.tsx`:
+
+```
+ReferenceError: document is not defined
+      at render (.../@testing-library/react/dist/pure.js:265:19)
+(fail) renders under happy-dom and finds an element by role
+ 0 pass
+ 1 fail
+```
+
+Tokens (with `styles.css` containing only `@import "tailwindcss";`), `bun test packages/ui/src/styles.test.ts`:
+
+```
++ [
++   "--background: oklch(1 0 0) (found: undefined)",
++   "--foreground: oklch(0.21 0.04 255) (found: undefined)",
+...
+(fail) styles.css tokens > defines every light variable of docs/design/tokens.css with its value
+(fail) styles.css tokens > defines every dark variable of docs/design/tokens.css with its value
+(fail) styles.css for Tailwind > scans src and demo for classes
+(fail) styles.css for Tailwind > maps every colour token to a theme utility
+(fail) styles.css for Tailwind > has a base layer for box sizing, body text and the focus ring
+(fail) styles.css for Tailwind > has theme and device variants on data attributes
+ 2 pass
+ 6 fail
+```
+
+### Technical decisions
+
+1. **Biome override for `docs/**`.** With `css.parser.tailwindDirectives: true` set globally, Biome starts to parse the embedded `@theme inline` CSS block of `docs/design-system.md` and reports a format error there (the block was skipped before because it did not parse). `docs/**` is out of bounds, so `biome.json` adds an override `{"includes": ["docs/**"], "css": {"parser": {"tailwindDirectives": false}}}`, which keeps the behaviour of the baseline for the docs. Task 06 may remove it if it reformats that block.
+2. **Base layer content.** The criterion says "equal to `bundle.css` lines 4–14"; lines 6–13 are `hx-` classes (`hx-root`, `hx-mono`, `hx-row`, …), not base rules. Following the plan (Approach, Drift check: "box sizing, `body` font 14/20 with antialiasing, global focus ring"), the base layer holds lines 4, 5 and 14, with `:where(.hx-root, body)` reduced to `:where(body)` because no `hx-` class exists in the React UI.
+3. **Theme selectors.** The variable blocks are copied from `docs/design/tokens.css` with its selectors (`:root, [data-theme="light"]`, `[data-theme="dark"], .dark`, and the shared `:root` block for space, radius and fonts). The `@theme inline` block is the one of `docs/design-system.md` verbatim.
+4. **Variants.** `dark:`/`light:` on `data-theme` and `desktop:`/`tablet:`/`mobile:` on `data-device`, each as `&:where([data-x="v"], [data-x="v"] *)`, so they match on the element itself or below it. `dark` replaces Tailwind's default `prefers-color-scheme` variant.
+5. **Token test source.** The criterion names `docs/design/tokens.css` (AC8 in the spec names `tokens.json`; `tokens.css` is generated from it). The test reads `tokens.css`, classifies blocks by selector (`[data-theme="dark"]` → dark, `:root` → light) and compares name and whitespace-normalised value.
+6. **Structure tests compile with Tailwind.** `styles.test.ts` compiles `styles.css` with `compile` from `tailwindcss` (loading `tailwindcss/index.css` from the package) and checks the generated CSS: `@source` entries resolve to `src` and `demo`, every colour token yields `bg-<name>` with `var(--<name>)`, the base rules, and the variant selectors. This proves behaviour, not file text.
+7. **dependencies vs devDependencies.** Runtime: `react`, `react-dom`, `radix-ui`, `tailwind-merge`. Dev: `tailwindcss`, `@tailwindcss/cli`, `happy-dom`, `@happy-dom/global-registrator`, `@testing-library/*`, `@types/react*`, `playwright-core`. The packet does not say which; this split follows use.
+8. **Blocked postinstall.** `bun add` blocked the `@parcel/watcher` build-from-source script (transitive of `@tailwindcss/cli`). The prebuilt `@parcel/watcher-linux-arm64-glibc` is installed, so it is not needed; `trustedDependencies` was not changed. `bunx tailwindcss -i src/styles.css -o <tmp>` in `packages/ui` builds (`Done in 224ms`).
+9. **`cn` signature.** `ClassValue = string | false | null | undefined`, exported with `cn` from `src/index.ts`.
+
+### For the verifier
+
+- `radix-ui` is installed but not imported yet (first use in later tasks).
+- Biome reformatted `styles.css` (tabs, multi-line `@custom-variant` and shadow values); the token test normalises whitespace, and the Tailwind CLI and `compile` both parse the result.
+- The `docs/**` override in `biome.json` (decision 1) is the one change beyond the literal criterion.

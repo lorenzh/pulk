@@ -1,5 +1,12 @@
 [test]
+preload = ["./packages/ui/test-setup.ts"]
 coverage = true
 coverageSkipTestFiles = true
 coverageThreshold = { lines = 0.8, functions = 0.8 }
-coveragePathIgnorePatterns = ["packages/design-export/src/sandbox.ts", "packages/design-export/src/cli.ts"]
+coveragePathIgnorePatterns = [
+	"packages/design-export/src/sandbox.ts",
+	"packages/design-export/src/cli.ts",
+	"packages/ui/demo/**",
+	"packages/ui/test-setup.ts",
+	"packages/ui/drift/run.ts",
+]
