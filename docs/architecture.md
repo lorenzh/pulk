@@ -259,17 +259,17 @@ The rules between domains:
 
 How each constraint and rule is checked:
 
-| Constraint or rule                                                                  | Check                                                                                                                             |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| C1, import direction (rules 1 and 9): no import of another domain's `-api` or `-ui` | Script rule 2 with Biome's `noUndeclaredDependencies`, and rule 1 for relative paths, once the follow-up lands; review until then |
-| C1, no deep import past `exports`                                                   | Bun rejects it at run time; not checked by the script (gap of ADR 0004)                                                           |
-| C1, contracts and events serializable (rules 2 and 3)                               | Review; contracts are Zod schemas                                                                                                 |
-| C2, data ownership (rule 4)                                                         | Review                                                                                                                            |
-| C3, the apps only wire (rule 5)                                                     | Partly the script now: the rows of `apps/hub` and `apps/web` forbid `protocol` and `db`; otherwise review                         |
-| C4, no global singleton state (rules 6 and 7)                                       | Review                                                                                                                            |
-| C5, `-ui` packages do not import each other                                         | Script rule 2 once the follow-up lands; review until then                                                                         |
-| Rule 8, acyclic `-core` graph                                                       | The follow-up; review until then                                                                                                  |
-| Boundaries inside `apps/daemon`                                                     | Review                                                                                                                            |
+| Constraint or rule                                                                  | Check                                                                                                     |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| C1, import direction (rules 1 and 9): no import of another domain's `-api` or `-ui` | Script rule 2 with Biome's `noUndeclaredDependencies`, and rule 1 for relative paths                      |
+| C1, no deep import past `exports`                                                   | Bun rejects it at run time; not checked by the script (gap of ADR 0004)                                   |
+| C1, contracts and events serializable (rules 2 and 3)                               | Review; contracts are Zod schemas                                                                         |
+| C2, data ownership (rule 4)                                                         | Review                                                                                                    |
+| C3, the apps only wire (rule 5)                                                     | Partly the script now: the rows of `apps/hub` and `apps/web` forbid `protocol` and `db`; otherwise review |
+| C4, no global singleton state (rules 6 and 7)                                       | Review                                                                                                    |
+| C5, `-ui` packages do not import each other                                         | Script rule 2                                                                                             |
+| Rule 8, acyclic `-core` graph                                                       | Script rule 4                                                                                             |
+| Boundaries inside `apps/daemon`                                                     | Review                                                                                                    |
 
 ### Development tools
 
@@ -279,17 +279,17 @@ imports no workspace, no workspace imports it, declares no dependency.
 
 Biome checks undeclared dependencies: an import of a package that the workspace's `package.json`
 does not declare fails (`noUndeclaredDependencies` in `biome.json`). The script `bun run boundaries`
-(part of `bun run check`) checks relative imports that leave a workspace, workspace dependencies
-against the matrix, matrix rows and names. Not machine-checked: the deep import by package name past
+(part of `bun run check`) reads both tables under "Dependency rules". It checks relative imports
+that leave a workspace, workspace dependencies against the effective cells, matrix rows and names,
+and cycles among domain `-core` packages. Not machine-checked: the deep import by package name past
 the `exports` field (Bun rejects it at run time), `/// <reference path>`, the type-position
 `import("x").T` and an import with a non-literal argument.
 
-The script does not know domain packages yet: it reads only the rows and columns of the matrix,
-not the role table. A `<domain>-<side>` workspace has no row, and every dependency on one is
-forbidden, so no domain package can be added until the follow-up #54 lands. That change
-teaches the script the role table: it derives the rows and columns of every `<domain>-<side>`
-workspace and the apps' domain cells from it, rejects a `-core` cycle, and keeps the matrix format
-for the other rows. Until then, review checks the domain rules.
+The first table stays the kernel matrix in the ADR 0004 format. The role table under
+"Domain packages" supplies the derived row of every `<domain>-<side>` workspace and the domain
+cells of the apps. A domain package is recognised from its directory name, so it needs no row of
+its own in the kernel matrix. The script rejects a cycle in the `-core` graph (rule 4). Review
+still checks the domain rules that the script does not cover.
 
 Every package that a workspace imports, also a development tool such as Playwright, is declared
 in that workspace's `package.json`.

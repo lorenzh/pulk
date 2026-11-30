@@ -4,8 +4,8 @@ export class BoundaryError extends Error {
 }
 
 export type Violation = {
-	/** 1: import leaves the workspace, 2: forbidden declaration, 3: registration. */
-	rule: 1 | 2 | 3;
+	/** 1: import leaves the workspace, 2: forbidden declaration, 3: registration, 4: `-core` cycle. */
+	rule: 1 | 2 | 3 | 4;
 	/** Repository-relative path of the file that holds the violation. */
 	file: string;
 	message: string;
