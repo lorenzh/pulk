@@ -18,7 +18,9 @@
 
 ## Execution decisions
 
-None yet. Copy any new ones into `spec.md` § Execution decisions if made.
+- **Self-dependency is not a rule 4 edge** (agent, after approval). A domain `-core` workspace that declares its own `@pulk/<same>-core` package is rule 2 when `own core` is not `yes`, and is not a rule 4 edge. Rule 4 names a cycle of two or more distinct `-core` workspaces. Reason: plan coverage says auth-core declaring itself is rule 2, not rule 4; spec B4 would otherwise treat that `package.json` entry as a one-node cycle. Impact: AC-own-other. Checked by `role.test.ts` ("auth-core declaring itself is rule 2 and not rule 4").
+- **Cycle report shape** (agent, after approval). The rule 4 violation file is `<first>/package.json`, where `<first>` is the lexicographically smallest workspace on the cycle, and the message lists the cycle from that workspace back to itself. Reason: `Violation` requires a file, and the spec only says the violation names the cycle. Impact: AC4 message text.
+- **Not copied to `spec.md` in this task.** The packet says to copy new decisions there. This task's file surface and the dispatch both exclude docs outside the package, except this attempt record. `spec.md` is unchanged.
 
 # Context packet
 
@@ -99,9 +101,9 @@ None yet. Copy any new ones into `spec.md` § Execution decisions if made.
 
 ## Attempt
 
-| #   | Criteria met | Baseline held | Evidence |
-| --- | ------------ | ------------- | -------- |
-|     |              |               |          |
+| #   | Criteria met                        | Baseline held | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --- | ----------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | yes (implementer; Status left open) | yes           | Red first, before implementation: `bun test packages/check-boundaries` → 70 pass, 22 fail. New tests saw no role table (fixture index −1; missing table returned `[]`, not `BoundaryError`); `packages/auth-core` was rule 3; `apps/hub` → `@pulk/auth-api` was rule 2; the auth-core↔bots-core pair was rule 3, not rule 4. Green after: 92 pass, 0 fail (70 existing + 22 new); lines 99.72%, functions 100% (threshold 80%). `bun run typecheck` exit 0. `bun run check` exit 0. `bun run boundaries` exit 0: `boundaries: ok (2 workspaces, 38 files)` (37 at baseline; the extra file is `role.test.ts`). Effective model: Grok 4.7. |
 
 ## Verify
 
