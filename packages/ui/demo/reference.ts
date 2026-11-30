@@ -2,9 +2,13 @@ import { join } from "node:path";
 import { caseId, devices, themes } from "./matrix.ts";
 import { buttonReference } from "./reference/button.ts";
 import { checkboxReference } from "./reference/checkbox.ts";
+import { dialogReference } from "./reference/dialog.ts";
 import { fieldReference } from "./reference/field.ts";
+import { menuReference } from "./reference/menu.ts";
+import { segmentedControlReference } from "./reference/segmented-control.ts";
 import { selectReference } from "./reference/select.ts";
 import { switchReference } from "./reference/switch.ts";
+import { tabsReference } from "./reference/tabs.ts";
 
 /** The reference page: component name to its reference markup, each case by variant name. */
 export const reference: Record<string, Record<string, string>> = {
@@ -13,6 +17,10 @@ export const reference: Record<string, Record<string, string>> = {
 	select: selectReference,
 	checkbox: checkboxReference,
 	switch: switchReference,
+	tabs: tabsReference,
+	"segmented-control": segmentedControlReference,
+	menu: menuReference,
+	dialog: dialogReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

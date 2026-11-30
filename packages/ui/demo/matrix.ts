@@ -20,7 +20,15 @@ export function caseId(
  * focus or hide the rest of the page, so the catalog renders each of them alone, on the page
  * `?case=<id>`, and leaves them out of the full page. The reference page shows them with the rest.
  */
-export const overlays: ReadonlySet<string> = new Set(["select/open"]);
+export const overlays: ReadonlySet<string> = new Set([
+	"select/open",
+	"menu/account",
+	"menu/compact",
+	"menu/default",
+	"menu/language",
+	"dialog/default",
+	"dialog/list",
+]);
 
 /** The `data-case` ids of every overlay case, in each theme on each device. */
 export function overlayCaseIds(): string[] {

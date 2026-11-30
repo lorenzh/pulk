@@ -193,6 +193,22 @@ async function readFocus(page: Page): Promise<Sample[]> {
 	return samples;
 }
 
+// Runs in an overlay page. A modal overlay moves the focus into itself on open (the close
+// button of a dialog), and Chromium shows that focus as `:focus-visible` on a page without a
+// pointer event. The static reference shows no focus, and the focus ring is compared on the full
+// pages, so a marked part that draws its focus ring is blurred before the resting look is read.
+// A focused part without an outline (the highlighted row of an open list) keeps its focus.
+function blurFocusRing(): void {
+	const el = document.activeElement;
+	if (
+		el instanceof HTMLElement &&
+		el.matches("[data-part]:focus-visible") &&
+		getComputedStyle(el).outlineStyle !== "none"
+	) {
+		el.blur();
+	}
+}
+
 type Loaded = { page: Page; errors: string[] };
 
 async function open(browser: Browser, url: string): Promise<Loaded> {
@@ -281,6 +297,7 @@ async function main(): Promise<number> {
 		for (const id of overlayIds) {
 			const url = new URL(`/?case=${encodeURIComponent(id)}`, server.url).href;
 			const overlay = await open(browser, url);
+			await overlay.page.evaluate(blurFocusRing);
 			actual.push(...(await readParts(overlay.page)));
 			overlayErrors.push(...overlay.errors);
 			await overlay.page.close();

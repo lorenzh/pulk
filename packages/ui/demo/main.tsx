@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { type Case, catalog } from "./cases.ts";
 import {
@@ -91,5 +92,12 @@ function Catalog() {
 	);
 }
 
+// The first render is synchronous, so the module script returns only when every case is in the
+// page, before the load event: the drift check waits for the load event and then gives the page
+// a fixed 5 s for its first part, which a concurrent render of the full catalog in React's
+// development build no longer meets on a slow machine.
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<Catalog />);
+if (root) {
+	const app = createRoot(root);
+	flushSync(() => app.render(<Catalog />));
+}

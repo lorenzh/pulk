@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 import { buttonCases } from "./cases/button.tsx";
 import { checkboxCases } from "./cases/checkbox.tsx";
+import { dialogCases } from "./cases/dialog.tsx";
 import { fieldCases } from "./cases/field.tsx";
+import { menuCases } from "./cases/menu.tsx";
+import { segmentedControlCases } from "./cases/segmented-control.tsx";
 import { selectCases } from "./cases/select.tsx";
 import { switchCases } from "./cases/switch.tsx";
+import { tabsCases } from "./cases/tabs.tsx";
 
 /** What a case gets from its wrapper: the element that holds it, for the portal of an overlay. */
 export type CaseContext = { container: HTMLElement };
@@ -27,4 +31,8 @@ export const catalog: Record<string, Record<string, Case>> = {
 	select: selectCases,
 	checkbox: checkboxCases,
 	switch: switchCases,
+	tabs: tabsCases,
+	"segmented-control": segmentedControlCases,
+	menu: menuCases,
+	dialog: dialogCases,
 };
