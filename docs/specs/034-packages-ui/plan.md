@@ -1,0 +1,140 @@
+# Plan: packages/ui with the design-system components (first slice)
+
+**Spec:** [spec.md](spec.md)
+**Approved version:** commit `e2061085ac402873a0e1888910b00c6cdbc94ff1`, approved by Lorenz Hilpert on 2026-11-30 (log row "Specify approval")
+**Execution decisions considered:** None (the spec's Execution decisions section holds none)
+
+## In one minute
+
+- **Vorgehen:** Zuerst das Gerüst mit Werkzeugen und Tokens. Dann der Katalog mit dem Drift-Check, und der Button entsteht erst danach, damit sein Drift-Fall zuerst rot ist. Danach die Komponenten in drei Gruppen. Zuletzt die Dokumentation.
+- **Betroffen:** Neu ist `packages/ui`. Im Root ändern sich `package.json`, `tsconfig.json`, `bunfig.toml`, `biome.json`, `bun.lock` und `CLAUDE.md`. Dazu kommen `docs/tech-stack.md` und `docs/code-conventions.md`.
+- **Tasks:** Sechs. (1) Gerüst und Tokens. (2) Katalog, Drift-Check und Button. (3) Formularfelder. (4) Tabs, Segmente, Menü, Dialog. (5) Badge, Karte, Callout, Loader, EmptyState, Zustandszeichen, Avatar. (6) Dokumentation.
+- **Drift-Check:** Zwei Seiten mit denselben `data-case`-Ids: der Katalog mit den React-Komponenten und eine Referenzseite mit `bundle.css`. Verglichen werden berechnete Styles je markiertem Teil (`data-part`).
+- **Risiken:** Radix-Teile (Dialog, Menü, Select) verhalten sich in happy-dom anders als im Browser und rendern in ein Portal. Deshalb prüft die Tastatur ein Unit-Test, die Optik der Drift-Check, und jede Überlagerung hat einen eigenen Portal-Container im Katalogfall. Das zweite Risiko ist der Bun-Dev-Server für den Katalog; Task 2 beweist ihn früh.
+- **Kosten:** Alle Tasks mittel, die Dokumentation niedrig. Fable ist bis 1. Dezember gesperrt, deshalb läuft die Tiefenprüfung auf Opus mit vermerkter Einschränkung.
+
+## Approach
+
+Build order: the toolchain and the token stylesheet first (Task 01, no component), then the catalog and the drift check (Task 02), where `Button` is the first component and is built only after its drift case exists and fails, so tooling, test setup, `cn`, variants and the doc comment are proven once and AC11's failing-first evidence is real; then the remaining components in three groups that each add their cases to the catalog and pass the drift check. The documentation task runs last (rule 12).
+
+Chosen patterns:
+
+- **Layout of `packages/ui`:** `src/components/<name>.tsx` with `<name>.test.tsx` next to it, `src/lib/cn.ts` (clsx-free: `tailwind-merge` plus a small join helper), `src/styles.css` (Tailwind v4 `@import "tailwindcss"` plus the token block of `docs/design-system.md` as `@theme inline` and `:root` / `[data-theme="dark"]` variables), `src/index.ts` (named exports only), `demo/` (catalog and reference pages), `drift/` (comparison, runner). File names are kebab-case (Biome `useFilenamingConvention`); one component per file; no default exports.
+- **Variants:** typed maps `Record<Variant, string>` per component, merged with `twMerge`; no `class-variance-authority`, no `clsx` (docs/tech-stack.md, ADR 0007).
+- **Text:** required props or `children`; a missing text does not typecheck (AC4). A unit test per component checks the accessible name comes from the prop.
+- **Test setup:** `packages/ui/test-setup.ts` registers happy-dom through `@happy-dom/global-registrator`; the root `bunfig.toml` `[test]` gets `preload = ["./packages/ui/test-setup.ts"]` (the file lives in `packages/ui` because the isolated linker makes the dependency unreachable from the repository root, and Biome's `noUndeclaredDependencies` would flag a root file). `test-setup.ts` is in the coverage ignore list. The `design-export` tests must pass unchanged before and after (an explicit criterion of Task 01). Tests use `@testing-library/react` and `user-event` and plain `expect` on the DOM; `@testing-library/jest-dom` is not in the approved dependency list. The root `tsconfig.json` gains `"lib": ["esnext", "dom", "dom.iterable"]` and `"jsx": "react-jsx"` if it is missing.
+- **Catalog:** `demo/index.html` loads `demo/main.tsx`, which renders `cases` (a typed list: id, component, props, `theme` × `device` matrix). Each case renders inside `<div class="..." data-theme data-device data-case="<component>/<variant>/<theme>/<device>">`. `bun run demo` in `packages/ui` runs `bun ./demo/index.html` next to `tailwindcss -i src/styles.css -o demo/styles.out.css --watch`; `styles.css` declares `@source` for `src` and `demo`. `demo/index.html` has `lang="en"` and passes `biome check`. `demo/styles.out.css` and `demo/reference.html` are generated and listed in `.gitignore`. Overlay cases (`Dialog`, `Menu`, `Select`) take an optional `container` prop for their Radix portal; the catalog passes the case wrapper so that `data-theme` and `data-device` reach the content, and overlay cases open one at a time through `demo/index.html?case=<id>` (modal focus handling and `aria-hidden` do not collide). No React Compiler.
+- **Reference page:** `demo/reference.html` is static HTML generated by `demo/reference.ts` from per-case reference markup (`demo/reference/<component>.ts`), taken from the examples of `docs/design-system.md`, with `docs/design/tokens.css` and `docs/design/bundle.css` linked. Both pages carry the same `data-case` ids and mark comparable elements with `data-part="<name>"`.
+- **Drift check:** `drift/compare.ts` is a pure function (two lists of `{case, part, styles}` to a list of differences); `drift/run.ts` starts the catalog with `Bun.serve`, drives `playwright-core` Chromium (same launch as `packages/design-export/src/sandbox.ts`), collects `getComputedStyle` of a fixed property list per `data-part`, compares, prints `case · part · property · expected · actual` and exits non-zero on a difference, then runs the self-test (injects one known deviation, requires exactly that difference) and the console-error check. The runner first builds the CSS once (`tailwindcss -i src/styles.css -o demo/styles.out.css`), then serves the pages. To read the focus ring it presses Tab on both pages and reads the styles of the focused part (`:focus-visible`). `styles.css` carries a base layer equal to `bundle.css` lines 4–14 (box sizing, `body` font 14/20 with antialiasing, global focus ring) and custom variants for `data-theme` and `data-device`, so the device rules of `bundle.css` (such as `[data-device="tablet"] .hx-input`) have matching selectors. The root script `drift` runs `bun run --cwd packages/ui drift`.
+- **Coverage:** `bunfig.toml` `coveragePathIgnorePatterns` gains `packages/ui/demo/**`, `packages/ui/test-setup.ts` and `packages/ui/drift/run.ts` (browser driver and development page, proven by the drift run itself, as `design-export` does for `cli.ts` and `sandbox.ts`); components, `cn`, token test and `compare.ts` stay measured.
+- **Dependencies:** exactly the pins of the spec's dependency table; `playwright-core` 1.63.0 is declared with the same pin as `design-export`.
+
+## Surface touched
+
+| Component / file                                              | What changes                                                         | Existing tests covering it             |
+| ------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------- |
+| `packages/ui/**` (new)                                        | Workspace, components, catalog, drift check, README                  | None (new)                             |
+| `package.json` (root)                                         | Script `drift`; dev tooling stays pinned                             | none                                   |
+| `bun.lock`                                                    | New dependencies                                                     | `bun install --frozen-lockfile` in CI  |
+| `tsconfig.json`                                               | `lib` gains `dom`, `dom.iterable`; `jsx`                             | `bun run typecheck`                    |
+| `bunfig.toml`                                                 | Test preload; three coverage ignore patterns                         | `bun test`                             |
+| `packages/ui/test-setup.ts` (new)                             | Registers happy-dom                                                  | components' tests                      |
+| `.gitignore`                                                  | `packages/ui/demo/styles.out.css`, `packages/ui/demo/reference.html` | `bun run check` after a drift run      |
+| `packages/design-export/src/sandbox.ts`                       | One comment: it says tsconfig has no DOM lib, which Task 01 changes  | design-export tests                    |
+| `biome.json`                                                  | `css.parser.tailwindDirectives`; `files.includes` unchanged          | `bun run check`                        |
+| `docs/tech-stack.md`, `docs/code-conventions.md`, `CLAUDE.md` | Task 06 only                                                         | `bun run check`                        |
+| `packages/design-export/**`                                   | Unchanged; its tests must still pass                                 | `packages/design-export/src/*.test.ts` |
+
+## Coverage
+
+| Contract behavior or execution decision                              | Task · criterion that settles it                                                               |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| AC1 workspace, public entry, README, boundaries                      | 01 · workspace, entry and boundary criteria; 06 · README                                       |
+| AC2 component list and `hx-` doc comments                            | 02 (Button), 03, 04, 05 · one criterion per group                                              |
+| AC3 typed variants, `className` merged                               | 01 · `cn`; 02 · Button; 03, 04, 05                                                             |
+| AC4 no visible text, required props                                  | 02 · Button; 03, 04, 05                                                                        |
+| AC5 keyboard and accessible names                                    | 03, 04 · behaviour tests; focus ring in 02 and later via drift                                 |
+| AC6 bot states, avatar scope, `loading`                              | 05 · StateMark and BotAvatar criteria                                                          |
+| AC7 theme and device (G1)                                            | 02 · device and theme matrix; 03, 04, 05 · per-case drift                                      |
+| AC8 tokens and stylesheet export                                     | 01 · token test and `@pulk/ui/styles.css`                                                      |
+| AC9 catalog                                                          | 02 · catalog criterion; 03, 04, 05 add cases                                                   |
+| AC10 drift check including self-test                                 | 02 · runner, comparison unit test, self-test                                                   |
+| AC11 gates incl. failing-first evidence                              | 01–06 · each task's verification commands (table below); Button's drift case fails first in 02 |
+| AC12 tooling (tailwindDirectives, tsconfig, preload, pins, Chromium) | 01                                                                                             |
+| Constitution K12 (applied at approval)                               | Already applied in the approval commit                                                         |
+| Follow-up issues (Out of scope)                                      | Delivery (not a task)                                                                          |
+| Proposals to documents                                               | 06                                                                                             |
+
+**Unmatched rows:** None.
+
+## Execution routing
+
+| Task | Complexity | Why                                                                                           | Implement                    | Verify and task review       |
+| ---- | ---------- | --------------------------------------------------------------------------------------------- | ---------------------------- | ---------------------------- |
+| 01   | medium     | New workspace, introduces the toolchain and the token stylesheet; spans root config files     | standard: Opus 5.5 (`opus`)  | standard: Opus 5.5 (`opus`)  |
+| 02   | medium     | Introduces the catalog, the drift comparison and the first component, `Button`; a browser run | standard: Opus 5.5 (`opus`)  | standard: Opus 5.5 (`opus`)  |
+| 03   | medium     | Six components over the established pattern, Radix Select and Checkbox                        | standard: Opus 5.5 (`opus`)  | standard: Opus 5.5 (`opus`)  |
+| 04   | medium     | Four components with overlay and focus behaviour                                              | standard: Opus 5.5 (`opus`)  | standard: Opus 5.5 (`opus`)  |
+| 05   | medium     | Seven components incl. the avatar figure and the seven states                                 | standard: Opus 5.5 (`opus`)  | standard: Opus 5.5 (`opus`)  |
+| 06   | low        | Documentation of what was built, bounded existing pattern                                     | quick: Sonnet 5.5 (`sonnet`) | quick: Sonnet 5.5 (`sonnet`) |
+
+No task is rated high, so rule 16 competitions do not apply.
+
+**Verification commands per task** (the verifier runs the rows that apply; deferred rows run at branch head):
+
+| Task       | Commands                                                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 01         | `bun install --frozen-lockfile`, `bun run typecheck`, `bun test` (all, incl. `design-export`), `bun run check`, `bun run boundaries`; token test `bun test packages/ui` |
+| 02         | the rows of 01, plus `bun run drift` (Button cases red before `Button` exists, green after; self-test passes), `bun test packages/ui/drift`                             |
+| 03, 04, 05 | the rows of 01, plus `bun run drift` over the added cases and the behaviour tests of the group                                                                          |
+| 06         | `bun run check`; link and frontmatter check of the changed docs; branch head: all of the above, `bun audit`, `bun run drift`                                            |
+
+**Branch review:** two or more tasks: comprehension Sonnet 5.5 (`sonnet`, quick) · correctness requested Fable 5.2 (`fable`, deep, change rated high); Fable is blocked by its usage limit until 2026-12-01 06:00 Europe/Berlin, so the allowed fallback applies: Opus 5.5 (`opus`) with the limitation recorded.
+**Allowed fallback:** Sonnet → Opus; Opus → Fable; Fable → Opus with the limitation recorded (Constitution section 7). Because Fable is unavailable now, "Opus → Fable" is not usable in this run; if Opus fails its recovery limit, terminal failure applies.
+
+## Plan review
+
+**Reviewer:** (agent `a9bfb3f65fd8667cc`) requested Fable 5.2 (`fable`, deep tier); unavailable, usage limit until 2026-12-01 06:00 Europe/Berlin (observed in this session at the spec challenge). Fallback: Opus 5.5 (`opus`), fresh context, effective model reported by the Agent tool.
+**Independent context:** a fresh worker that receives the approved spec, the plan and the repository, but not the planner's reasoning. Limitation: all permitted workers are Anthropic models; the deep tier ran on the standard tier.
+
+| Question                                  | Finding                                                                                         | Resolution                                                                                                                    |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Does the approach deliver every behavior? | Mostly: overlays under AC7 and AC10 and Button's failing-first proof (AC11) were open           | Portal container and one-case-at-a-time overlay pages added; Button moved behind the drift check (Task 02)                    |
+| Are callers and consumers covered?        | Partly: root `test-setup.ts` unreachable under the isolated linker; generated files not ignored | `test-setup.ts` moved to `packages/ui` and excluded from coverage; `.gitignore` entries and `lang` on `demo/index.html` added |
+| Can commands settle the decomposition?    | No per-task commands                                                                            | Table of verification commands per task added; CSS build step in the runner; base layer and custom variants named             |
+| Are the risks covered?                    | Three missing: portals, base styles, focus ring                                                 | Three risk rows added, plus generated files                                                                                   |
+| Does a simpler existing solution suffice? | No                                                                                              | Disposition: the Tailwind CLI plus Bun's HTML server stays                                                                    |
+
+Further corrections taken: stale comment in `sandbox.ts` (Task 01), plain `expect` without jest-dom, explicit before/after `design-export` test run, focus ring through Tab.
+
+One independent review round. The planner records its corrections and dispositions.
+
+## Risks
+
+| Risk                                                                                                                     | Covered by                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Bun's dev server or bundler cannot serve the catalog with Tailwind output and Radix                                      | Task 02 proves `bun ./demo/index.html` and the drift run with `Button` before any further component; if it fails, Task 02 records the fallback to `Bun.build` of the catalog as an execution decision                  |
+| happy-dom differs from the browser for focus traps, portals and menus                                                    | Behaviour tests use user-visible roles and keys; layout and focus-ring proof is the drift run; a failing happy-dom behaviour that real Chromium passes is moved to the drift script as a documented execution decision |
+| Reference markup per case is missing in `docs/design-system.md`                                                          | Each task records the markup it used in `demo/reference/<component>.ts` (AC10)                                                                                                                                         |
+| Computed-style comparison is noisy (sub-pixel, inherited fonts)                                                          | The property list is fixed, lengths compare with a 0.5 px tolerance, colours as resolved `rgb()`/`oklch()` strings; the tolerance is part of `compare.ts` and its unit test                                            |
+| Root config changes (tsconfig `lib`, test preload) break `design-export`                                                 | Task 01 runs the existing tests and the typecheck before and after; happy-dom globals (`fetch`, `URL`) must not change the `design-export` tests                                                                       |
+| Radix portals leave the `data-case` wrapper (no theme or device, no case match) and several modal overlays collide       | `container` prop per overlay; overlay cases load one at a time (`?case=<id>`)                                                                                                                                          |
+| The two pages have different base styles (box sizing, body font, focus ring, Tailwind preflight versus browser defaults) | Base layer in `styles.css` equal to `bundle.css` lines 4–14; preflight differences are named per case and either aligned or excluded in the property list with a reason                                                |
+| Generated files break `bun run check` after a drift run                                                                  | `.gitignore` entries; `demo/index.html` committed with `lang`                                                                                                                                                          |
+| Focus ring cannot be compared without keyboard focus                                                                     | The runner presses Tab on both pages and reads the focused part                                                                                                                                                        |
+| Coverage threshold fails on new files                                                                                    | Task criteria require tests per component; `demo/**` and `run.ts` are excluded with the reason in the task record                                                                                                      |
+| Fable unavailable                                                                                                        | Fallbacks of the execution agreement; limitation recorded in each worker record                                                                                                                                        |
+
+## Technical completion
+
+**Status:** done
+**Owner:** main session (planner)
+**Checked version:** this file at the commit that records the log row "Plan"
+**Review disposition:** 13 corrections (4 blocking), all taken; one review round, no recheck
+**Next:** Preparation (no human Plan approval is required)
+
+This technical completion marker does not supply human approval.
+
+## Human Plan approval
+
+**Requirement:** Not required (Constitution section 6, "Human Plan approval").
