@@ -88,6 +88,8 @@ function CloseIcon() {
  * rest of the page is hidden from assistive technology, Escape or the close button closes it
  * and the focus returns to the element that opened it. The title names the dialog, the
  * description describes it; the close button is a ghost icon button named by `closeLabel`.
+ * Not included in this slice: the header without a close button (`hx-dialog-header` alone) and
+ * the layer inside the app shell (`hx-shell-layer`); the dialog always lies on `hx-overlay`.
  */
 export function Dialog({
 	trigger,

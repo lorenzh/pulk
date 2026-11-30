@@ -180,12 +180,17 @@ function Entry({ entry, variant }: { entry: MenuEntry; variant: MenuVariant }) {
 /**
  * A floating menu that opens from its trigger: the account menu, the pickers of the composer,
  * the language menu. Implements `hx-popover`, `hx-menu` with `hx-menu--account` and
- * `hx-menu--compact`, and its parts `hx-menu-header`, `hx-menu-sep`, `hx-menu-group`,
- * `hx-menu-check`, rows as `hx-sidebar-item` (or `hx-menu-item` for `language`) and group labels
- * as `hx-sidebar-label` of `docs/design/bundle.css` on Radix Dropdown Menu; section Menu of
- * `docs/design-system.md`. Enter, Space or ArrowDown on the trigger opens it; the arrows move,
- * a letter jumps to the next row that starts with it, Enter chooses, Escape closes and returns
- * the focus to the trigger.
+ * `hx-menu--compact`, and its parts `hx-menu-header` (`hx-menu-name`, `hx-menu-meta`),
+ * `hx-menu-sep`, `hx-menu-group`, `hx-menu-check`, rows as `hx-sidebar-item` (or `hx-menu-item`
+ * for `language`) and group labels as `hx-sidebar-label` of `docs/design/bundle.css` on Radix
+ * Dropdown Menu; section Menu of `docs/design-system.md`. Enter, Space or ArrowDown on the
+ * trigger opens it; the arrows move, a letter jumps to the next row that starts with it, Enter
+ * chooses, Escape closes and returns the focus to the trigger. Not included in this slice: the
+ * field with a control (`hx-menu-field` with `hx-menu-label`, the theme of the account menu), the
+ * foot with a full-width button (`hx-menu-foot`), the listbox with a selected option
+ * (`hx-sidebar-item[aria-selected]`), the shortcut keys of a row (`hx-keys`) and the language
+ * menu's context rules in `hx-auth-tools`; `hx-menu--list` (commands after `/`) and
+ * `hx-menu--mention` (bots after `@`) belong to the Composer.
  */
 export function Menu({
 	trigger,

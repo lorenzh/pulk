@@ -17,10 +17,17 @@ export type BotState =
 /** What a mark shows: a bot state, or the display state `loading` while the state is unknown. */
 export type MarkState = BotState | "loading";
 
-// The movement of the marks and the loader, which Tailwind classes cannot declare: the registered
-// custom properties of `hx-mark` (so that they animate and transition) and the keyframes
-// `hx-mark-phase` and `hx-loader` of docs/design/bundle.css, under names of this package. React
-// hoists the element into the head once (`href`, `precedence`), however many marks render.
+// The movement of the marks and the loader, which Tailwind classes cannot declare. A Tailwind
+// class only sets properties on the element it is on; `@property` and `@keyframes` are rules of
+// the stylesheet itself, not properties of an element, so no utility (arbitrary or not) can
+// produce them. They are copied here from docs/design/bundle.css under names of this package:
+// the registered custom properties `--hx-ph`, `--hx-ph2`, `--sway`, `--breath`, `--sz` as
+// `--mark-…` (registered, so that they animate and transition instead of jumping), and the
+// keyframes `hx-mark-phase` and `hx-loader` as `pulk-mark-phase` and `pulk-loader`. A change of
+// those rules in bundle.css is copied here; the drift check compares the resulting shapes and the
+// timing of the animations, not the keyframes themselves. The `<style>` element has `href` and
+// `precedence`, so React 19 hoists it into the document head and renders it once, however many
+// marks and loaders render, also where no stylesheet of the app is loaded.
 const motionCss = `@property --mark-ph { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --mark-ph2 { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --mark-sway { syntax: "<length>"; inherits: false; initial-value: 0px; }
@@ -60,7 +67,13 @@ const phase =
 
 // One shape per state (docs/design-system.md, Bot states), never colour alone; with
 // prefers-reduced-motion the moving shapes (thinking, working, loading) stand still as in
-// bundle.css. The open arc sets its four border colours at once: a border shorthand and a
+// bundle.css. Each string mirrors the bundle.css rules of its state: the colour `--m` of
+// `.hx-mark[data-state="<state>"]`, its `::before` (`--sz`, radius, `rotate`, `--sway`,
+// `--breath`, the offline ring), the shared `.hx-mark::before` rules (fill, border, animation; the
+// `phase` string) and the rules of the state in `@media (prefers-reduced-motion: reduce)` as
+// `motion-reduce:` variants; `loading` mirrors `.hx-mark[data-state="loading"]` and the
+// `hx-loader` rules. Keep a string in step by comparing it with those rules, then run
+// `bun run drift`. The open arc sets its four border colours at once: a border shorthand and a
 // separate right colour, both important, would depend on their order in the stylesheet.
 const shapes: Record<MarkState, string> = {
 	idle: `${phase} [--m:var(--state-idle)] before:rounded-[50%] before:[rotate:0deg] before:[--mark-sz:1]`,

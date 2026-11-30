@@ -47,7 +47,8 @@ const tabs: Record<TabsVariant, string> = {
  * of `docs/design/bundle.css` on Radix Tabs; section Tabs of `docs/design-system.md`. The list
  * is one tab stop; the arrow keys move between the tabs and select them, Home and End jump to
  * the first and the last tab. `aria-selected` announces the selected tab, which names its panel.
- * Without `value` or `defaultValue` the first tab is selected.
+ * Without `value` or `defaultValue` the first tab is selected. Not included in this slice: the
+ * filters under "Needs you" (`hx-need-tabs`, section NeedCard).
  */
 export function Tabs({
 	items,

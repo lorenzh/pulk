@@ -61,7 +61,8 @@ const box =
  * A choice that applies with "Save": a consent or one of several choices. Implements
  * `hx-check`, `hx-checkbox` and `hx-check-row` of `docs/design/bundle.css` on Radix Checkbox;
  * section Checkbox of `docs/design-system.md`. Space toggles it; `aria-checked` announces the
- * state. A row stands in a bordered list.
+ * state. A row stands in a bordered list. Not included in this slice: that list (`hx-items`)
+ * and the base of its rows (`hx-item`), which belong to ItemList.
  */
 export function Checkbox({
 	variant = "plain",

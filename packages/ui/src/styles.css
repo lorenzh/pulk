@@ -17,7 +17,9 @@
 	&:where([data-device="mobile"], [data-device="mobile"] *)
 );
 
-/* Tokens: copied from docs/design/tokens.css (generated from tokens.json). */
+/* Tokens: every token of docs/design/tokens.json with its value per theme, copied from
+   docs/design/tokens.css, which is generated from tokens.json; tokens.json wins
+   (src/styles.test.ts checks it). */
 :root,
 [data-theme="light"] {
 	--background: oklch(1 0 0);

@@ -11,8 +11,9 @@ import {
 
 // The drift check: renders the catalog (React components, demo/index.html) and the reference page
 // (markup with docs/design/bundle.css, demo/reference.html) in Chromium and compares the computed
-// styles of every marked part (data-part) per case (data-case). Then it proves its own failing
-// direction: it injects one known deviation and requires exactly that difference.
+// styles of every marked part (data-part) per case (data-case), of its `::before` and `::after`,
+// and of the focused part. Then it proves its own failing direction: it injects one known
+// deviation and requires exactly that difference.
 
 const pkg = join(import.meta.dir, "..");
 
@@ -62,8 +63,9 @@ const properties = [
 	"margin-bottom",
 	"margin-left",
 	"transform",
-	// Task 05: the mark of an avatar sits at its bottom right; the figure and its eyes, the
-	// offline look and the initial of an avatar.
+	// Placement and look of positioned parts: the mark of an avatar sits at its bottom right,
+	// the figure and its eyes are placed, turned and scaled, the offline avatar is filtered, and
+	// the initial of an avatar is upper case.
 	"position",
 	"top",
 	"right",
@@ -76,24 +78,37 @@ const properties = [
 	"filter",
 	"object-fit",
 	"text-transform",
+	// The motion of a part, as declared. The animations are frozen before the read (see
+	// freezeAnimations), which does not change these declared values, so the read does not
+	// depend on timing. The keyframe name is not read: the catalog's keyframes have names of this
+	// package (`pulk-…`), the reference's those of bundle.css (`hx-…`).
+	"animation-duration",
+	"animation-timing-function",
+	"animation-iteration-count",
+	"animation-direction",
 ];
 
 /**
- * Read for the `::before` of every part, as `<part>::before`: the invisible hit areas of G1
- * (docs/design-system.md, Touch sizes) are a `::before`. Without one, `content` is `none`.
+ * Read for the `::before` and the `::after` of every part, as `<part>::before` and
+ * `<part>::after`. A pseudo-element whose `content` is `none` is not drawn and gives no sample, so
+ * one drawn on one side only is reported as a missing part. The value of `content` is not
+ * compared: every pseudo-element of bundle.css that a component draws has `content: ""`, and a
+ * catalog element that stands in for a pseudo-element (see `standInSelector`) has none.
  */
-const beforeProperties = [
-	"content",
+const pseudoProperties = [
+	"display",
 	"position",
 	"top",
 	"left",
 	"width",
 	"height",
 	"transform",
-	// Task 05: the shape of a state mark and of the loader is their `::before` (colour, corners,
-	// ring of `offline`, turn of `waiting` and `blocked`, size factor). Its border style is not
-	// read: Tailwind's preflight gives every `::before` `border: 0 solid`, bundle.css leaves it
-	// `none`, and a zero width draws nothing either way.
+	// The shape of a state mark and of the loader is their `::before` (colour, corners, ring of
+	// `offline`, turn of `waiting` and `blocked`, size factor); the knob of a switch and the check
+	// mark of a checkbox are an `::after` (colour, size, position, the two drawn sides of the
+	// check mark). Border styles are not read: Tailwind's preflight gives every pseudo-element
+	// `border: 0 solid`, bundle.css leaves it `none`, and a zero width draws nothing either way;
+	// the widths and colours show every drawn side.
 	"box-sizing",
 	"background-color",
 	"background-image",
@@ -101,9 +116,17 @@ const beforeProperties = [
 	"border-top-width",
 	"border-top-color",
 	"border-right-color",
+	"border-bottom-width",
+	"border-bottom-color",
+	"border-left-width",
+	"border-left-color",
 	"rotate",
 	"scale",
 	"translate",
+	"animation-duration",
+	"animation-timing-function",
+	"animation-iteration-count",
+	"animation-direction",
 ];
 
 /** Read for the part that has keyboard focus (`:focus-visible` after Tab). */
@@ -163,38 +186,65 @@ type Input = {
 	pseudo?: string;
 };
 
-// Runs in the page: computed styles of every element that matches the selector.
+// Runs in the page: computed styles of every element that matches the selector, or of its
+// pseudo-element, which gives no sample when it is not drawn (`content: none`).
 function readStyles(input: Input): Sample[] {
-	return [...document.querySelectorAll<HTMLElement>(input.selector)].map(
+	return [...document.querySelectorAll<HTMLElement>(input.selector)].flatMap(
 		(el) => {
 			const style = getComputedStyle(el, input.pseudo);
-			return {
-				case:
-					el.closest<HTMLElement>("[data-case]")?.dataset.case ?? "(no case)",
-				part: `${el.dataset.part ?? "(no part)"}${input.suffix}`,
-				styles: Object.fromEntries(
-					input.properties.map((p) => [p, style.getPropertyValue(p)]),
-				),
-			};
+			if (input.pseudo && style.getPropertyValue("content") === "none") {
+				return [];
+			}
+			return [
+				{
+					case:
+						el.closest<HTMLElement>("[data-case]")?.dataset.case ?? "(no case)",
+					part: `${el.dataset.part ?? "(no part)"}${input.suffix}`,
+					styles: Object.fromEntries(
+						input.properties.map((p) => [p, style.getPropertyValue(p)]),
+					),
+				},
+			];
 		},
 	);
 }
 
 const partSelector = "[data-case] [data-part]";
 
+/**
+ * A catalog element whose part name ends in `::before` or `::after`, such as `switch::after`,
+ * stands in for that pseudo-element of the reference: bundle.css draws the knob of a switch as
+ * `.hx-switch::after`, Radix Switch as a child element (`Switch.Thumb`). It is read with the
+ * properties of a pseudo-element and compared with `<part>::after` of the reference.
+ */
+const standInSelector =
+	'[data-case] [data-part$="::before"], [data-case] [data-part$="::after"]';
+
+const ownSelector = `[data-case] [data-part]:not([data-part$="::before"]):not([data-part$="::after"])`;
+
 async function readParts(page: Page): Promise<Sample[]> {
 	const own = await page.evaluate(readStyles, {
-		selector: partSelector,
+		selector: ownSelector,
 		properties,
 		suffix: "",
 	});
-	const before = await page.evaluate(readStyles, {
-		selector: partSelector,
-		properties: beforeProperties,
-		suffix: "::before",
-		pseudo: "::before",
+	const pseudo = [];
+	for (const name of ["::before", "::after"]) {
+		pseudo.push(
+			...(await page.evaluate(readStyles, {
+				selector: ownSelector,
+				properties: pseudoProperties,
+				suffix: name,
+				pseudo: name,
+			})),
+		);
+	}
+	const standIns = await page.evaluate(readStyles, {
+		selector: standInSelector,
+		properties: pseudoProperties,
+		suffix: "",
 	});
-	return [...own, ...before];
+	return [...own, ...pseudo, ...standIns];
 }
 
 // Presses Tab until focus leaves the cases or comes back, and reads the focused part each time.
@@ -217,6 +267,59 @@ async function readFocus(page: Page): Promise<Sample[]> {
 		if (seen.has(key)) break;
 		seen.add(key);
 		samples.push(focused);
+	}
+	return samples;
+}
+
+// The rows of an open menu are no tab stops (Radix gives them `tabindex="-1"`, the reference
+// copies that), so the focus sweep never reaches them. In every menu case one row is focused
+// from the keyboard on both pages and its focus ring read: the first row, which ArrowDown
+// focuses in the open Radix menu. The static reference menu has no key handling; there the row
+// is focused by script after the keyboard sweep, which Chromium shows as `:focus-visible` as
+// well. A row that does not show `:focus-visible` is an error, so the read cannot pass empty.
+const menuRow = '[role=menu] [role^="menuitem"]';
+
+const isMenuCase = (id: string) => id.startsWith("menu/");
+
+async function readFocused(
+	page: Page,
+	id: string,
+	errors: string[],
+): Promise<Sample[]> {
+	const samples = (
+		await page.evaluate(readStyles, {
+			selector: `${partSelector}:focus-visible`,
+			properties: focusProperties,
+			suffix: ":focus",
+		})
+	).filter((s) => s.case === id);
+	if (samples.length === 0) {
+		errors.push(`${id}: no marked menu row has keyboard focus`);
+	}
+	return samples;
+}
+
+// Catalog: the open menu of an overlay page takes the focus and ArrowDown moves it to the first row.
+async function focusCatalogMenuRow(
+	page: Page,
+	id: string,
+	errors: string[],
+): Promise<Sample[]> {
+	await page.focus(`[data-case="${id}"] [role=menu]`);
+	await page.keyboard.press("ArrowDown");
+	return readFocused(page, id, errors);
+}
+
+// Reference: the first row of each menu case is focused in turn, after the focus sweep.
+async function focusReferenceMenuRows(
+	page: Page,
+	ids: string[],
+	errors: string[],
+): Promise<Sample[]> {
+	const samples: Sample[] = [];
+	for (const id of ids) {
+		await page.focus(`[data-case="${id}"] ${menuRow}`);
+		samples.push(...(await readFocused(page, id, errors)));
 	}
 	return samples;
 }
@@ -354,11 +457,17 @@ async function main(): Promise<number> {
 		// Overlay cases are left out of the full catalog page; each is read from its own page.
 		const overlayIds = overlayCaseIds();
 		const overlayErrors: string[] = [];
+		const actualMenuFocus: Sample[] = [];
 		for (const id of overlayIds) {
 			const url = new URL(`/?case=${encodeURIComponent(id)}`, server.url).href;
 			const overlay = await open(browser, url);
 			await overlay.page.evaluate(blurFocusRing);
 			actual.push(...(await readParts(overlay.page)));
+			if (isMenuCase(id)) {
+				actualMenuFocus.push(
+					...(await focusCatalogMenuRow(overlay.page, id, overlay.errors)),
+				);
+			}
 			overlayErrors.push(...overlay.errors);
 			await overlay.page.close();
 		}
@@ -373,14 +482,19 @@ async function main(): Promise<number> {
 			(s) => !isOverlay(s),
 		);
 		const actualFocus = await readFocus(catalog.page);
+		const expectedMenuFocus = await focusReferenceMenuRows(
+			reference.page,
+			overlayIds.filter(isMenuCase),
+			reference.errors,
+		);
 		const differences = compare(
-			[...expected, ...expectedReduced, ...expectedFocus],
-			[...actual, ...actualReduced, ...actualFocus],
+			[...expected, ...expectedReduced, ...expectedFocus, ...expectedMenuFocus],
+			[...actual, ...actualReduced, ...actualFocus, ...actualMenuFocus],
 		);
 		const errors = [...reference.errors, ...catalog.errors, ...overlayErrors];
 		const cases = new Set(expected.map((s) => s.case)).size;
 		console.log(
-			`drift: ${cases} cases, ${expected.length} parts, ${expectedReduced.length} parts with reduced motion, ${expectedFocus.length} focused parts; ${differences.length} differences, ${errors.length} errors`,
+			`drift: ${cases} cases, ${expected.length} parts, ${expectedReduced.length} parts with reduced motion, ${expectedFocus.length} focused parts, ${expectedMenuFocus.length} focused menu rows; ${differences.length} differences, ${errors.length} errors`,
 		);
 		if (differences.length > 0 || errors.length > 0) {
 			report(differences, errors);

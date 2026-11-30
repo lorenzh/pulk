@@ -37,14 +37,18 @@ const touch =
 	"tablet:[transform:scale(1.3)] tablet:mr-1 tablet:before:content-[''] tablet:before:absolute tablet:before:top-1/2 tablet:before:left-1/2 tablet:before:w-[max(100%,34px)] tablet:before:h-[max(100%,34px)] tablet:before:[transform:translate(-50%,-50%)] mobile:[transform:scale(1.3)] mobile:mr-1 mobile:before:content-[''] mobile:before:absolute mobile:before:top-1/2 mobile:before:left-1/2 mobile:before:w-[max(100%,34px)] mobile:before:h-[max(100%,34px)] mobile:before:[transform:translate(-50%,-50%)]";
 
 // .hx-switch::after: the knob, in `background`, on in `primary-foreground` and 12px to the right.
+// The drift check compares the knob with that `::after`, so its radius (`50%`) and its move
+// (`transform`, not the separate `translate` property of the translate-x-* utility) are
+// declared as in bundle.css.
 const thumb =
-	"pointer-events-none absolute top-px left-px size-[14px] rounded-full bg-background transition-transform duration-[120ms] motion-reduce:transition-none data-[state=checked]:translate-x-[12px] data-[state=checked]:bg-primary-foreground";
+	"pointer-events-none absolute top-px left-px size-[14px] rounded-[50%] bg-background transition-transform duration-[120ms] motion-reduce:transition-none data-[state=checked]:[transform:translateX(12px)] data-[state=checked]:bg-primary-foreground";
 
 /**
  * Turns a right or a setting on or off at once, in a row with its label. Implements
  * `hx-switch`, `hx-switch-row` and `hx-switch-state` of `docs/design/bundle.css` on Radix
  * Switch; section Switch of `docs/design-system.md`. Space or Enter toggles it; `aria-checked`
- * announces the state, the position of the knob shows it.
+ * announces the state, the position of the knob shows it. Not included in this slice: the note
+ * of a settings page that a switch applies at once (`hx-settings-now`, section Settings).
  */
 export function Switch({
 	label,

@@ -69,6 +69,7 @@ const iconSizes: Record<ButtonSize, string> = {
  * `--ghost`, `--destructive`), sizes (`hx-btn--sm`, `--lg`) and the icon form (`hx-btn--icon`)
  * of `docs/design/bundle.css`; section Button of `docs/design-system.md`. On tablet and mobile
  * (`data-device` on an ancestor) every button is 44px high and an icon button 44px wide (G1).
+ * Not included in this slice: the busy form (`hx-btn--busy` with `hx-loader` before the text).
  */
 export function Button({
 	variant = "default",

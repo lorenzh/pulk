@@ -5,7 +5,9 @@ import { compile } from "tailwindcss";
 
 const srcDir = import.meta.dir;
 const stylesPath = resolve(srcDir, "styles.css");
-const tokensPath = resolve(srcDir, "../../../docs/design/tokens.css");
+// The design tokens. `docs/design/tokens.css` is generated from `tokens.json`; where the two
+// differ, `tokens.json` wins, so the tokens are read from it.
+const tokensPath = resolve(srcDir, "../../../docs/design/tokens.json");
 
 type Theme = "light" | "dark";
 type Block = { selector: string; body: string };
@@ -63,6 +65,46 @@ function variablesByTheme(css: string): Record<Theme, Map<string, string>> {
 	return result;
 }
 
+type TokenValue = string | Record<Theme, string>;
+type TokensJson = {
+	color: { tokens: { name: string; value: TokenValue }[] };
+	spacing: { tokens: { name: string; value: TokenValue }[] };
+	radius: { tokens: { name: string; value: TokenValue }[] };
+	shadow: { tokens: { name: string; value: TokenValue }[] };
+	type: { families: Record<string, string> };
+};
+
+// The custom properties per theme that tokens.json defines: a token with a light and a dark
+// value belongs to both themes; a token with one value (spacing, radius, the font families
+// `--font-<family>`) is defined once on `:root`, which this file counts as the light theme.
+function variablesOfTokens(
+	json: TokensJson,
+): Record<Theme, Map<string, string>> {
+	const result = {
+		light: new Map<string, string>(),
+		dark: new Map<string, string>(),
+	};
+	const tokens = [
+		...json.color.tokens,
+		...json.shadow.tokens,
+		...json.spacing.tokens,
+		...json.radius.tokens,
+		...Object.entries(json.type.families).map(([family, value]) => ({
+			name: `font-${family}`,
+			value,
+		})),
+	];
+	for (const { name, value } of tokens) {
+		if (typeof value === "string") {
+			result.light.set(`--${name}`, value);
+		} else {
+			result.light.set(`--${name}`, value.light);
+			result.dark.set(`--${name}`, value.dark);
+		}
+	}
+	return result;
+}
+
 async function loadStylesheet(id: string, base: string) {
 	const path = id.startsWith(".")
 		? resolve(base, id)
@@ -78,7 +120,7 @@ let tokens: Record<Theme, Map<string, string>>;
 
 beforeAll(async () => {
 	styles = await readFile(stylesPath, "utf8");
-	tokens = variablesByTheme(await readFile(tokensPath, "utf8"));
+	tokens = variablesOfTokens(JSON.parse(await readFile(tokensPath, "utf8")));
 });
 
 async function build(candidates: string[]) {
@@ -87,13 +129,13 @@ async function build(candidates: string[]) {
 }
 
 describe("styles.css tokens", () => {
-	test("tokens.css yields variables for both themes", () => {
+	test("tokens.json yields variables for both themes", () => {
 		expect(tokens.light.size).toBeGreaterThan(0);
 		expect(tokens.dark.size).toBeGreaterThan(0);
 	});
 
 	for (const theme of ["light", "dark"] as const) {
-		test(`defines every ${theme} variable of docs/design/tokens.css with its value`, () => {
+		test(`defines every ${theme} token of docs/design/tokens.json with its value`, () => {
 			const defined = variablesByTheme(styles)[theme];
 			const missing = [...tokens[theme]]
 				.filter(([name, value]) => defined.get(name) !== value)

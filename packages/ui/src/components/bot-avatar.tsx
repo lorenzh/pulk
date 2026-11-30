@@ -76,8 +76,10 @@ export type BotAvatarProps =
 	| BotAvatarPhotoProps
 	| BotAvatarHumanProps;
 
-// The fixed colours are those of the figure (docs/design-system.md, Avatars): `--pg` colours the
-// accessory and is mixed into the ground.
+// The keys of this map and of `accessories` are German on purpose: they are the names of
+// docs/design-system.md, section Avatars (`bernstein` amber, `schal` scarf, `muetze` beanie …), so
+// that a preset reads the same in code and design. The hex values are the fixed avatar palette of
+// that section, not theme tokens. `--pg` colours the accessory and is mixed into the ground.
 const colors: Record<AvatarColor, string> = {
 	bernstein: "[--pg:#F2A91E]",
 	gletscher: "[--pg:#3E8FC2]",

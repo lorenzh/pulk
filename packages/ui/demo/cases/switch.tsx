@@ -1,8 +1,12 @@
 import { Switch } from "../../src/index.ts";
 import type { Case } from "../cases.ts";
 
-// The row is the case's only child; the state word stands between label and switch.
-const row = { ":scope > div": "row" };
+// The row is the case's only child; the state word stands between label and switch. The knob
+// (Radix `Switch.Thumb`) stands in for `.hx-switch::after` of the reference (drift/run.ts).
+const row = {
+	":scope > div": "row",
+	"[role=switch] > span": "switch::after",
+};
 const withState = { ...row, ":scope > div > span:nth-child(2)": "state" };
 
 const onOff = { on: "on", off: "off" };

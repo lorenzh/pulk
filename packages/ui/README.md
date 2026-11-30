@@ -31,26 +31,26 @@ Each component names its `hx-` counterpart in [`docs/design/bundle.css`](../../d
 and its section in [`docs/design-system.md`](../../docs/design-system.md) in its doc comment. The
 doc comment also lists the classes of that section that this slice leaves out.
 
-| Component          | `hx-` counterpart                                                        | Radix primitive |
-| ------------------ | ------------------------------------------------------------------------ | --------------- |
-| `Button`           | `hx-btn` and its variants, sizes and `hx-btn--icon`                      |                 |
-| `Badge`            | `hx-badge` and its variants, `hx-badge--mono`                            |                 |
-| `StateMark`        | `hx-state` with `hx-mark` (seven bot states and `loading`)               |                 |
-| `Loader`           | `hx-loader` with `hx-loader--md` and `--lg`                              |                 |
-| `BotAvatar`        | `hx-avatar` and its variants (figure, photo, human)                      |                 |
-| `Card`             | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`            |                 |
-| `Callout`          | `hx-callout` with `--info`, `--ok`, `--warn`                             |                 |
-| `EmptyState`       | `hx-empty` and its parts                                                 |                 |
-| `Field`            | `hx-field`, `hx-label`, `hx-hint`, `hx-hint--error`                      |                 |
-| `Input`            | `hx-input`, `hx-input--mono`                                             |                 |
-| `Textarea`         | `hx-textarea`, `hx-textarea--mono`                                       |                 |
-| `Select`           | `hx-select`, `hx-select--narrow`, the list as `hx-popover` and `hx-menu` | Select          |
-| `Checkbox`         | `hx-check`, `hx-checkbox`, `hx-check-row`                                | Checkbox        |
-| `Switch`           | `hx-switch`, `hx-switch-row`, `hx-switch-state`                          | Switch          |
-| `Tabs`             | `hx-tabs`, `hx-tabs--line`, `hx-tab`                                     | Tabs            |
-| `SegmentedControl` | `hx-seg`, `hx-seg--fill`                                                 | Toggle Group    |
-| `Menu`             | `hx-popover`, `hx-menu` and its parts                                    | Dropdown Menu   |
-| `Dialog`           | `hx-overlay`, `hx-dialog` and its parts                                  | Dialog          |
+| Component          | `hx-` counterpart                                                                                                                                                                                                                                                 | Radix primitive |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| `Button`           | `hx-btn` and its variants, sizes and `hx-btn--icon`; not `hx-btn--busy`                                                                                                                                                                                           |                 |
+| `Badge`            | `hx-badge` and its variants, `hx-badge--mono`; not `hx-count`                                                                                                                                                                                                     |                 |
+| `StateMark`        | `hx-state` with `hx-mark` (seven bot states and `loading`); not `hx-state--soft`, `hx-state--end`                                                                                                                                                                 |                 |
+| `Loader`           | `hx-loader` with `hx-loader--md` and `--lg`; not `hx-btn--busy`, `hx-skel`, `hx-skel-section`                                                                                                                                                                     |                 |
+| `BotAvatar`        | `hx-avatar` and its variants (figure, photo, human); not `hx-avatar-stack`, `hx-team-tile`                                                                                                                                                                        |                 |
+| `Card`             | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`; not `hx-section`, `hx-section-title`, `hx-kv`                                                                                                                                                      |                 |
+| `Callout`          | `hx-callout` with `--info`, `--ok`, `--warn`; not `hx-alert`, `hx-danger`                                                                                                                                                                                         |                 |
+| `EmptyState`       | `hx-empty` and all its parts; not `hx-chat-list--empty`                                                                                                                                                                                                           |                 |
+| `Field`            | `hx-field`, `hx-label`, `hx-hint`, `hx-hint--error`                                                                                                                                                                                                               |                 |
+| `Input`            | `hx-input`, `hx-input--mono`                                                                                                                                                                                                                                      |                 |
+| `Textarea`         | `hx-textarea`, `hx-textarea--mono`                                                                                                                                                                                                                                |                 |
+| `Select`           | `hx-select`, `hx-select--narrow`, the list as `hx-popover` and `hx-menu`                                                                                                                                                                                          | Select          |
+| `Checkbox`         | `hx-check`, `hx-checkbox`, `hx-check-row`; not `hx-items`, `hx-item` (ItemList)                                                                                                                                                                                   | Checkbox        |
+| `Switch`           | `hx-switch`, `hx-switch-row`, `hx-switch-state`; not `hx-settings-now`                                                                                                                                                                                            | Switch          |
+| `Tabs`             | `hx-tabs`, `hx-tabs--line`, `hx-tab`; not `hx-need-tabs`                                                                                                                                                                                                          | Tabs            |
+| `SegmentedControl` | `hx-seg`, `hx-seg--fill`                                                                                                                                                                                                                                          | Toggle Group    |
+| `Menu`             | `hx-popover`, `hx-menu` with `--account` and `--compact`, `hx-menu-header`, `hx-menu-sep`, `hx-menu-group`, `hx-menu-check`, `hx-menu-item`; not `hx-menu-field`, `hx-menu-label`, `hx-menu-foot` (`hx-menu--list` and `hx-menu--mention` belong to the Composer) | Dropdown Menu   |
+| `Dialog`           | `hx-overlay`, `hx-dialog` and its parts with `hx-dialog-header--close`; not `hx-shell-layer`                                                                                                                                                                      | Dialog          |
 
 The package also exports `cn`.
 
@@ -69,8 +69,10 @@ The package also exports `cn`.
 ### `styles.css`
 
 - imports Tailwind and scans `src` and `demo` for classes;
-- defines the variables of [`docs/design/tokens.css`](../../docs/design/tokens.css) for the light
-  theme (`:root`) and the dark theme (`[data-theme="dark"]`);
+- defines every token of [`docs/design/tokens.json`](../../docs/design/tokens.json) as a variable
+  for the light theme (`:root`) and the dark theme (`[data-theme="dark"]`), copied from
+  [`docs/design/tokens.css`](../../docs/design/tokens.css), which is generated from it; where the
+  two differ, `tokens.json` wins (`src/styles.test.ts` checks every token and value);
 - maps them into Tailwind with `@theme inline` in the shadcn names plus `brand`, `state-*`, `code`
   and `terminal-*`, so `bg-primary` or `text-state-blocked` work;
 - has a base layer for box sizing, the body text (14/20, antialiased) and the focus ring;
@@ -128,6 +130,15 @@ In a real view the strings come from the translation files, not from the compone
 its variants and states, in both themes and on the three devices. Each case sits in an element
 with a stable `data-case` id of the form `<component>/<variant>/<theme>/<device>`.
 
+After the first build, `bun run demo` runs the script `demo:watch`, which starts the Tailwind
+watcher in the background (`&`) and then the dev server. The watcher does not outlive the dev
+server; it does not even run beside it. A background job of the script's shell gets no input, and
+Tailwind's `--watch` stops when its input closes (only `--watch=always` keeps watching). So the
+CSS is built once per start: after you add or change a class, stop the dev server with Ctrl+C and
+run `bun run demo` again. If a watcher is still running (for example one you started yourself with
+`--watch=always`), `pgrep -af "tailwindcss -i src/styles.css"` finds it and
+`pkill -f "tailwindcss -i src/styles.css"` stops it.
+
 Overlay cases (`Select` open, every `Menu`, every `Dialog`) trap focus or hide the rest of the
 page, so the full page leaves them out. Open one at a time with `?case=<id>`, for example
 `?case=dialog/default/light/desktop`.
@@ -140,6 +151,22 @@ of every part of every `data-case`: the React component against the reference ma
 [`docs/design/bundle.css`](../../docs/design/bundle.css). It prints the case, the element and the
 property of every difference and exits non-zero. After a clean pass it applies one known deviation
 and requires the check to report exactly that one, so a check that sees nothing fails too.
+
+What it reads, per part:
+
+- the part itself, and its `::before` and `::after` (as `<part>::before`, `<part>::after`); a
+  pseudo-element that is not drawn (`content: none`) gives no sample, so one drawn on one side only
+  is a missing part. A catalog element whose part name ends in `::before` or `::after` stands in
+  for that pseudo-element of the reference: the knob of `Switch` (Radix `Switch.Thumb`) is marked
+  `switch::after` and compared with `.hx-switch::after`;
+- the declared motion (`animation-duration`, `-timing-function`, `-iteration-count`,
+  `-direction`) of the part and its pseudo-elements. Every animation is frozen in one frame before
+  the read, which does not change these declared values, so the read does not depend on timing.
+  The keyframe names are not compared: they differ between the two pages (`pulk-…`, `hx-…`);
+- the whole page once more with `prefers-reduced-motion: reduce`;
+- the focus ring (`:focus-visible`) of every part that Tab reaches, and of the first row of every
+  open `Menu`, which ArrowDown focuses in the catalog and a script focuses on the reference page
+  after the keyboard sweep. A menu row without `:focus-visible` is an error.
 
 It needs Chromium. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE` to the binary, as described in
 [`packages/design-export`](../design-export/README.md#configuration); a failed launch names the
