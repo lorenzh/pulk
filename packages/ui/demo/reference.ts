@@ -1,10 +1,18 @@
 import { join } from "node:path";
 import { caseId, devices, themes } from "./matrix.ts";
 import { buttonReference } from "./reference/button.ts";
+import { checkboxReference } from "./reference/checkbox.ts";
+import { fieldReference } from "./reference/field.ts";
+import { selectReference } from "./reference/select.ts";
+import { switchReference } from "./reference/switch.ts";
 
 /** The reference page: component name to its reference markup, each case by variant name. */
 export const reference: Record<string, Record<string, string>> = {
 	button: buttonReference,
+	field: fieldReference,
+	select: selectReference,
+	checkbox: checkboxReference,
+	switch: switchReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

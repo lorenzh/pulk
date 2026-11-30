@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { type Browser, chromium, type Page } from "playwright-core";
+import { overlayCaseIds } from "../demo/matrix.ts";
 import { writeReference } from "../demo/reference.ts";
 import {
 	compare,
@@ -55,6 +56,26 @@ const properties = [
 	"white-space",
 	"text-decoration-line",
 	"cursor",
+	"min-height",
+	"margin-top",
+	"margin-right",
+	"margin-bottom",
+	"margin-left",
+	"transform",
+];
+
+/**
+ * Read for the `::before` of every part, as `<part>::before`: the invisible hit areas of G1
+ * (docs/design-system.md, Touch sizes) are a `::before`. Without one, `content` is `none`.
+ */
+const beforeProperties = [
+	"content",
+	"position",
+	"top",
+	"left",
+	"width",
+	"height",
+	"transform",
 ];
 
 /** Read for the part that has keyboard focus (`:focus-visible` after Tab). */
@@ -107,13 +128,18 @@ async function launch(): Promise<Browser> {
 	}
 }
 
-type Input = { selector: string; properties: string[]; suffix: string };
+type Input = {
+	selector: string;
+	properties: string[];
+	suffix: string;
+	pseudo?: string;
+};
 
 // Runs in the page: computed styles of every element that matches the selector.
 function readStyles(input: Input): Sample[] {
 	return [...document.querySelectorAll<HTMLElement>(input.selector)].map(
 		(el) => {
-			const style = getComputedStyle(el);
+			const style = getComputedStyle(el, input.pseudo);
 			return {
 				case:
 					el.closest<HTMLElement>("[data-case]")?.dataset.case ?? "(no case)",
@@ -129,11 +155,18 @@ function readStyles(input: Input): Sample[] {
 const partSelector = "[data-case] [data-part]";
 
 async function readParts(page: Page): Promise<Sample[]> {
-	return page.evaluate(readStyles, {
+	const own = await page.evaluate(readStyles, {
 		selector: partSelector,
 		properties,
 		suffix: "",
 	});
+	const before = await page.evaluate(readStyles, {
+		selector: partSelector,
+		properties: beforeProperties,
+		suffix: "::before",
+		pseudo: "::before",
+	});
+	return [...own, ...before];
 }
 
 // Presses Tab until focus leaves the cases or comes back, and reads the focused part each time.
@@ -242,13 +275,27 @@ async function main(): Promise<number> {
 		const catalog = await open(browser, new URL("/", server.url).href);
 		const expected = await readParts(reference.page);
 		const actual = await readParts(catalog.page);
-		const expectedFocus = await readFocus(reference.page);
+		// Overlay cases are left out of the full catalog page; each is read from its own page.
+		const overlayIds = overlayCaseIds();
+		const overlayErrors: string[] = [];
+		for (const id of overlayIds) {
+			const url = new URL(`/?case=${encodeURIComponent(id)}`, server.url).href;
+			const overlay = await open(browser, url);
+			actual.push(...(await readParts(overlay.page)));
+			overlayErrors.push(...overlay.errors);
+			await overlay.page.close();
+		}
+		// The focus ring is compared on the full pages; an open overlay holds the focus itself.
+		const isOverlay = (s: Sample) => overlayIds.includes(s.case);
+		const expectedFocus = (await readFocus(reference.page)).filter(
+			(s) => !isOverlay(s),
+		);
 		const actualFocus = await readFocus(catalog.page);
 		const differences = compare(
 			[...expected, ...expectedFocus],
 			[...actual, ...actualFocus],
 		);
-		const errors = [...reference.errors, ...catalog.errors];
+		const errors = [...reference.errors, ...catalog.errors, ...overlayErrors];
 		const cases = new Set(expected.map((s) => s.case)).size;
 		console.log(
 			`drift: ${cases} cases, ${expected.length} parts, ${expectedFocus.length} focused parts; ${differences.length} differences, ${errors.length} errors`,
@@ -257,7 +304,10 @@ async function main(): Promise<number> {
 			report(differences, errors);
 			return 1;
 		}
-		const failure = await selfTest(catalog.page, expected);
+		const failure = await selfTest(
+			catalog.page,
+			expected.filter((s) => !isOverlay(s)),
+		);
 		if (failure) {
 			console.error(failure);
 			return 1;

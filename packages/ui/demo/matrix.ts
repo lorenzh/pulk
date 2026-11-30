@@ -14,3 +14,20 @@ export function caseId(
 ): string {
 	return `${component}/${variant}/${theme}/${device}`;
 }
+
+/**
+ * Overlay cases (`<component>/<variant>`): their Radix content opens into a portal and may trap
+ * focus or hide the rest of the page, so the catalog renders each of them alone, on the page
+ * `?case=<id>`, and leaves them out of the full page. The reference page shows them with the rest.
+ */
+export const overlays: ReadonlySet<string> = new Set(["select/open"]);
+
+/** The `data-case` ids of every overlay case, in each theme on each device. */
+export function overlayCaseIds(): string[] {
+	return [...overlays].flatMap((key) => {
+		const [component = "", variant = ""] = key.split("/");
+		return themes.flatMap((theme) =>
+			devices.map((device) => caseId(component, variant, theme, device)),
+		);
+	});
+}
