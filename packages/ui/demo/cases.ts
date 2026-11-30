@@ -8,10 +8,13 @@ import { checkboxCases } from "./cases/checkbox.tsx";
 import { dialogCases } from "./cases/dialog.tsx";
 import { emptyStateCases } from "./cases/empty-state.tsx";
 import { fieldCases } from "./cases/field.tsx";
+import { iconCases } from "./cases/icon.tsx";
+import { keysCases } from "./cases/keys.tsx";
 import { loaderCases } from "./cases/loader.tsx";
 import { menuCases } from "./cases/menu.tsx";
 import { segmentedControlCases } from "./cases/segmented-control.tsx";
 import { selectCases } from "./cases/select.tsx";
+import { sidebarItemCases } from "./cases/sidebar-item.tsx";
 import { stateMarkCases } from "./cases/state-mark.tsx";
 import { switchCases } from "./cases/switch.tsx";
 import { tabsCases } from "./cases/tabs.tsx";
@@ -49,4 +52,7 @@ export const catalog: Record<string, Record<string, Case>> = {
 	callout: calloutCases,
 	loader: loaderCases,
 	"empty-state": emptyStateCases,
+	icon: iconCases,
+	keys: keysCases,
+	"sidebar-item": sidebarItemCases,
 };

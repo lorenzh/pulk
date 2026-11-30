@@ -46,7 +46,14 @@ export {
 	type EmptyStateProps,
 } from "./components/empty-state.tsx";
 export { Field, type FieldProps } from "./components/field.tsx";
+export {
+	Icon,
+	type IconName,
+	type IconProps,
+	type IconSize,
+} from "./components/icon.tsx";
 export { Input, type InputProps } from "./components/input.tsx";
+export { Keys, type KeysProps } from "./components/keys.tsx";
 export {
 	Loader,
 	type LoaderProps,
@@ -72,6 +79,15 @@ export {
 	type SelectProps,
 	type SelectWidth,
 } from "./components/select.tsx";
+export {
+	SidebarItem,
+	type SidebarItemCount,
+	type SidebarItemMedia,
+	type SidebarItemPlace,
+	type SidebarItemProps,
+	type SidebarItemSize,
+	type SidebarItemState,
+} from "./components/sidebar-item.tsx";
 export {
 	type BotState,
 	StateMark,
