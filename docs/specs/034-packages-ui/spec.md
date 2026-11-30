@@ -199,9 +199,9 @@ No trust boundary of `docs/security.md` is touched: `packages/ui` is presentatio
 
 ## Approval
 
-- Gate state: pending publication
-- Presented version: pending
-- Publication evidence: pending
+- Gate state: awaiting approval
+- Presented version: commit `e2061085ac402873a0e1888910b00c6cdbc94ff1` (spec.md and pr.md at that commit)
+- Publication evidence: draft https://github.com/lorenzh/pulk/pull/59, head `e2061085ac402873a0e1888910b00c6cdbc94ff1`, target `main`, draft; attempts 1/3; log.md row Spec publication
 - Approved by: pending
 - Approved version: pending
 - Scope: behaviour, resolved decisions, execution agreement and the constitution amendment K12.
