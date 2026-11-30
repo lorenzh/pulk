@@ -177,9 +177,9 @@ No trust boundary of `docs/security.md` is touched. `ApprovalCard` and `NeedCard
 
 ## Approval
 
-- Gate state: pending publication
-- Presented version: —
-- Publication evidence: —
+- Gate state: awaiting approval
+- Presented version: `spec.md` blob `b2f53a4083be` at commit `c04cabc`
+- Publication evidence: draft PR #66 (https://github.com/lorenzh/pulk/pull/66), head `c04cabc`, target `main`, draft; attempt 1/3 (the first push was rejected by the pre-push typecheck because the worktree had no installed dependencies; `bun install`, then pushed)
 - Approved by: —
 - Approved version: —
 - Scope: behaviour, resolved decisions (D6 exception and D8 included), execution agreement, the German copy of the screens, and that the screens named in AC1 are final, including the #61 screens used for `OptionCard` (`bots.md`) and `CodeBlock` (`machines.md`).
