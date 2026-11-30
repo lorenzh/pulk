@@ -6,6 +6,11 @@
 		".": "./src/index.ts",
 		"./styles.css": "./src/styles.css"
 	},
+	"scripts": {
+		"demo": "tailwindcss -i src/styles.css -o demo/styles.out.css && bun run demo:watch",
+		"demo:watch": "tailwindcss -i src/styles.css -o demo/styles.out.css --watch & bun ./demo/index.html",
+		"drift": "bun drift/run.ts"
+	},
 	"dependencies": {
 		"radix-ui": "1.8.1",
 		"react": "19.3.1",

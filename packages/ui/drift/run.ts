@@ -1,0 +1,273 @@
+import { join } from "node:path";
+import { type Browser, chromium, type Page } from "playwright-core";
+import { writeReference } from "../demo/reference.ts";
+import {
+	compare,
+	type Difference,
+	formatDifference,
+	type Sample,
+} from "./compare.ts";
+
+// The drift check: renders the catalog (React components, demo/index.html) and the reference page
+// (markup with docs/design/bundle.css, demo/reference.html) in Chromium and compares the computed
+// styles of every marked part (data-part) per case (data-case). Then it proves its own failing
+// direction: it injects one known deviation and requires exactly that difference.
+
+const pkg = join(import.meta.dir, "..");
+
+/** Read for every part. Lengths compare within 0.5 px, everything else as resolved strings. */
+const properties = [
+	"display",
+	"width",
+	"height",
+	"padding-top",
+	"padding-right",
+	"padding-bottom",
+	"padding-left",
+	"border-top-width",
+	"border-right-width",
+	"border-bottom-width",
+	"border-left-width",
+	"border-top-style",
+	"border-right-style",
+	"border-bottom-style",
+	"border-left-style",
+	"border-top-color",
+	"border-right-color",
+	"border-bottom-color",
+	"border-left-color",
+	"border-top-left-radius",
+	"border-top-right-radius",
+	"border-bottom-right-radius",
+	"border-bottom-left-radius",
+	"font-family",
+	"font-size",
+	"font-weight",
+	"line-height",
+	"color",
+	"background-color",
+	"opacity",
+	"box-shadow",
+	"outline-style",
+	"column-gap",
+	"align-items",
+	"justify-content",
+	"white-space",
+	"text-decoration-line",
+	"cursor",
+];
+
+/** Read for the part that has keyboard focus (`:focus-visible` after Tab). */
+const focusProperties = [
+	"outline-style",
+	"outline-width",
+	"outline-color",
+	"outline-offset",
+	"box-shadow",
+];
+
+async function buildCss(): Promise<void> {
+	const tailwind = join(pkg, "node_modules", ".bin", "tailwindcss");
+	const build = Bun.spawn(
+		[tailwind, "-i", "src/styles.css", "-o", "demo/styles.out.css"],
+		{ cwd: pkg, stdout: "ignore", stderr: "pipe" },
+	);
+	if ((await build.exited) !== 0) {
+		throw new Error(
+			`tailwindcss failed: ${await new Response(build.stderr).text()}`,
+		);
+	}
+}
+
+// Serves both pages through Bun's HTML bundler. The reference page goes through it as well, so
+// that both sides get the same CSS transforms (Bun widens `system-ui` into a list of fallback
+// fonts, for example), and a difference comes from the rules, not from the bundler.
+async function serve(): Promise<ReturnType<typeof Bun.serve>> {
+	await writeReference();
+	const { default: catalog } = await import("../demo/index.html");
+	const { default: reference } = await import("../demo/reference.html");
+	return Bun.serve({
+		port: 0,
+		development: { hmr: false, console: false },
+		routes: { "/": catalog, "/reference": reference },
+	});
+}
+
+async function launch(): Promise<Browser> {
+	const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
+	try {
+		return await chromium.launch({
+			headless: true,
+			...(executablePath ? { executablePath } : {}),
+		});
+	} catch (error) {
+		throw new Error(
+			`could not launch Chromium; set PLAYWRIGHT_CHROMIUM_EXECUTABLE to a Chromium for playwright-core 1.63.0: ${(error as Error).message}`,
+		);
+	}
+}
+
+type Input = { selector: string; properties: string[]; suffix: string };
+
+// Runs in the page: computed styles of every element that matches the selector.
+function readStyles(input: Input): Sample[] {
+	return [...document.querySelectorAll<HTMLElement>(input.selector)].map(
+		(el) => {
+			const style = getComputedStyle(el);
+			return {
+				case:
+					el.closest<HTMLElement>("[data-case]")?.dataset.case ?? "(no case)",
+				part: `${el.dataset.part ?? "(no part)"}${input.suffix}`,
+				styles: Object.fromEntries(
+					input.properties.map((p) => [p, style.getPropertyValue(p)]),
+				),
+			};
+		},
+	);
+}
+
+const partSelector = "[data-case] [data-part]";
+
+async function readParts(page: Page): Promise<Sample[]> {
+	return page.evaluate(readStyles, {
+		selector: partSelector,
+		properties,
+		suffix: "",
+	});
+}
+
+// Presses Tab until focus leaves the cases or comes back, and reads the focused part each time.
+async function readFocus(page: Page): Promise<Sample[]> {
+	const samples: Sample[] = [];
+	const seen = new Set<string>();
+	const limit = await page.evaluate(
+		(s) => document.querySelectorAll(s).length + 1,
+		partSelector,
+	);
+	for (let i = 0; i < limit; i++) {
+		await page.keyboard.press("Tab");
+		const [focused] = await page.evaluate(readStyles, {
+			selector: `${partSelector}:focus-visible`,
+			properties: focusProperties,
+			suffix: ":focus",
+		});
+		if (!focused) break;
+		const key = `${focused.case} ${focused.part}`;
+		if (seen.has(key)) break;
+		seen.add(key);
+		samples.push(focused);
+	}
+	return samples;
+}
+
+type Loaded = { page: Page; errors: string[] };
+
+async function open(browser: Browser, url: string): Promise<Loaded> {
+	const page = await browser.newPage({
+		viewport: { width: 1280, height: 800 },
+	});
+	const errors: string[] = [];
+	page.on("console", (message) => {
+		if (message.type() === "error")
+			errors.push(`${url}: console error: ${message.text()}`);
+	});
+	page.on("pageerror", (error) =>
+		errors.push(`${url}: page error: ${error.message}`),
+	);
+	// A failed load (a build error of the catalog answers with status 500) is reported, and the
+	// comparison still runs, so that every case of the other page is named as missing.
+	await page
+		.goto(url, { waitUntil: "load" })
+		.catch((error: Error) =>
+			errors.push(`${url}: load failed: ${error.message.split("\n")[0]}`),
+		);
+	await page
+		.waitForFunction(
+			(s) => document.querySelectorAll(s).length > 0,
+			partSelector,
+			{
+				timeout: 5_000,
+			},
+		)
+		.catch(() => errors.push(`${url}: no part rendered within 5 s`));
+	await page.evaluate(() => document.fonts.ready.then(() => undefined));
+	return { page, errors };
+}
+
+// Self-test: one known deviation in one catalog element must produce exactly that difference.
+async function selfTest(
+	catalog: Page,
+	expected: Sample[],
+): Promise<string | undefined> {
+	const injected = await catalog.evaluate((s) => {
+		const el = document.querySelector<HTMLElement>(s);
+		if (!el) return undefined;
+		// The radius changes no other value read here, unlike a padding, which widens the part.
+		const before = Number.parseFloat(getComputedStyle(el).borderTopLeftRadius);
+		el.style.borderTopLeftRadius = `${before + 3}px`;
+		return {
+			case: el.closest<HTMLElement>("[data-case]")?.dataset.case ?? "",
+			part: el.dataset.part ?? "",
+		};
+	}, partSelector);
+	if (!injected) return "self-test: no part to change";
+	const found = compare(expected, await readParts(catalog));
+	const [only] = found;
+	const exact =
+		found.length === 1 &&
+		only?.case === injected.case &&
+		only.part === injected.part &&
+		only.property === "border-top-left-radius";
+	if (exact) return undefined;
+	return [
+		`self-test: expected exactly ${injected.case} · ${injected.part} · border-top-left-radius, got:`,
+		...found.map(formatDifference),
+	].join("\n");
+}
+
+function report(differences: Difference[], errors: string[]): void {
+	for (const d of differences) console.error(formatDifference(d));
+	for (const e of errors) console.error(e);
+}
+
+async function main(): Promise<number> {
+	await buildCss();
+	const server = await serve();
+	const browser = await launch();
+	try {
+		const reference = await open(
+			browser,
+			new URL("/reference", server.url).href,
+		);
+		const catalog = await open(browser, new URL("/", server.url).href);
+		const expected = await readParts(reference.page);
+		const actual = await readParts(catalog.page);
+		const expectedFocus = await readFocus(reference.page);
+		const actualFocus = await readFocus(catalog.page);
+		const differences = compare(
+			[...expected, ...expectedFocus],
+			[...actual, ...actualFocus],
+		);
+		const errors = [...reference.errors, ...catalog.errors];
+		const cases = new Set(expected.map((s) => s.case)).size;
+		console.log(
+			`drift: ${cases} cases, ${expected.length} parts, ${expectedFocus.length} focused parts; ${differences.length} differences, ${errors.length} errors`,
+		);
+		if (differences.length > 0 || errors.length > 0) {
+			report(differences, errors);
+			return 1;
+		}
+		const failure = await selfTest(catalog.page, expected);
+		if (failure) {
+			console.error(failure);
+			return 1;
+		}
+		console.log("drift: self-test named the injected deviation");
+		return 0;
+	} finally {
+		await browser.close();
+		server.stop(true);
+	}
+}
+
+process.exit(await main());

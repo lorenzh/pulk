@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** open
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K12 (`9c383b2`)
 **Complexity:** medium — introduces the catalog, the drift comparison and the first component, `Button`; a browser run
 **Implement tier:** standard (Opus 5.5) · **Verify and task review tier:** standard (Opus 5.5)
@@ -144,23 +144,119 @@ Failed implementation edits are not committed as successful work. Preserve count
 
 ## Verify log
 
-| Attempt | Criteria met | Baseline held | Notes |
-| ------- | ------------ | ------------- | ----- |
+| Attempt | Criteria met | Baseline held | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------- | ------------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | 7 / 7        | yes           | AC1: `bun run demo` (in `packages/ui`) builds the CSS, starts the Tailwind watcher and `Bun v1.4.5 dev server ready … url: http://localhost:3000/`; `curl` returns `demo/index.html` (`lang="en"`); cases are `data-case="button/<variant>/<theme>/<device>"` wrappers with `data-theme`, `data-device`, parts with `data-part`. AC2: `demo/reference.ts` writes `demo/reference.html` with `docs/design/tokens.css` and `bundle.css` linked, same ids and parts. AC3: `bun test packages/ui/drift packages/ui/src/components/button.test.tsx` → `16 pass 0 fail`; record shows `Cannot find module './compare.ts'` before. AC4: with `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium` (shell only) `bun run drift` → `drift: 78 cases, 78 parts, 60 focused parts; 0 differences, 0 errors` / `drift: self-test named the injected deviation`, exit 0. Probe 1: `px-3`→`px-4` in the `default` size → exit 1, 162 differences, e.g. `button/default/light/desktop · button · padding-left · expected 12px · actual 16px`. Probe 2: added `focus-visible:outline-offset-4` → exit 1, 60 differences, `button/default/light/desktop · button:focus · outline-offset · expected 2px · actual 4px`. Both reverted; `cmp` against a copy taken before → identical. Property list covers height, padding (4 sides), border width/style/colour (4 sides), radius (4 corners), font family/size/weight, line height, colour, background, opacity, box shadow, and outline style/width/colour/offset of the focused part; tolerance 0.5 px only on `px` numbers, colours as strings. Not vacuous: zero rendered parts on a page is an error (`no part rendered within 5 s`), a part on one side only is a `(part)` difference, focused parts are compared by presence too, and the self-test requires exactly one injected difference. AC5: record shows the drift run failing (`138 differences, 3 errors`, `No matching export … "Button"`) before `button.tsx`, then green. AC6: `button.tsx` typed `Record<ButtonVariant/ButtonSize, string>` maps merged with `cn`; icon form requires `aria-label` (`@ts-expect-error` cases in the test, `tsc` clean); doc comment names `hx-btn` and section Button; `tablet:h-11 mobile:h-11`, icon `tablet:w-11 mobile:w-11`; tests for name, Enter/Space, disabled pass; drift equal for all 13 Button cases × 2 themes × 3 devices. AC7: `src/index.ts` exports `Button` and its prop types. Baseline: `bun run check` exit 0 (`Checked 217 files … No fixes applied`, `boundaries: ok (3 workspaces, 54 files)`), `bun run typecheck` exit 0, `bun test` exit 0 (`154 pass 0 fail`, coverage threshold met, `bunfig.toml` unchanged), `bun run boundaries` ok, `bun audit` `No vulnerabilities found (checked 219 packages)`. Nothing green at baseline turned red. |
 
-**Verifier:** pending
-**Verdict:** pending
+**Verifier:** Opus 5.5, fresh context, 2026-11-30
+**Verdict:** met
 
 ## Task review
 
-| #   | Question                               | Answer  | Evidence |
-| --- | -------------------------------------- | ------- | -------- |
-| 1   | Rules in force obeyed?                 | pending |          |
-| 2   | Stayed inside the surface?             | pending |          |
-| 3   | Work finished?                         | pending |          |
-| 4   | Diff legible without author reasoning? | pending |          |
+| #   | Question                               | Answer | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --- | -------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Rules in force obeyed?                 | yes    | Rule 1: comments English. Rules 3, 4, 13: only scripts added to both `package.json` files, no dependency added, `bun.lock` unchanged, `playwright-core` and `tailwindcss` came with Task 01. Rule 5: `bun run check` clean. Rule 9: failing-first evidence recorded for compare tests, Button tests and drift. Rule 19: each test serves an AC or a realistic failure (default `type="button"`, layout `className` merge). UI texts: `button.tsx` contains no string a user sees and no default `aria-label`; sample text lives only in `demo/`. Web: typed variant and size props, `className` for layout, doc comment names `hx-btn` and section Button, named function export, `ButtonProps` in the same file, four props besides native ones, tests by role and name. |
+| 2   | Stayed inside the surface?             | yes    | `git status -uall`: `package.json`, `packages/ui/package.json`, `src/index.ts`, `src/components/button.tsx` and `button.test.tsx`, `demo/` (`index.html`, `main.tsx`, `cases.ts`, `cases/button.tsx`, `matrix.ts`, `reference.ts`, `reference/button.ts`), `drift/` (`compare.ts`, `compare.test.ts`, `run.ts`), and this task file. The generated `demo/styles.out.css` and `demo/reference.html` are ignored by `.gitignore` lines 10 and 11 (Task 01). No docs, `bunfig.toml` or other component touched.                                                                                                                                                                                                                                                              |
+| 3   | Work finished?                         | yes    | No TODO, FIXME or stub in `demo/`, `drift/`, `src/`; every AC is observable by a command.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| 4   | Diff legible without author reasoning? | yes    | Short comments explain the non-obvious choices in place: the `font-[family-name:var(--font-sans)]` utility, the order of text size before line height for `tailwind-merge`, why the reference page goes through Bun's bundler, why the self-test changes a radius and not a padding.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
-**Verdict:** pending
+**Verdict:** clean
 
-| Note | Mark | Why |
-| ---- | ---- | --- |
-| None |      |     |
+| Note                                                                                     | Mark          | Why                                                                                                                                                                           |
+| ---------------------------------------------------------------------------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.hx-btn[aria-disabled="true"]` and `.hx-btn--busy` of `bundle.css` have no catalog case | informational | Not in this task's variant list; a later consumer that needs them adds a case.                                                                                                |
+| The drift run has no minimum count for focused parts                                     | informational | Focused parts are compared by presence on both sides and both pages render 60 now; a run where neither page focuses any part would pass the focus check without comparing it. |
+
+## Implementation record
+
+**Implementer:** Opus 5.5 (`opus`), fresh context. Not committed; the verifier commits.
+
+### Files changed
+
+- `package.json` (root): script `drift` = `bun run --cwd packages/ui drift`.
+- `packages/ui/package.json`: scripts `demo`, `demo:watch`, `drift`.
+- `packages/ui/demo/index.html` (`lang="en"`), `demo/main.tsx`, `demo/matrix.ts` (themes, devices, `caseId`), `demo/cases.ts`, `demo/cases/button.tsx`.
+- `packages/ui/demo/reference.ts`, `demo/reference/button.ts`.
+- `packages/ui/drift/compare.ts`, `drift/compare.test.ts`, `drift/run.ts`.
+- `packages/ui/src/components/button.tsx`, `button.test.tsx`; `packages/ui/src/index.ts` (exports `Button`, `ButtonProps`, `ButtonTextProps`, `ButtonIconProps`, `ButtonVariant`, `ButtonSize`).
+- `.gitignore`: unchanged; Task 01 already lists `packages/ui/demo/styles.out.css` and `packages/ui/demo/reference.html`.
+
+### Acceptance criteria
+
+All browser commands ran with `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium` set in the shell (Chromium 156). Without it, playwright-core 1.63.0 looks for `chromium_headless_shell-1243`, which is not installed here (only revision 1223 is under `~/.cache/ms-playwright`).
+
+| Criterion                 | Command                                                                                                                          | Result                                                                                                                                                                                                                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog                   | `bun run demo` (in `packages/ui`, stopped by `timeout 15`); `curl http://localhost:3000/`                                        | Tailwind build "Done", "Bun v1.4.5 dev server ready", HTTP 200; watcher and server both stop on exit. The drift run loads the same `demo/index.html` through Bun's HTML bundler: 78 cases `button/<variant>/<theme>/<device>`, each with `data-theme`, `data-device` and a `data-part="button"` |
+| Reference page            | `bun run drift` (writes `demo/reference.html` from `demo/reference/button.ts`, links `docs/design/tokens.css` and `bundle.css`)  | 78 cases, 78 parts, same ids as the catalog                                                                                                                                                                                                                                                     |
+| `compare.ts`, tests first | `bun test packages/ui/drift`                                                                                                     | before `compare.ts`: fail (see below); after: 10 pass, 0 fail, `compare.ts` 100 % lines and functions                                                                                                                                                                                           |
+| `bun run drift`           | `bun run drift`                                                                                                                  | exit 0: `drift: 78 cases, 78 parts, 60 focused parts; 0 differences, 0 errors` / `drift: self-test named the injected deviation`                                                                                                                                                                |
+| Deliberate change         | `button.tsx` temporarily `sm: "h-6 …"` and `focus-visible:outline-offset-0` in the base, `bun run drift`, then the file restored | exit 1; 64 lines, e.g. `button/sm/light/desktop · button · height · expected 28px · actual 24px` (4 lines: `sm` and `icon-sm` on desktop in both themes) and `button/default/dark/mobile · button:focus · outline-offset · expected 2px · actual 0px` (60 lines, every focusable case)          |
+| Failing first             | see the subsection below                                                                                                         | red with the Button cases before `button.tsx`, green after                                                                                                                                                                                                                                      |
+| `Button`                  | `bun test packages/ui/src/components/button.test.tsx`; `bun run drift`                                                           | 6 pass, 0 fail (red before `button.tsx`, below); drift: every Button case equal in both themes on the three devices                                                                                                                                                                             |
+| Exports and gates         | `bun run typecheck`; `bun run check`; `bun test`; `bun run boundaries`; `bun audit`                                              | pass; pass (217 files); 154 pass, 0 fail, threshold met; `boundaries: ok (3 workspaces, 54 files)`; `No vulnerabilities found (checked 219 packages)`                                                                                                                                           |
+
+### Failing-first evidence
+
+`bun test packages/ui/drift` before `drift/compare.ts` existed:
+
+```text
+packages/ui/drift/compare.test.ts:
+# Unhandled error between tests
+error: Cannot find module './compare.ts' from '…/packages/ui/drift/compare.test.ts'
+ 0 pass
+ 1 fail
+ 1 error
+```
+
+`bun run drift` with the Button cases in `demo/cases/button.tsx` and `demo/reference/button.ts`, before `src/components/button.tsx` existed (exit 1; 138 difference lines, first and last shown):
+
+```text
+$ bun drift/run.ts
+2 | import { Button } from "../../src/index.ts";
+             ^
+error: No matching export in "src/index.ts" for import "Button"
+    at …/packages/ui/demo/cases/button.tsx:2:10
+drift: 78 cases, 78 parts, 60 focused parts; 138 differences, 3 errors
+button/default/light/desktop · button · (part) · expected present · actual missing
+button/default/light/tablet · button · (part) · expected present · actual missing
+…
+button/icon-sm/dark/mobile · button:focus · (part) · expected present · actual missing
+http://localhost:41517/: load failed: goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at http://localhost:41517/
+http://localhost:41517/: console error: Failed to load resource: the server responded with a status of 500 ()
+http://localhost:41517/: no part rendered within 5 s
+error: script "drift" exited with code 1
+```
+
+`bun test packages/ui/src/components/button.test.tsx` before `button.tsx` existed:
+
+```text
+# Unhandled error between tests
+SyntaxError: Export named 'Button' not found in module '…/packages/ui/src/index.ts'.
+ 0 pass
+ 1 fail
+ 1 error
+```
+
+First drift run after `button.tsx` was written (exit 1): 78 differences, all `font-family`, for example `button/default/light/desktop · button · font-family · expected Geist, ui-sans-serif, system-ui, sans-serif · actual Geist, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Ubuntu, Cantarell, "Helvetica Neue", sans-serif`. Fixed in `button.tsx` (decision 3), then green.
+
+### Technical decisions
+
+1. **Bun's dev server works; no fallback.** `drift/run.ts` serves both pages with `Bun.serve` routes holding HTML imports (`development: { hmr: false, console: false }`), the same HTML bundler as `bun ./demo/index.html`. The `Bun.build` fallback of the plan's Risks was not needed.
+2. **The reference page also goes through Bun's HTML bundler** (`import("../demo/reference.html")` after `writeReference()`), so both pages get the same CSS transforms and the server needs no file route of its own. `reference.html` links `../../../docs/design/tokens.css` and `bundle.css`, which Bun resolves on disk.
+3. **Font family as `font-[family-name:var(--font-sans)]`, not `font-sans`.** With `@theme inline` the utility `font-sans` writes the font list literally, and Bun's CSS bundler widens its `system-ui` into a list of fallback fonts; `bundle.css` uses `var(--font-sans)`, which Bun leaves alone. The arbitrary value gives the same computed value as the reference. Later components should do the same.
+4. **Sizes carry font size and `leading-5`, in that order, with arbitrary pixel sizes** (`text-[12px]`, `text-[13px]`, `text-[14px]`): `text-xs` would also set a line height of 16px, and tailwind-merge drops a `leading-*` that comes before a text size.
+5. **Self-test deviation is `border-top-left-radius` + 3px** on the first part of the catalog. A padding change also widened the part, so the self-test saw two differences (padding and width); the radius changes no other value read.
+6. **Focus ring:** the runner presses Tab until focus leaves the parts or returns to one already read, and reads `outline-*` and `box-shadow` of the focused part as part `<part>:focus`. Disabled buttons are not focusable on either page (60 of 78 cases). The ring comes from the base layer of `styles.css`; `Button` sets no ring of its own.
+7. **A failed catalog load is reported and the comparison still runs**, so a build error names every case of the reference as missing instead of only a stack trace.
+8. **Favicon:** both pages carry `<link rel="icon" href="data:,">`; without it Chromium's favicon request was a 404 console error.
+9. **Property list:** display, width, height, the four paddings, border width, style and colour per side, the four radii, font family, size, weight, line height, colour, background colour, opacity, box shadow, outline style, column gap, `align-items`, `justify-content`, `white-space`, `text-decoration-line`, cursor; focused part: outline style, width, colour, offset, box shadow. Width is included because it proves the icon sizes (32, 28, 44px).
+10. **Button API:** `icon: true` selects the icon form, whose `aria-label` is required by type; the text form requires `children`. `type` defaults to `"button"`. `className` is merged last with `cn`. Two `@ts-expect-error` lines in `button.test.tsx` prove that a missing text does not typecheck (`bun run typecheck`).
+11. **Cases without a design-system example** (recorded in `demo/reference/button.ts`): `outline-disabled`, `ghost-disabled`, `ghost-pressed`, `icon-sm`, from the rules of `bundle.css`. Not covered: `hx-btn--busy` (needs `Loader`, a later task) and `a.hx-btn` (Button has no link form in this task's criteria).
+12. **`bun run demo`** builds the CSS once, then runs `demo:watch` (`tailwindcss --watch & bun ./demo/index.html`), so the dev server never starts before `styles.out.css` exists.
+
+### For the verifier
+
+- Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium` for `bun run drift` in this sandbox.
+- `packages/ui/README.md` is not in this task's file list; the `demo` and `drift` scripts are not yet documented there (Task 06).
+- `demo/matrix.ts` and `demo/cases.ts` are new files under `demo/**`, shared by catalog and reference.
