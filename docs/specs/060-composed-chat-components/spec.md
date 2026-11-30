@@ -14,7 +14,7 @@
 - **Neue Abhängigkeit:** `cmdk` 1.1.1 für das Command-Menü. Das letzte Release ist älter als zwölf Monate. Dafür hast du eine Ausnahme von Regel 13 erteilt. Die `/`- und `@`-Listen im Composer baut das Paket selbst, weil dort der Fokus im Textfeld bleibt.
 - **Nachweis:** Katalogfälle für alle Varianten, beide Themes und drei Geräte, Referenz-Markup und ein grüner `bun run drift`, dazu Verhaltenstests mit Testing Library.
 - **Unverändert:** keine App, kein Routing, keine Daten, keine globalen Tastenkürzel (⌘K, ?, ⌘B gehören zur AppShell in #61), kein Paraglide.
-- **Bitte prüfen:** die vorgezogenen Komponenten (Icons, SidebarItem, Keys), die `cmdk`-Ausnahme, dass die genutzten Screens final sind (auch die #61-Screens für OptionCard und CodeBlock), die deutsche Copy der Screens (vom Exporter übersetzt) und ob ich #61 nach der Freigabe anpassen darf.
+- **Bitte prüfen:** die vorgezogenen Komponenten (`Icon`, `SidebarItem`, `Keys`), die `cmdk`-Ausnahme, dass die genutzten Screens final sind (auch die #61-Screens für OptionCard und CodeBlock), die deutsche Copy der Screens (vom Exporter übersetzt) und ob ich #61 nach der Freigabe anpassen darf.
 
 ## Problem
 
@@ -123,8 +123,8 @@ No trust boundary of `docs/security.md` is touched. `ApprovalCard` and `NeedCard
 | D6  | May `cmdk` be added although its last release is older than twelve months?                                                                                    | Yes, an explicit exception to rule 13 by the Spec approver, for `cmdk` 1.1.1 in `packages/ui`.                                                                                                                                                                                          | Owner, 2026-11-30                  | AC10              |
 | D7  | Is `Keys` its own export?                                                                                                                                     | Yes: `hx-keys` and `hx-kbd` are used by `KeyboardShortcuts`, `CommandMenu`, menu rows and later the app shell; one export avoids copies. Technical decision of the spec author within D3.                                                                                               | Spec author, 2026-11-30            | AC1               |
 | D8  | May the agent update issue #61 after approval?                                                                                                                | Proposed: after Spec approval the agent edits #61 once to drop `Icons` and `SidebarItem` and link this spec. Confirmed by the Spec approval.                                                                                                                                            | Spec author; confirmed at approval | Delivery          |
+| D9  | How does choosing in the `/` and `@` lists behave?                                                                                                            | `/` and `@` open their list at the start of the field or after a space. Enter, Tab or a click chooses. The component replaces the typed `/…` or `@…` with the chosen command or handle plus one space, the cursor after it. After Send the component clears the field.                  | Owner, 2026-11-30 (two answers)    | AC5               |
 
-| D9 | How does choosing in the `/` and `@` lists behave? | `/` and `@` open their list at the start of the field or after a space. Enter, Tab or a click chooses. The component replaces the typed `/…` or `@…` with the chosen command or handle plus one space, the cursor after it. After Send the component clears the field. | Owner, 2026-11-30 (two answers) | AC5 |
 **Open questions:** None.
 
 ## Execution agreement
@@ -156,8 +156,8 @@ No trust boundary of `docs/security.md` is touched. `ApprovalCard` and `NeedCard
 ## Cold spec challenge
 
 **Reviewer:** requested deep tier, Fable 5.2: failed with a rate limit (HTTP 429); fallback per Constitution section 7 to Opus 5.5, effective model Opus 5.5 (self-report), limitation recorded.
-**Verdict:** not-ready (3 blocking, 10 non-blocking), all resolved below.
-**Focused recheck:** pending.
+**Verdict:** not-ready (3 blocking, 10 non-blocking), all resolved below; after the recheck: ready.
+**Focused recheck:** ready; all 13 findings resolved; two regressions of the fixes (the D9 row outside the table, a leftover "Icons") corrected.
 
 | Finding                                                                         | Evidence                                                                     | Resolution                                                                                                     |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
