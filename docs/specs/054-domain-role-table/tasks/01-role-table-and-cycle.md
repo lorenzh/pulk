@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** open
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27 (origin/main at change base) + Spec amendment pending in task 02
 **Complexity:** medium — new parse path and derived permissions
 **Implement tier:** standard · **Verify and task review tier:** standard
@@ -59,25 +59,25 @@
 
 **Out of bounds:** `docs/architecture.md`, `docs/CONSTITUTION.md`, README (task 02); other packages; creating real domain packages under `packages/` in the repo (scratch fixtures only).
 
-**Workspace:** `/home/lorenz/projects/pulk/.claude/worktrees/054-domain-role-table` · branch `054-domain-role-table` · use `bun` from that directory.
+**Workspace:** `.claude/worktrees/054-domain-role-table` · branch `054-domain-role-table` · use `bun` from that directory.
 
 ## Acceptance criteria
 
-- [ ] **AC-parse:** Missing role table → `BoundaryError` / CLI exit 2 — `bun test` fixture
-- [ ] **AC-diverge:** App kernel cell token differs between tables → exit 2 — `bun test`
-- [ ] **AC1:** `packages/auth-core` with allowed deps → boundaries exit 0 — `bun test`
-- [ ] **AC2:** `apps/hub` declaring `@pulk/auth-api` → exit 0 — `bun test`
-- [ ] **AC3:** `packages/auth-ui` declaring `@pulk/auth-api` → rule 2 — `bun test`
-- [ ] **AC-billing:** `packages/billing-core` (not in domains list) allowed deps → exit 0 — `bun test`
-- [ ] **AC-ui-core:** `packages/ui-core` → rule 3 — `bun test`
-- [ ] **AC-daemon-core:** daemon-shaped app (`own core`/`other core` yes) + `@pulk/auth-core` → exit 0 — `bun test`
-- [ ] **AC-own-other:** auth-core→bots-core exit 0; auth-core declaring `@pulk/auth-core` → rule 2 — `bun test`
-- [ ] **AC-api-api:** auth-api→bots-api → rule 2 — `bun test`
-- [ ] **AC-kernel-forbid:** kernel/tool declaring `@pulk/auth-core` → rule 2 — `bun test`
-- [ ] **AC4:** auth-core↔bots-core cycle → rule 4 — `bun test`
-- [ ] **AC5:** On worktree root, `bun run boundaries` and `bun run check` exit 0
-- [ ] **AC8:** Tests written failing-first (record evidence in task Attempt); `bun test packages/check-boundaries` passes coverage threshold; existing 70 tests still pass (updated fixtures OK)
-- [ ] Commit successful work with both verify verdicts pending verifier
+- [x] **AC-parse:** Missing role table → `BoundaryError` / CLI exit 2 — `bun test` fixture
+- [x] **AC-diverge:** App kernel cell token differs between tables → exit 2 — `bun test`
+- [x] **AC1:** `packages/auth-core` with allowed deps → boundaries exit 0 — `bun test`
+- [x] **AC2:** `apps/hub` declaring `@pulk/auth-api` → exit 0 — `bun test`
+- [x] **AC3:** `packages/auth-ui` declaring `@pulk/auth-api` → rule 2 — `bun test`
+- [x] **AC-billing:** `packages/billing-core` (not in domains list) allowed deps → exit 0 — `bun test`
+- [x] **AC-ui-core:** `packages/ui-core` → rule 3 — `bun test`
+- [x] **AC-daemon-core:** daemon-shaped app (`own core`/`other core` yes) + `@pulk/auth-core` → exit 0 — `bun test`
+- [x] **AC-own-other:** auth-core→bots-core exit 0; auth-core declaring `@pulk/auth-core` → rule 2 — `bun test`
+- [x] **AC-api-api:** auth-api→bots-api → rule 2 — `bun test`
+- [x] **AC-kernel-forbid:** kernel/tool declaring `@pulk/auth-core` → rule 2 — `bun test`
+- [x] **AC4:** auth-core↔bots-core cycle → rule 4 — `bun test`
+- [x] **AC5:** On worktree root, `bun run boundaries` and `bun run check` exit 0
+- [x] **AC8:** Tests written failing-first (record evidence in task Attempt); `bun test packages/check-boundaries` passes coverage threshold; existing 70 tests still pass (updated fixtures OK)
+- [x] Commit successful work with both verify verdicts pending verifier
 
 ## Baseline commands for this surface
 
@@ -107,14 +107,57 @@
 
 ## Verify
 
-**Verdict:** pending
-**Baseline comparison:** pending
-**Criteria evidence:** pending
+**Verdict:** met (attempt 1 of 3)
+**Checked head:** `f4ec5a037ef0e6ba2cb0904d7f680d0eeaf6c0d1` (clean tree). Package diff `edc8a5f..2a9a0f7` is the same `packages/check-boundaries` tree as `edc8a5f..HEAD`.
+**Verifier:** requested Cursor Task / Grok 4.7 (`grok-4.7-high`); effective Grok 4.7 (self-reported). Cold check of the packet and the diff.
+**Baseline comparison:** Held, with the expected larger suite. Baseline at `4542e52` was 70 pass, boundaries `ok (2 workspaces, 37 files)`, `bun run check` pass, `bun run typecheck` pass. This run: 92 pass, 0 fail; boundaries `ok (2 workspaces, 38 files)`; check pass; typecheck pass. The extra scanned file is `role.test.ts`.
+
+| Command                              | Result                                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `bun test packages/check-boundaries` | exit 0. 92 pass, 0 fail, 159 expect() calls, 6 files. Lines 99.72%, functions 100% (`bunfig.toml` threshold 80%). |
+| `bun run typecheck`                  | exit 0 (`tsc --noEmit`).                                                                                          |
+| `bun run check`                      | exit 0. Biome: 194 files, no fixes. Then `boundaries: ok (2 workspaces, 38 files)`.                               |
+| `bun run boundaries`                 | exit 0. `boundaries: ok (2 workspaces, 38 files)`.                                                                |
+
+**Criteria evidence:** Every named test below passed inside that one `bun test` run. Existing test files are unchanged in `edc8a5f..HEAD`; `role.test.ts` adds 22 tests, and 92 − 22 = 70.
+
+| Criterion               | Result | Evidence                                                                                                                                                                                                                                                                          |
+| ----------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-parse                | pass   | `role.test.ts`: "a missing role table is exit 2 with zero workspaces" expects `BoundaryError` matching `no role table under "### Domain packages"` and `main` code 2. Also pass: table after the next `##`, bad cell, missing `` `*-ui` `` column, missing `packages/<d>-ui` row. |
+| AC-diverge              | pass   | "a written token — versus no is exit 2": message names both tokens; `main` code 2.                                                                                                                                                                                                |
+| AC1                     | pass   | "AC1: auth-core with allowed dependencies passes" expects `[]`.                                                                                                                                                                                                                   |
+| AC2                     | pass   | "AC2: apps/hub may declare @pulk/auth-api" expects `[]`.                                                                                                                                                                                                                          |
+| AC3                     | pass   | "AC3: auth-ui declaring @pulk/auth-api is rule 2" expects rule 2 on `packages/auth-ui/package.json`.                                                                                                                                                                              |
+| AC-billing              | pass   | "AC-billing: billing-core is allowed without a domains-list row" expects `[]`.                                                                                                                                                                                                    |
+| AC-ui-core              | pass   | "AC-ui-core: a kernel name used as a domain matches no role" expects rule 3, `workspace packages/ui-core matches no role`.                                                                                                                                                        |
+| AC-daemon-core          | pass   | "AC-daemon-core: daemon may declare any domain -core" expects `[]`. The production role row for `apps/daemon` has `own core` and `other core` `yes`.                                                                                                                              |
+| AC-own-other            | pass   | "auth-core may declare @pulk/bots-core" expects `[]`. "auth-core declaring itself is rule 2 and not rule 4" expects only rule 2.                                                                                                                                                  |
+| AC-api-api              | pass   | "AC-api-api: auth-api declaring @pulk/bots-api is rule 2" expects rule 2.                                                                                                                                                                                                         |
+| AC-kernel-forbid        | pass   | "a kernel library or tool declaring @pulk/auth-core is rule 2" expects rule 2 for `packages/protocol` and `packages/design-export`.                                                                                                                                               |
+| AC4                     | pass   | "auth-core and bots-core depending on each other is rule 4": rule 4, file `packages/auth-core/package.json`, message lists `packages/auth-core → packages/bots-core → packages/auth-core`. "source imports are not cycle edges" expects `[]`.                                     |
+| AC5                     | pass   | `bun run boundaries` exit 0 and `bun run check` exit 0, both at the worktree root.                                                                                                                                                                                                |
+| AC8                     | pass   | Attempt 1 records the red run: 70 pass, 22 fail, then green. This run: 92 pass, 0 fail, coverage above 80%. The other five test files are outside the diff, so those 70 tests still pass on the updated fixture.                                                                  |
+| Commit pending verifier | pass   | `2a9a0f7` commits the package and this Attempt row. Status stayed open and Verify stayed pending in that commit.                                                                                                                                                                  |
 
 ## Task review
 
-**Copied rules:** pending
-**Surface:** pending
-**Completion:** pending
-**Legibility:** pending
-**Notes:** pending
+**Copied rules:** yes
+**Surface:** yes
+**Completion:** yes
+**Legibility:** yes
+**Verdict:** clean
+**Notes:** info, none carried
+
+| Question                                              | Answer | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Were copied rules obeyed?                             | yes    | B1: `parseHeader` still requires an empty kernel corner; `parseRoleHeader` accepts `Row imports column`; `findRoleHeading` starts after the kernel table and stops at the next `##`. A missing table throws `BoundaryError`, and `main` returns exit 2. B1/B3: `assertOneApp` compares the written tokens (`—` versus `no` in the test). B2: `ui-core` is rule 3 and `billing-core` passes. B3: `allowsKernel` refuses a domain package; `allowsApp` treats either core column as any `-core`; `allowsDomain` uses the `packages/<d>-*` row. B4: `coreTargets` reads the four dependency fields and skips the workspace's own package; the import fixture expects an empty violation list. B5 and AC5: boundaries and check exit 0. Plan risk: the role header is a separate parser, and tokens are compared before `booleans()`. Rule 9: Attempt 1 records the failing run. Rule 3: the suite and gates use Bun. Rule 5: `bun run check` exit 0. |
+| Did edits stay within the task surface?               | yes    | `git diff --stat edc8a5f..HEAD -- packages/check-boundaries`: `src/check.ts`, `errors.ts`, `fixture.ts`, `index.ts`, `matrix.ts`, `role.test.ts` only. `package.json` is unchanged. `2a9a0f7` also updates this Attempt row, which the packet requires.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| Is the work finished?                                 | yes    | Each criterion above passed. `scanRepository` calls `checkCoreCycles`. A missing role table throws, so the check reads the table.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Is the diff legible without its author's explanation? | yes    | `parseRoleHeader`, `allowsApp`, `allowsDomain`, and `checkCoreCycles` name the rules. The comment on `parseRoleHeader` states the corner cell. The comment in `coreTargets` states that a self-dependency is rule 2. The rule 4 test states the file and the cycle text.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+
+Info:
+
+- `f4ec5a0` writes the execution decisions into `spec.md`. The sentence in this file's Execution decisions matches `2a9a0f7`. At `f4ec5a0`, `spec.md` holds the decision table, including the required role-table columns.
+- `roleTableFor` gives every side template the same cells, so the existing kernel fixtures stay valid. The acceptance tests load `docs/architecture.md`.
+- The boundaries count moved from 37 files to 38 because `role.test.ts` is scanned. The exit code stayed 0.
+- Uncovered lines remain in `scanner.ts` (68-69, 163, 191). Line coverage stays 99.72%, the baseline figure.
