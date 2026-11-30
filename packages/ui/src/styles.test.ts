@@ -74,8 +74,6 @@ type TokensJson = {
 	type: { families: Record<string, string> };
 };
 
-// The test reads these top-level groups of tokens.json: colours, shadows, spacing, radius and the
-// font families. A new top-level group in tokens.json is not covered until it is added here.
 // The custom properties per theme that tokens.json defines: a token with a light and a dark
 // value belongs to both themes; a token with one value (spacing, radius, the font families
 // `--font-<family>`) is defined once on `:root`, which this file counts as the light theme.
@@ -88,6 +86,9 @@ function variablesOfTokens(
 		light: new Map<string, string>(),
 		dark: new Map<string, string>(),
 	};
+	// These are the top-level groups of tokens.json that the test reads: colours, shadows, spacing,
+	// radius and the font families. A new top-level group is not covered until it is added to
+	// this list.
 	const tokens = [
 		...json.color.tokens,
 		...json.shadow.tokens,

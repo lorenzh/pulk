@@ -314,8 +314,8 @@ async function focusCatalogMenuRow(
 	id: string,
 	errors: string[],
 ): Promise<Sample[]> {
-	// Without this focus the page has no focused element inside the menu, so ArrowDown has no
-	// menu to move in and no row gets focus.
+	// An open menu already holds the focus on the catalog page. Focusing it again is a guard that
+	// makes ArrowDown start from the menu even if that changes; ArrowDown then moves to the first row.
 	await page.focus(`[data-case="${id}"] [role=menu]`);
 	await page.keyboard.press("ArrowDown");
 	return readFocused(page, id, errors);
