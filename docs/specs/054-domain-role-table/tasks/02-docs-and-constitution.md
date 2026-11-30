@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** open
-**Verify attempts:** 1 / 3
+**Status:** done
+**Verify attempts:** 2 / 3
 **Compiled against constitution ratified:** 2026-11-27 + Spec AC7
 **Complexity:** low — docs only
 **Implement tier:** quick · **Verify and task review tier:** quick
@@ -55,10 +55,10 @@ None yet.
 ## Acceptance criteria
 
 - [x] AC6: architecture no longer claims domain packages blocked / script ignores role table; check table updated — grep/read evidence
-- [ ] AC7: Allowed surfaces generic; Stable bindings tier-only; K\* row; “No external CLI…” kept — read evidence
+- [x] AC7: Allowed surfaces generic; Stable bindings tier-only; K\* row; “No external CLI…” kept — read evidence
 - [x] README documents role table, domain recognition, rule 4
 - [x] `bun run check` still passes on the branch
-- [ ] Commit; Status done only by verifier
+- [x] Commit; Status done only by verifier
 
 ## Baseline commands for this surface
 
@@ -84,10 +84,10 @@ English message; do not push unless asked.
 
 ## Verify
 
-**Verdict:** not met (attempt 1 of 3)
-**Checked head:** `dd9498e0538e6d4749e050bf90cc2fccea4ebb85` (clean tree). Docs diff `364bf1e..dd9498e` is that commit.
+**Verdict:** met (attempt 2 of 3)
+**Checked head:** `ae7ce59e13a9d4f0b2b24fb37cae428b3a00e5bf` (clean tree). The K13 edit is `debd956..ae7ce59`: `docs/CONSTITUTION.md` and the Attempt 2 row. Docs content under test is that commit. Attempt 1's not-met verdict stays in the log and in `debd956`.
 **Verifier:** requested Cursor Task / Grok 4.7 (`grok-4.7-high`); effective Grok 4.7 (self-reported). Cold check of the packet and the diff.
-**Baseline comparison:** Held for the gate this task can break. Baseline at `4542e52` was `bun run check` pass. This run at `dd9498e`: exit 0.
+**Baseline comparison:** Held for the gate this task can break. Baseline at `4542e52` was `bun run check` pass. This run at `ae7ce59`: exit 0.
 
 | Command         | Result                                                                              |
 | --------------- | ----------------------------------------------------------------------------------- |
@@ -95,31 +95,31 @@ English message; do not push unless asked.
 
 **Criteria evidence:**
 
-| Criterion                            | Result | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| ------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC6                                  | pass   | `docs/architecture.md` Development tools no longer says the script ignores the role table or that domain packages wait on follow-up #54. It says the script reads both tables, the role table supplies the derived `<domain>-<side>` row and the apps' domain cells, and the script rejects a `-core` cycle. The first table stays the ADR 0004 kernel matrix. The check table names script rule 2 for C1 import direction and for C5, and script rule 4 for rule 8. |
-| AC7                                  | fail   | Allowed surfaces is any host with cold Anthropic workers; Claude Code's Agent tool and Cursor Task are examples; "No external CLI without an amendment." remains. Stable bindings is one tier table: quick Sonnet 5.5, standard Opus 5.5, deep Fable 5.2. The new §8 row is `K12`. On `origin/main` (`1c6ac1a`) that id is already `K12: sections 4 and 6, drift check` (change 034, `9c383b2`). The next free id is K13.                                            |
-| README                               | pass   | `packages/check-boundaries/README.md` locates the role table (first table under `### Domain packages` after the kernel matrix), states domain recognition (`<domain>-core\|api\|ui`, kernel/tool names excluded), states rule 4 (`package.json` edges, cycle message), and states the effective columns. Frontmatter description and keywords name the role table.                                                                                                   |
-| `bun run check`                      | pass   | exit 0 at the worktree root, as in the command table.                                                                                                                                                                                                                                                                                                                                                                                                                |
-| Commit; Status done only by verifier | fail   | `dd9498e` commits the three docs and the Attempt row and leaves Status open. Status stays open because AC7 fails.                                                                                                                                                                                                                                                                                                                                                    |
+| Criterion                            | Result | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ------------------------------------ | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC6                                  | pass   | `docs/architecture.md` Development tools says the script reads both tables under "Dependency rules", the role table supplies the derived `<domain>-<side>` row and the apps' domain cells, and the script rejects a `-core` cycle. The first table stays the ADR 0004 kernel matrix. No claim that domain packages wait on follow-up #54 or that the script ignores the role table. The check table names script rule 2 for C1 import direction and for C5, and script rule 4 for rule 8. The daemon sentence "it has no domain packages" is the product cut, not that claim. |
+| AC7                                  | pass   | Allowed surfaces is any host with cold Anthropic workers; Claude Code's native Agent tool and Cursor Task are examples, not an exclusive list; "No external CLI without an amendment." remains. Stable bindings is one tier table: quick Sonnet 5.5, standard Opus 5.5, deep Fable 5.2. The §8 row is K13. `origin/main` (`1c6ac1a`) ends at K12 for change 034 (`9c383b2`, drift check) and has no K13. This file has K13 and does not claim K12.                                                                                                                            |
+| README                               | pass   | `packages/check-boundaries/README.md` locates the role table (first table under `### Domain packages` after the kernel matrix), states domain recognition (`<domain>-core\|api\|ui`, kernel/tool names excluded), states rule 4 (`package.json` edges, cycle message), and states the effective columns. Frontmatter description and keywords name the role table. Unchanged since the attempt 1 pass.                                                                                                                                                                        |
+| `bun run check`                      | pass   | exit 0 at the worktree root, as in the command table.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Commit; Status done only by verifier | pass   | `dd9498e` and `ae7ce59` leave Status open. This record sets Status done.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Task review
 
-**Copied rules:** no
+**Copied rules:** yes
 **Surface:** yes
-**Completion:** no
+**Completion:** yes
 **Legibility:** yes
-**Verdict:** blocked
-**Notes:** The block is the amendment id. AC6, the README, and `bun run check` pass. Next edit: number this amendment K13. Keep origin/main's K12 drift-check row when the histories join.
+**Verdict:** clean
+**Notes:** info, none carried
 
-| Question                                              | Answer | Evidence                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Were copied rules obeyed?                             | no     | Spec B6 / AC7 requires the next free `K*` id, confirmed on `origin/main` and on this file. This file before `dd9498e` ended at K11. `origin/main` already has K12 for change 034, so K12 is not free. The other copied clauses hold: architecture text, check table, Allowed surfaces, the single tier table, the kept CLI sentence, the README topics, and frontmatter on all three files. |
-| Did edits stay within the task surface?               | yes    | `git show --name-status dd9498e`: `docs/architecture.md`, `docs/CONSTITUTION.md`, `packages/check-boundaries/README.md`, and this task file (the Attempt row the packet requires). No script or test path.                                                                                                                                                                                  |
-| Is the work finished?                                 | no     | AC6, the README, and `bun run check` are done. The amendment row reuses K12, so AC7 is not done.                                                                                                                                                                                                                                                                                            |
-| Is the diff legible without its author's explanation? | yes    | Development tools names both tables, the derived rows, and rule 4. The check table names script rules 2 and 4. Allowed surfaces and Stable bindings state the host rule and the three tiers. The README headings state location, recognition, effective columns, and rule 4.                                                                                                                |
+| Question                                              | Answer | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Were copied rules obeyed?                             | yes    | Spec B6 / AC7: the new row is K13, the next free id. `origin/main` assigns K12 to change 034; this file does not use K12. Allowed surfaces, the single tier table, and the kept CLI sentence match the proposed wording. AC6 architecture text and the check table name script rules 2 and 4. The README states location, recognition, effective columns, and rule 4. Frontmatter is present on `docs/architecture.md`, `docs/CONSTITUTION.md`, and the package README (rule 18). |
+| Did edits stay within the task surface?               | yes    | `git diff --name-status 364bf1e..ae7ce59`: `docs/architecture.md`, `docs/CONSTITUTION.md`, `packages/check-boundaries/README.md`, this task file, and `log.md` (the attempt 1 not-met row). `ae7ce59` itself changes only `docs/CONSTITUTION.md` and this task file. No script or test path.                                                                                                                                                                                      |
+| Is the work finished?                                 | yes    | AC6, AC7, the README, and `bun run check` pass. The amendment id is K13.                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Is the diff legible without its author's explanation? | yes    | Development tools names both tables, the derived rows, and rule 4. The check table names script rules 2 and 4. Allowed surfaces and Stable bindings state the host rule and the three tiers. The §8 row is labelled K13 and names change 054. The README states location, recognition, effective columns, and rule 4.                                                                                                                                                             |
 
 Info:
 
-- `origin/main` moved past merge-base `0d2ea41` in `9c383b2` (2026-11-30 10:28 +0100), which ratified K12 before this verify. The branch copy of the constitution still ends at K11 plus this change's row.
+- `origin/main` at `1c6ac1a` still ends its amendment table at K12 (change 034, `9c383b2`). Merge base `0d2ea41` has neither row. K12 and the section 4 and 6 drift wording stay on `origin/main` until the histories join; `ae7ce59` does not delete them.
 - Remaining "blocked" hits in `docs/architecture.md` are C4 multi-tenancy and the bot state `blocked`, not the #54 follow-up.
