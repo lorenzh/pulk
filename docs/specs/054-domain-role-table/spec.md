@@ -196,4 +196,8 @@ No ADR file change required beyond what architecture already states for #54.
 
 ## Execution decisions
 
-None.
+| Decision                                                                                                                                                       | Reason                                                                                                                  | Impact                                | Date             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------- |
+| Self-dependency on a `-core` package is rule 2 only, not a one-node rule 4 cycle                                                                               | Spec AC-own-other treats `auth-core`→`@pulk/auth-core` as rule 2; a trivial self-loop is not the cycle the AC describes | Rule 4 reports multi-node cycles only | 2026-11-30 agent |
+| Rule 4 violation is filed on the lexicographically first workspace's `package.json`; message lists the cycle from there                                        | Need a stable file attribution for sorted violation output                                                              | CLI/test expectations for rule 4      | 2026-11-30 agent |
+| Role table invalid (exit 2) if it lacks a kernel column, `own core`, `other core`, `` `*-api` ``, `` `*-ui` ``, or a `packages/<d>-core\|api\|ui` template row | Role table must be complete enough to derive permissions                                                                | Parser exit-2 cases                   | 2026-11-30 agent |
