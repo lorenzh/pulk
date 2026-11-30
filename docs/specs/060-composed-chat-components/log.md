@@ -12,3 +12,4 @@
 | 2026-11-30 | Plan        | main session   | Plan drafted (8 tasks, all medium but documentation low); plan review dispatched: deep tier requested, Fable blocked until 06:00, fallback Opus 5.5                                           |
 | 2026-11-30 | Preparation | main session   | Baseline captured at f2f7f35: check, typecheck, test (243), boundaries, audit, drift (564 cases, 0 differences, with system Chromium) all pass                                                |
 | 2026-11-30 | Plan        | main session   | Plan review (effective Opus 5.5, fallback for Fable): fix-first, 4 blocking + 8 non-blocking, all taken; E1 escalated and answered by the Spec approver; ten tasks; plan technically complete |
+| 2026-11-30 | Preparation | main session   | Packets ready: 00-common plus tasks 01–10; coverage map in plan.md has no unmatched rows                                                                                                      |
