@@ -182,7 +182,7 @@ pattern, medium spans files or introduces a pattern, high changes dependent cont
 
 | Rule                          | Value                                                                                                                                                                                                                                                                     | Source/permanence                           |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Allowed surfaces              | Native Agent tool of Claude Code (Anthropic models). No external CLI without an amendment.                                                                                                                                                                                | interview, permanent                        |
+| Allowed surfaces              | Any host surface that provides cold Anthropic workers, with this constitution's tier-to-model bindings, isolation and fallbacks. Claude Code's native Agent tool and Cursor Task (subagents) are examples, not an exclusive list. No external CLI without an amendment.   | interview 2026-11-30, change 054; permanent |
 | Selection and ceiling         | Pinned by the tier table. Sonnet 5.5 never receives a task above the quick tier. Effort is inherited from the surface unless a run's agreement sets it.                                                                                                                   | interview, permanent                        |
 | Role tuples/fallbacks         | A model that is unavailable or fails its recovery limit is replaced once: Sonnet 5.5 → Opus 5.5; Opus 5.5 → Fable 5.2; Fable 5.2 → Opus 5.5 with the limitation recorded. If the replacement is also unavailable, terminal failure applies.                               | default, permanent                          |
 | Identity evidence             | Each worker record states the requested model and the effective model. The effective model comes from the surface where it reports one; otherwise from the worker's self-report, recorded as such. A configured alias is not confirmation.                                | default, permanent                          |
@@ -206,11 +206,13 @@ The approved contract keeps its version identity.
 
 ### Stable bindings
 
-| Surface/provider              | Role/tier | Model                 | Supported effort | Source    |
-| ----------------------------- | --------- | --------------------- | ---------------- | --------- |
-| Native Agent tool / Anthropic | standard  | Opus 5.5 (`opus`)     | inherited        | interview |
-| Native Agent tool / Anthropic | deep      | Fable 5.2 (`fable`)   | inherited        | interview |
-| Native Agent tool / Anthropic | quick     | Sonnet 5.5 (`sonnet`) | inherited        | interview |
+One table, keyed by tier, for every allowed host surface.
+
+| Tier     | Model                 | Supported effort | Source                           |
+| -------- | --------------------- | ---------------- | -------------------------------- |
+| quick    | Sonnet 5.5 (`sonnet`) | inherited        | interview 2026-11-30, change 054 |
+| standard | Opus 5.5 (`opus`)     | inherited        | interview 2026-11-30, change 054 |
+| deep     | Fable 5.2 (`fable`)   | inherited        | interview 2026-11-30, change 054 |
 
 Revalidate on resume. A model name here is a request; each worker record states the
 effective model.
@@ -248,3 +250,4 @@ Prefixes: A1 to A12 belong to the first documentation change (004); K1 and later
 | 2026-11-29 | K9: section 4, boundary check                                                             | `bun run check` includes the workspace boundary script, which replaces the Biome rule `noRestrictedImports` (change 010, ADR 0004)                                                                                                                                     | Lorenz Hilpert |
 | 2026-11-29 | K10: rule 5 and section 4, `pre-commit` coverage                                          | The `pre-commit` hook checks every staged file that Biome covers, Markdown and YAML included (change 022)                                                                                                                                                              | Lorenz Hilpert |
 | 2026-11-29 | K11: rule 6, `hx-` components as the reference                                            | `packages/ui` implements the `hx-` components with Tailwind v4 and shadcn/ui; `bundle.css` is the reference (change 049)                                                                                                                                               | Lorenz Hilpert |
+| 2026-11-30 | K12: section 7, Allowed surfaces and Stable bindings                                      | Any host surface with cold Anthropic workers may run the tiers; Claude Code's native Agent tool and Cursor Task are examples. Stable bindings are one tier-keyed table. No external CLI without an amendment (change 054)                                              | Lorenz Hilpert |
