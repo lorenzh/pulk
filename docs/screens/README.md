@@ -16,9 +16,13 @@ Exporting screens and syncing the design system follow the skill `exporting-desi
 
 Screen files:
 
+- [`auth.md`](auth.md): sign-in, reset, sign-up, invitation and avatar (#61).
+- [`bots.md`](bots.md): creating a bot and its settings (#61).
 - [`chat.md`](chat.md): the bot chat and the team chat (#60).
+- [`machines.md`](machines.md): the machines list, connecting a machine and a machine (#61).
 - [`needs.md`](needs.md): the page "Needs you" (#60).
-- [`shell.md`](shell.md): the app shell, so far the command menu and the keyboard shortcuts (#60).
+- [`settings.md`](settings.md): the personal settings (#61).
+- [`shell.md`](shell.md): the app shell (#61) with the command menu and the keyboard shortcuts (#60).
 
 ## Files and areas
 
