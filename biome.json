@@ -47,6 +47,11 @@
 			}
 		}
 	},
+	"css": {
+		"parser": {
+			"tailwindDirectives": true
+		}
+	},
 	"javascript": {
 		"formatter": {
 			"quoteStyle": "double"
@@ -194,6 +199,14 @@
 							}
 						}
 					}
+				}
+			}
+		},
+		{
+			"includes": ["docs/**"],
+			"css": {
+				"parser": {
+					"tailwindDirectives": false
 				}
 			}
 		}

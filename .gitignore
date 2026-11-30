@@ -7,3 +7,5 @@ coverage/
 !.env.example
 .DS_Store
 *.log
+packages/ui/demo/styles.out.css
+packages/ui/demo/reference.html

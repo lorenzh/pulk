@@ -13,8 +13,8 @@ export type SandboxResult = { json: string | undefined; log: string[] };
 
 type PageInput = { script: string; serializer: string };
 
-// Runs in the page. It must not use anything outside itself, and it avoids DOM types because
-// tsconfig.json has no DOM lib.
+// Runs in the page. It must not use anything outside itself, and it avoids DOM types so that it
+// does not depend on the DOM lib of tsconfig.json.
 function runInPage(input: PageInput): string {
 	class DCLogic {
 		props: Record<string, unknown>;

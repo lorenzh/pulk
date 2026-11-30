@@ -52,9 +52,9 @@ major version. Every other entry says "pinned when added".
 
 ### Web UI
 
-| Choice                                                                                                                                                                                                                                                                              | Purpose                  | Status  |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------- |
-| React 19 single-page app with the React Compiler (`babel-plugin-react-compiler` with `@babel/core` in a Bun plugin), bundled and served in development by Bun, Tailwind through `@tailwindcss/cli`, pinned when added; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md) | The web UI of `apps/web` | planned |
+| Choice                                                                                                                                                                                                                                                                                                               | Purpose                  | Status                                                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| React 19.3.1 (`react`, `react-dom`) single-page app with the React Compiler (`babel-plugin-react-compiler` with `@babel/core` in a Bun plugin, pinned when added), bundled and served in development by Bun, Tailwind through `@tailwindcss/cli` 4.3.5; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md) | The web UI of `apps/web` | in use (React and Tailwind in `packages/ui` and its catalog, which runs without the React Compiler); the app and the compiler planned |
 
 ### UI routing and server state
 
@@ -82,27 +82,27 @@ major version. Every other entry says "pinned when added".
 
 ### UI styling and components
 
-| Choice                                                                                              | Purpose                                                                                                                                                                                                                                                                                         | Status  |
-| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Tailwind v4, shadcn/ui theme, `hx-` components (reference), Geist and Geist Mono, pinned when added | Styling and components of the web UI, after the design system: `packages/ui` implements the `hx-` components of [`design/bundle.css`](design/bundle.css) as React components with Tailwind v4 and shadcn/ui and is the only workspace that styles ([code conventions](code-conventions.md#web)) | planned |
+| Choice                                                                                                                     | Purpose                                                                                                                                                                                                                                                                                         | Status                                                                                                |
+| -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Tailwind v4 (`tailwindcss` 4.3.5), shadcn/ui theme, `hx-` components (reference), Geist and Geist Mono (pinned when added) | Styling and components of the web UI, after the design system: `packages/ui` implements the `hx-` components of [`design/bundle.css`](design/bundle.css) as React components with Tailwind v4 and shadcn/ui and is the only workspace that styles ([code conventions](code-conventions.md#web)) | in use (Tailwind and the token stylesheet in `packages/ui`; the Geist font files are not shipped yet) |
 
 ### UI building blocks
 
-| Choice                                             | Purpose                                                                                                                                                    | Status  |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `radix-ui` and `tailwind-merge`, pinned when added | Accessible primitives and class merging for the shadcn/ui components of `packages/ui`; no animation package and no icon set (design system: Motion, Icons) | planned |
+| Choice                                      | Purpose                                                                                                                                                    | Status |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| `radix-ui` 1.8.1 and `tailwind-merge` 3.7.1 | Accessible primitives and class merging for the shadcn/ui components of `packages/ui`; no animation package and no icon set (design system: Motion, Icons) | in use |
 
 ### Component catalog
 
-| Choice                                                                                                                              | Purpose                                                                                                                                                    | Status  |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| Own catalog page `demo/` in `packages/ui`, served by Bun's dev server; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md) | Every component of `packages/ui` in all variants and states, both themes and the three devices; the page the drift check against `design/bundle.css` reads | planned |
+| Choice                                                                                                                              | Purpose                                                                                                                                                    | Status |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Own catalog page `demo/` in `packages/ui`, served by Bun's dev server; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md) | Every component of `packages/ui` in all variants and states, both themes and the three devices; the page the drift check against `design/bundle.css` reads | in use |
 
 ### UI unit tests
 
-| Choice                                                                                                                                                                                          | Purpose                                                | Status  |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------- |
-| happy-dom through `@happy-dom/global-registrator` preloaded by `bun:test`, Testing Library (`@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`), pinned when added | Tests of components and hooks by role and visible text | planned |
+| Choice                                                                                                                                                                                                                                                                                                                                      | Purpose                                                | Status |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ------ |
+| happy-dom through `@happy-dom/global-registrator` preloaded by `bun:test`, Testing Library (`@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`): `@happy-dom/global-registrator` and `happy-dom` 21.0.4, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2, `@testing-library/user-event` 14.6.13 | Tests of components and hooks by role and visible text | in use |
 
 ### Validation and wire types
 
@@ -130,9 +130,9 @@ major version. Every other entry says "pinned when added".
 
 ### End-to-end tests
 
-| Choice                        | Purpose                                  | Status                                                                                                        |
-| ----------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Playwright, pinned when added | End-to-end tests against the started app | in use (`playwright-core` 1.63.0 in `packages/design-export` for the design export); end-to-end tests planned |
+| Choice                        | Purpose                                  | Status                                                                                                                                                                     |
+| ----------------------------- | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Playwright, pinned when added | End-to-end tests against the started app | in use (`playwright-core` 1.63.0 in `packages/design-export` for the design export and in `packages/ui` for the drift check against the catalog); end-to-end tests planned |
 
 ### Code quality analysis
 
