@@ -2,8 +2,8 @@
 
 **Origin:** plan
 **Path:** normal
-**Status:** open
-**Verify attempts:** 0 / 3
+**Status:** done
+**Verify attempts:** 1 / 3
 **Compiled against constitution ratified:** 2026-11-27, amended through K12 (`9c383b2`)
 **Complexity:** low — documentation of what was built, bounded existing pattern
 **Implement tier:** quick (Sonnet 5.5) · **Verify and task review tier:** quick (Sonnet 5.5)
@@ -72,7 +72,10 @@ None.
 - [ ] `packages/ui/README.md` (frontmatter kept, rule 18) documents purpose, the exported components with their `hx-` counterparts, how to add a component (pattern, catalog case, reference markup), `bun run demo`, `bun run drift` (needs Chromium), the no-text and typed-variant rules, and an example that renders a `Button` and a `Dialog`. Every command and export named exists. — `bun run check` → pass; the verifier runs each named command or checks each export.
 - [ ] `docs/tech-stack.md`: the rows for Tailwind, `radix-ui`, `tailwind-merge`, React, the test libraries and the component catalog show the pinned versions and status `in use`; the Playwright row names the drift check as a second use of `playwright-core`. — read-through against `packages/ui/package.json`.
 - [ ] `docs/code-conventions.md` (Web): the sentence about the review comparing a changed component with its counterpart "until a tool catches the drift" points to `bun run drift`. The generated-files override is untouched.
-- [ ] `CLAUDE.md`: the command table gains `bun run drift` (head gate, needs Chromium), and the layout section names `packages/ui`. No other change.
+- [ ] `CLAUDE.md`: the command table gains `bun run drift` (head gate, needs Chromium), and the layout section names `packages/ui`. The sentence in "What pulk is" that says no product workspace exists yet is corrected: `packages/ui` is the first product workspace (a component library); the sentence that nothing describes the product's code architecture stays true for the apps and the other libraries and is kept in that sense. No other change.
+
+**Packet repair (1 of 1), main session, 2026-11-30:** the CLAUDE.md criterion above gained the correction of the stale "What pulk is" sentence, found by the implementer.
+
 - [ ] Frontmatter of every changed document under `docs/` stays valid; no document outside the listed paths changes. — `bun run check` → pass; `git diff --stat`.
 
 ## Baseline commands for this surface
@@ -99,23 +102,38 @@ Failed implementation edits are not committed as successful work. Preserve count
 
 ## Verify log
 
-| Attempt | Criteria met | Baseline held | Notes |
-| ------- | ------------ | ------------- | ----- |
+| Attempt | Criteria met | Baseline held | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------- | ------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1       | yes          | yes           | `bun run check` pass (281 files, boundaries ok). README: 18 exports in `src/index.ts` = 18 table rows plus `cn`; `hx-` names match the component doc comments; Radix primitives match imports; scripts `demo`, `drift` exist (root `drift` forwards); Chromium text matches `drift/run.ts` (`PLAYWRIGHT_CHROMIUM_EXECUTABLE`) and design-export README Configuration; Button and Dialog example matches props (`trigger`, `title`, `description`, `closeLabel`, `footer`, `children`). tech-stack versions equal `packages/ui/package.json`; status `in use` only for built items. code-conventions and CLAUDE.md changed only as allowed. Frontmatter valid (README 5 tags, 9 keywords; other docs untouched). `git status`: only allowed paths. |
 
-**Verifier:** pending
-**Verdict:** pending
+**Verifier:** Sonnet 5.5 (fresh context)
+**Verdict:** pass
 
 ## Task review
 
-| #   | Question                               | Answer  | Evidence |
-| --- | -------------------------------------- | ------- | -------- |
-| 1   | Rules in force obeyed?                 | pending |          |
-| 2   | Stayed inside the surface?             | pending |          |
-| 3   | Work finished?                         | pending |          |
-| 4   | Diff legible without author reasoning? | pending |          |
+| #   | Question                               | Answer | Evidence                                                                     |
+| --- | -------------------------------------- | ------ | ---------------------------------------------------------------------------- |
+| 1   | Rules in force obeyed?                 | yes    | Bun only, English, frontmatter valid, check passes, no hook skipped.         |
+| 2   | Stayed inside the surface?             | yes    | `git status` shows only the five allowed paths.                              |
+| 3   | Work finished?                         | yes    | All criteria and the packet repair met; nothing planned documented as built. |
+| 4   | Diff legible without author reasoning? | yes    | Small diffs, each maps to a criterion.                                       |
 
-**Verdict:** pending
+**Verdict:** clean
 
 | Note | Mark | Why |
 | ---- | ---- | --- |
 | None |      |     |
+
+## Implementation record
+
+**Files changed:** `packages/ui/README.md`, `docs/tech-stack.md`, `docs/code-conventions.md`, `CLAUDE.md`, this task file.
+
+- **AC1 (README):** rewrote the README, frontmatter kept (5 tags, 10 keywords). It has purpose, a component table with the `hx-` counterparts (18 components, compared with the exports of `src/index.ts`), the rules (no text, typed variants), an example with `Button` and `Dialog`, commands, catalog (`bun run demo`, `?case=<id>`), drift check (`PLAYWRIGHT_CHROMIUM_EXECUTABLE`, taken from `drift/run.ts`), and how to add a component. Checked against `package.json` scripts, `demo/matrix.ts` overlays and the file layout of `demo/`. No command was run besides `bun run check`.
+- **AC2 (tech-stack):** the React, Tailwind, `radix-ui`/`tailwind-merge`, catalog and test-library rows show the versions of `packages/ui/package.json` and `in use`; the Playwright row names the drift check.
+- **AC3 (code-conventions):** the "until a tool catches the drift" sentence now points to `bun run drift`. Nothing else touched.
+- **AC4 (CLAUDE.md):** one table row, a head-gate sentence under the table, one layout bullet naming `packages/ui`.
+- **AC5:** `bun run check` passes; `git status` shows only the four listed paths plus this file.
+
+Packet repair: the "What pulk is" sentence in `CLAUDE.md` (line 9) now names `packages/ui` as the first product workspace.
+
+**Doubts for the verifier:** (1) The Geist font files are not shipped; the Tailwind row says so.
