@@ -74,9 +74,13 @@ type TokensJson = {
 	type: { families: Record<string, string> };
 };
 
+// The test reads these top-level groups of tokens.json: colours, shadows, spacing, radius and the
+// font families. A new top-level group in tokens.json is not covered until it is added here.
 // The custom properties per theme that tokens.json defines: a token with a light and a dark
 // value belongs to both themes; a token with one value (spacing, radius, the font families
 // `--font-<family>`) is defined once on `:root`, which this file counts as the light theme.
+// These single-value tokens are the same in both themes, so they are expected in `:root` only;
+// the dark side expects just the tokens that have a dark value.
 function variablesOfTokens(
 	json: TokensJson,
 ): Record<Theme, Map<string, string>> {
@@ -142,6 +146,8 @@ describe("styles.css tokens", () => {
 				.map(
 					([name, value]) => `${name}: ${value} (found: ${defined.get(name)})`,
 				);
+			// `missing` lists every token of this theme that styles.css lacks or defines with another
+			// value; it must be empty, so styles.css and tokens.json agree.
 			expect(missing).toEqual([]);
 		});
 	}

@@ -192,6 +192,9 @@ function readStyles(input: Input): Sample[] {
 	return [...document.querySelectorAll<HTMLElement>(input.selector)].flatMap(
 		(el) => {
 			const style = getComputedStyle(el, input.pseudo);
+			// Applies to real pseudo-elements only (`input.pseudo` is set). A stand-in element
+			// (a catalog element named `x::after` or `x::before`) is read without a pseudo
+			// selector, since it is an ordinary element, so this skip never applies to it.
 			if (input.pseudo && style.getPropertyValue("content") === "none") {
 				return [];
 			}
@@ -220,6 +223,9 @@ const partSelector = "[data-case] [data-part]";
 const standInSelector =
 	'[data-case] [data-part$="::before"], [data-case] [data-part$="::after"]';
 
+// The elements that are read for their own styles and for their real pseudo-elements. Stand-in
+// elements are left out: they are read through `standInSelector` as a pseudo-element, and as
+// parts of their own they would be a sample that the reference has no counterpart for.
 const ownSelector = `[data-case] [data-part]:not([data-part$="::before"]):not([data-part$="::after"])`;
 
 async function readParts(page: Page): Promise<Sample[]> {
@@ -286,6 +292,9 @@ async function readFocused(
 	id: string,
 	errors: string[],
 ): Promise<Sample[]> {
+	// Called for the catalog and for the reference, so the error below can come from either page.
+	// Only one element has focus; the filter keeps it only when it lies in the case `id`, so
+	// focus that sits in another case counts as no focused row for this menu.
 	const samples = (
 		await page.evaluate(readStyles, {
 			selector: `${partSelector}:focus-visible`,
@@ -305,6 +314,8 @@ async function focusCatalogMenuRow(
 	id: string,
 	errors: string[],
 ): Promise<Sample[]> {
+	// Without this focus the page has no focused element inside the menu, so ArrowDown has no
+	// menu to move in and no row gets focus.
 	await page.focus(`[data-case="${id}"] [role=menu]`);
 	await page.keyboard.press("ArrowDown");
 	return readFocused(page, id, errors);
