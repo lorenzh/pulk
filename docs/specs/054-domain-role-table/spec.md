@@ -142,7 +142,7 @@ No ADR file change required beyond what architecture already states for #54.
 
 **Inherited policy:** `docs/CONSTITUTION.md` on `origin/main` at `0d2ea41958cad6a55a9264030abc876141647dc8`, §6 delivery and §7 execution (tiers, unexpected decisions, attempt limits 3/3, publication limit 3, terminal incomplete draft, no human Plan gate).
 **New policy answers and permanence:** Allowed worker surfaces generalized to any host with cold Anthropic workers and the constitution tier bindings (examples include Claude Code Agent and Cursor Task) — **permanent** constitution amendment (owner, 2026-11-30; wording rework same day). All other execution rules inherited unchanged.
-**Run-only exceptions (this Spec challenge only):** Deep-tier Anthropic models (Fable 5.2, then Opus 5.5, then Sonnet 5.5) were unavailable (weekly usage). Owner approved one cold challenge on Grok 4.7 (`grok-4.7-high`), cross-provider, this run only. Not a constitution amendment.
+**Run-only exceptions (this change only):** Anthropic models unavailable (weekly usage). Owner approved Grok 4.7 (`grok-4.7-high`) for: Spec cold challenge, Plan review, and Implement/Verify (2026-11-30). Not a constitution amendment.
 **Change rating:** medium (extends an existing package with a second table and derived columns; does not invent a new check style).
 
 | Surface / provider                   | Model / effort                                                    | Status and evidence                                                                                                                  | Access and isolation                                                    |
