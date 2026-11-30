@@ -186,11 +186,11 @@ No ADR file change required beyond what architecture already states for #54.
 
 ## Approval
 
-- Gate state: awaiting approval (rework 1: Constitution Allowed-surfaces wording)
-- Presented version: (set after republication commit)
-- Publication evidence: draft PR https://github.com/lorenzh/pulk/pull/62 ; target `main`; `isDraft: true`; attempts 2/3 after republication
-- Approved by:
-- Approved version:
+- Gate state: approved
+- Presented version: `1113bf3730f5f2cfa090e61fc7cecb9c62819261`
+- Publication evidence: draft PR https://github.com/lorenzh/pulk/pull/62 ; head `1113bf3730f5f2cfa090e61fc7cecb9c62819261`; target `main`; `isDraft: true`; attempts 2/3
+- Approved by: Lorenz Hilpert on 2026-11-30
+- Approved version: `1113bf3730f5f2cfa090e61fc7cecb9c62819261` (approval recorded in the following commit)
 - Scope: behavior, resolved decisions, execution agreement, and the listed Constitution amendment.
 - Rework rounds: 1
 
