@@ -187,4 +187,6 @@ No trust boundary of `docs/security.md` is touched. `ApprovalCard` and `NeedCard
 
 ## Execution decisions
 
-None.
+| #   | Date       | Decision                                                                                                                                                                     | Reason                                                                                                                                        | Impact                                          |
+| --- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| E1  | 2026-11-30 | A line break counts like a space: `/` and `@` also open their list at the start of a line. A space after the typed query ends the query and closes the list; the text stays. | Edge cases of D9 found in the plan review; observable behaviour, so escalated to the Spec approver, who answered (Lorenz Hilpert, 2026-11-30) | AC5 Composer; task criteria of `composer-query` |
