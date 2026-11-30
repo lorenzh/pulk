@@ -14,7 +14,11 @@ This folder holds the screens of pulk features, exported from the Screens artifa
 
 Exporting screens and syncing the design system follow the skill `exporting-design` (`.claude/skills/exporting-design/SKILL.md`).
 
-No screen file exists yet.
+Screen files:
+
+- [`chat.md`](chat.md): the bot chat and the team chat (#60).
+- [`needs.md`](needs.md): the page "Needs you" (#60).
+- [`shell.md`](shell.md): the app shell, so far the command menu and the keyboard shortcuts (#60).
 
 ## Files and areas
 
