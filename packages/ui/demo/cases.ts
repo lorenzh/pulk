@@ -13,8 +13,10 @@ import { fieldCases } from "./cases/field.tsx";
 import { iconCases } from "./cases/icon.tsx";
 import { keysCases } from "./cases/keys.tsx";
 import { loaderCases } from "./cases/loader.tsx";
+import { memoryEntryCases } from "./cases/memory-entry.tsx";
 import { menuCases } from "./cases/menu.tsx";
 import { needCardCases } from "./cases/need-card.tsx";
+import { optionCardCases } from "./cases/option-card.tsx";
 import { segmentedControlCases } from "./cases/segmented-control.tsx";
 import { selectCases } from "./cases/select.tsx";
 import { sidebarItemCases } from "./cases/sidebar-item.tsx";
@@ -63,4 +65,6 @@ export const catalog: Record<string, Record<string, Case>> = {
 	"tool-call": toolCallCases,
 	"approval-card": approvalCardCases,
 	"need-card": needCardCases,
+	"memory-entry": memoryEntryCases,
+	"option-card": optionCardCases,
 };

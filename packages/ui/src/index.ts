@@ -74,6 +74,14 @@ export {
 	type LoaderSize,
 } from "./components/loader.tsx";
 export {
+	type MemoryDecision,
+	MemoryEntry,
+	type MemoryEntryProps,
+	type MemoryHistory,
+	type MemoryLogLine,
+	type MemoryPending,
+} from "./components/memory-entry.tsx";
+export {
 	Menu,
 	type MenuEntry,
 	MenuListbox,
@@ -110,6 +118,12 @@ export {
 	type NeedTextProps,
 	type NeedWho,
 } from "./components/need-card.tsx";
+export {
+	OptionCard,
+	type OptionCardColumns,
+	type OptionCardOption,
+	type OptionCardProps,
+} from "./components/option-card.tsx";
 export {
 	SegmentedControl,
 	type SegmentedControlName,
