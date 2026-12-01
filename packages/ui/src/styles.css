@@ -16,6 +16,9 @@
 @custom-variant mobile (
 	&:where([data-device="mobile"], [data-device="mobile"] *)
 );
+/* The navigation as a rail: an ancestor with data-nav="rail", which AppShell sets
+   (docs/design-system.md, AppShell and SidebarItem). `not-rail:` is the open navigation. */
+@custom-variant rail (&:where([data-nav="rail"] *));
 
 /* Tokens: every token of docs/design/tokens.json with its value per theme, copied from
    docs/design/tokens.css, which is generated from tokens.json; tokens.json wins

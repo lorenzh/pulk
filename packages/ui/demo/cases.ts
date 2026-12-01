@@ -1,20 +1,33 @@
 import type { ReactNode } from "react";
+import { approvalCardCases } from "./cases/approval-card.tsx";
 import { badgeCases } from "./cases/badge.tsx";
 import { botAvatarCases } from "./cases/bot-avatar.tsx";
 import { buttonCases } from "./cases/button.tsx";
 import { calloutCases } from "./cases/callout.tsx";
 import { cardCases } from "./cases/card.tsx";
+import { chatMessageCases } from "./cases/chat-message.tsx";
 import { checkboxCases } from "./cases/checkbox.tsx";
+import { codeBlockCases } from "./cases/code-block.tsx";
+import { commandMenuCases } from "./cases/command-menu.tsx";
+import { composerCases } from "./cases/composer.tsx";
 import { dialogCases } from "./cases/dialog.tsx";
 import { emptyStateCases } from "./cases/empty-state.tsx";
 import { fieldCases } from "./cases/field.tsx";
+import { iconCases } from "./cases/icon.tsx";
+import { keyboardShortcutsCases } from "./cases/keyboard-shortcuts.tsx";
+import { keysCases } from "./cases/keys.tsx";
 import { loaderCases } from "./cases/loader.tsx";
+import { memoryEntryCases } from "./cases/memory-entry.tsx";
 import { menuCases } from "./cases/menu.tsx";
+import { needCardCases } from "./cases/need-card.tsx";
+import { optionCardCases } from "./cases/option-card.tsx";
 import { segmentedControlCases } from "./cases/segmented-control.tsx";
 import { selectCases } from "./cases/select.tsx";
+import { sidebarItemCases } from "./cases/sidebar-item.tsx";
 import { stateMarkCases } from "./cases/state-mark.tsx";
 import { switchCases } from "./cases/switch.tsx";
 import { tabsCases } from "./cases/tabs.tsx";
+import { toolCallCases } from "./cases/tool-call.tsx";
 
 /** What a case gets from its wrapper: the element that holds it, for the portal of an overlay. */
 export type CaseContext = { container: HTMLElement };
@@ -49,4 +62,17 @@ export const catalog: Record<string, Record<string, Case>> = {
 	callout: calloutCases,
 	loader: loaderCases,
 	"empty-state": emptyStateCases,
+	icon: iconCases,
+	keys: keysCases,
+	"sidebar-item": sidebarItemCases,
+	"code-block": codeBlockCases,
+	"tool-call": toolCallCases,
+	"approval-card": approvalCardCases,
+	"need-card": needCardCases,
+	"memory-entry": memoryEntryCases,
+	"option-card": optionCardCases,
+	"chat-message": chatMessageCases,
+	composer: composerCases,
+	"command-menu": commandMenuCases,
+	"keyboard-shortcuts": keyboardShortcutsCases,
 };
