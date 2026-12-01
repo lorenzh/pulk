@@ -94,9 +94,9 @@ major version. Every other entry says "pinned when added".
 
 ### Component catalog
 
-| Choice                                                                                                                              | Purpose                                                                                                                                                    | Status |
-| ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| Own catalog page `demo/` in `packages/ui`, served by Bun's dev server; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md) | Every component of `packages/ui` in all variants and states, both themes and the three devices; the page the drift check against `design/bundle.css` reads | in use |
+| Choice                                                                                                                              | Purpose                                                                                                                                                                                                                                      | Status |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Own catalog page `demo/` in `packages/ui`, served by Bun's dev server; see [ADR 0007](adr/0007-web-ui-with-bun-and-react-router.md) | One typed story per component of `packages/ui`: a shell with sidebar, presets, controls, copyable JSX and isolated preview; `#/all` shows every case in both themes and on the three devices for the drift check against `design/bundle.css` | in use |
 
 ### UI unit tests
 

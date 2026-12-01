@@ -1,6 +1,6 @@
 # Task 04 · Document the catalog and story workflow
 
-**Status:** open. Task attempts: 0/3. **Origin:** reviewed Plan for #70. **Complexity:** low. Update known developer documentation after the executable behavior is verified.
+**Status:** verified. Task attempts: 1/3. **Origin:** reviewed Plan for #70. **Complexity:** low. Update known developer documentation after the executable behavior is verified.
 
 ## Assignment
 
@@ -16,8 +16,8 @@ Use the accepted head of the preceding task on branch `070-ui-component-catalog`
 
 ## Criteria and verification
 
-- [ ] **04.1 · Catalog and Adding a component.** Document how to run bun run demo from packages/ui, select a preset, edit/share/copy, switch F6 to and from an open modal, use #/all, and run drift from root. Show a valid typed story with its metadata, controls, registered preset, reference markup and overlay handling. Mention source adapters for composed cases and applicable controls. Follow the published commands and examples and record an executable observation for this documentation task.
-- [ ] **04.2 · Full delivery checks.** Check links, anchors, commands and terms against actual files. Record any other docs made inaccurate, or why none need edits. Preserve the existing head-gate duties: check, typecheck, unit tests, boundaries, drift with self-test, audit and the manual UI checks. Report actual results to the independent verifier.
+- [x] **04.1 · Catalog and Adding a component.** Document how to run bun run demo from packages/ui, select a preset, edit/share/copy, switch F6 to and from an open modal, use #/all, and run drift from root. Show a valid typed story with its metadata, controls, registered preset, reference markup and overlay handling. Mention source adapters for composed cases and applicable controls. Follow the published commands and examples and record an executable observation for this documentation task.
+- [x] **04.2 · Full delivery checks.** Check links, anchors, commands and terms against actual files. Record any other docs made inaccurate, or why none need edits. Preserve the existing head-gate duties: check, typecheck, unit tests, boundaries, drift with self-test, audit and the manual UI checks. Report actual results to the independent verifier.
 
 ## Checks and execution agreement
 
@@ -39,3 +39,12 @@ Act within the approved scope and record unexpected technical decisions with rea
 - **Rule 9.** Test-driven development: the implementer writes a failing `bun:test` unit test first for each acceptance criterion of the task, not for each function. For a criterion that is observable only through the web UI, the failing-first test is the Playwright test of rule 10: the implementer writes it first, records its failure, then makes it pass. A task without this failing-then-passing evidence is not met. Pure documentation and configuration changes are exempt and use an executable observation instead.
 - **Rule 12.** The last task of every change is the documentation task. It runs after all other tasks and before the branch review. It updates the `README.md` of each affected package and the project documentation under `docs/` (not `docs/specs/` and not this file) wherever the change made them wrong or incomplete, and creates a missing README. If nothing needs an update, it records that with evidence. On a one-task minor change, documentation is the final acceptance criterion of that task.
 - **Rule 18.** Project documents are found and written with the `managing-docs` skill where it is installed. Every Markdown document under `docs/` except `docs/specs/`, and every package `README.md`, opens with a frontmatter block with `title`, `description`, `tags` (3 to 6) and `keywords` (5 to 10). Specify looks up existing documents with the skill before it asks the human, and the documentation task writes and updates documents with it and confirms that each new document is found by a tag and a keyword filter.
+
+## Verification and task review
+
+The independent documentation verifier gave both criteria **pass** and the separate task review **pass**. It authorized the coordinator to commit the reviewed files. Base `7207976`, changed-files digest `061f80da159c292eb78bb13456789a9684234e44ab37f1f0089eed919bc2c6bf`.
+
+- Extracted the README Badge story and reference into sibling modules at their documented import depths. Type checking exited 0. All five presets matched the real reference markup and produced JSX.
+- Followed the documented Badge URL in Chromium on the real `bun run demo` server. It restored the edited label, preset, dark theme and 390 px viewport. The documented isolated Dialog URL rendered exactly that case.
+- Verified local Markdown targets and checked the package scripts, anchor names and overlay registrations against the repository. The tech-stack table now describes the per-component catalog. The docs index and drift gate description remain accurate. ADR 0007 records the original tooling choice and trial.
+- Biome passed on both changed Markdown files. The unchanged product surface had already passed all 491 tests, type checking, boundaries, drift with its self-test and the full markup comparison. The separate dependency audit found no vulnerabilities in 220 packages. The branch correctness review owns the combined head checks.
