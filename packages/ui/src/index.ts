@@ -62,6 +62,11 @@ export {
 export {
 	Menu,
 	type MenuEntry,
+	MenuListbox,
+	type MenuListboxGroup,
+	type MenuListboxOption,
+	type MenuListboxProps,
+	type MenuListboxVariant,
 	type MenuOption,
 	type MenuProps,
 	type MenuVariant,

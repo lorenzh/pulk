@@ -26,6 +26,9 @@ export const overlays: ReadonlySet<string> = new Set([
 	"menu/compact",
 	"menu/default",
 	"menu/language",
+	"menu/account-theme",
+	"menu/account-language",
+	"menu/compact-foot",
 	"dialog/default",
 	"dialog/list",
 ]);
