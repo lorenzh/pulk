@@ -2,8 +2,11 @@ import {
 	CommandMenu,
 	type CommandMenuGroup,
 	type CommandMenuHit,
+	type CommandMenuProps,
 } from "../../src/index.ts";
-import type { Case, CaseContext } from "../cases.ts";
+import { type StoryContext, story } from "../story.ts";
+
+type CommandMenuArgs = { "aria-label": string };
 
 // The parts the menu renders itself; the first match of each selector is marked, as the
 // reference marks the first element of each kind (demo/reference/command-menu.ts).
@@ -156,42 +159,59 @@ const typed: CommandMenuGroup[] = [
 	},
 ];
 
+// The page runs the chosen hit; the catalog runs nothing.
+const run = () => undefined;
+
 const menu =
 	(query: string, groups: readonly CommandMenuGroup[]) =>
-	({ container }: CaseContext) => (
-		<CommandMenu
-			aria-label="Command menu"
-			search={{
-				label:
-					"Search bots, teams, settings, MCP servers, skills, plugins, pages and actions",
-				placeholder: "Search or run a command …",
-				keys: ["Esc"],
-				query,
-			}}
-			results={{
-				label: "Results",
-				groups,
-				empty:
-					"Nothing found for “xyz”. Try a bot, a team, a setting, or words like “add” or “mcp”.",
-			}}
-			hints={[
-				{ keys: ["↑", "↓"], label: "Move" },
-				{ keys: ["Enter"], label: "Open" },
-				{ keys: ["Esc"], label: "Close" },
-			]}
-			onRun={() => undefined}
-			defaultOpen
-			container={container}
-		/>
-	);
+	(args: CommandMenuArgs, { container }: StoryContext): CommandMenuProps => ({
+		"aria-label": args["aria-label"],
+		search: {
+			label:
+				"Search bots, teams, settings, MCP servers, skills, plugins, pages and actions",
+			placeholder: "Search or run a command …",
+			keys: ["Esc"],
+			query,
+		},
+		results: {
+			label: "Results",
+			groups,
+			empty:
+				"Nothing found for “xyz”. Try a bot, a team, a setting, or words like “add” or “mcp”.",
+		},
+		hints: [
+			{ keys: ["↑", "↓"], label: "Move" },
+			{ keys: ["Enter"], label: "Open" },
+			{ keys: ["Esc"], label: "Close" },
+		],
+		onRun: run,
+		defaultOpen: true,
+		...(container && { container }),
+	});
+
+const named = { "aria-label": "Command menu" };
 
 /**
- * CommandMenu cases: the states of docs/screens/shell.md, "Command menu" (empty field), "Command
- * menu – typed "re"" and "Command menu – nothing found". All are overlay cases
- * (demo/matrix.ts); on the mobile device each is the full-screen menu of the phone.
+ * The CommandMenu story: the states of docs/screens/shell.md, "Command menu" (empty field),
+ * "Command menu – typed "re"" and "Command menu – nothing found", as its presets. All are overlay
+ * cases (demo/matrix.ts); on the mobile device each is the full-screen menu of the phone.
  */
-export const commandMenuCases: Record<string, Case> = {
-	default: { parts, render: menu("", all) },
-	typed: { parts, render: menu("re", typed) },
-	empty: { parts, render: menu("xyz", []) },
-};
+export const commandMenuStory = story(CommandMenu)<CommandMenuArgs>({
+	slug: "command-menu",
+	title: "CommandMenu",
+	hx: ["hx-cmd"],
+	anchor: "commandmenu",
+	components: { CommandMenu },
+	controls: { "aria-label": { type: "text", required: true } },
+	props: menu("", all),
+	render: (props) => <CommandMenu {...props} />,
+	example: () => ({
+		params: [{ name: "onRun", type: 'CommandMenuProps["onRun"]' }],
+		bindings: [{ value: run, code: "onRun" }],
+	}),
+	presets: {
+		default: { parts, args: named },
+		typed: { parts, args: named, props: menu("re", typed) },
+		empty: { parts, args: named, props: menu("xyz", []) },
+	},
+});

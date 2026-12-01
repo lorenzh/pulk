@@ -1,10 +1,13 @@
 import {
 	InlineCode,
 	MemoryEntry,
+	type MemoryEntryProps,
 	type MemoryHistory,
 	type MemoryPending,
 } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import { type StoryContext, story } from "../story.ts";
+
+type MemoryEntryArgs = { entryKey: string };
 
 // Each entry is marked through its props; the parts of the first entry of a case are rendered by
 // the component and marked here. The buttons are tab stops and are marked in every entry.
@@ -43,57 +46,91 @@ const history = (defaultOpen = false): MemoryHistory => ({
 	],
 });
 
-const testCommand = () => (
-	<MemoryEntry
-		data-part="memory"
-		entryKey="repo/test-command"
-		pending={pending}
-		history={{ label: "History", lines: [] }}
-	>
-		Tests run with <InlineCode>npm test</InlineCode>; the header tests need{" "}
-		<InlineCode>--filter limits</InlineCode>.
-	</MemoryEntry>
-);
+// The three entries of docs/screens/bots.md, "Memory": a key, the marker of the entry in its case
+// and the props that make up its content.
+const testCommand =
+	(part: string) =>
+	(args: MemoryEntryArgs, { mark }: StoryContext): MemoryEntryProps => ({
+		...mark(part),
+		entryKey: args.entryKey,
+		pending,
+		history: { label: "History", lines: [] },
+		children: (
+			<>
+				Tests run with <InlineCode>npm test</InlineCode>; the header tests need{" "}
+				<InlineCode>--filter limits</InlineCode>.
+			</>
+		),
+	});
 
-const rateLimit = (part: string) => (
-	<MemoryEntry
-		data-part={part}
-		entryKey="api/rate-limit"
-		history={history(true)}
-	>
-		The public API allows 60 requests per minute per key. Internal services are
-		exempt. Over the limit it answers <InlineCode>429</InlineCode> with{" "}
-		<InlineCode>Retry-After</InlineCode>.
-	</MemoryEntry>
-);
+const rateLimit =
+	(part: string) =>
+	(args: MemoryEntryArgs, { mark }: StoryContext): MemoryEntryProps => ({
+		...mark(part),
+		entryKey: args.entryKey,
+		history: history(true),
+		children: (
+			<>
+				The public API allows 60 requests per minute per key. Internal services
+				are exempt. Over the limit it answers <InlineCode>429</InlineCode> with{" "}
+				<InlineCode>Retry-After</InlineCode>.
+			</>
+		),
+	});
 
-const keyRotation = (part: string) => (
-	<MemoryEntry
-		data-part={part}
-		entryKey="deploy/key-rotation"
-		history={history()}
-	>
-		The production deploy key is rotated every 90 days. Deploy asks for the new
-		key in its chat.
-	</MemoryEntry>
-);
+const keyRotation =
+	(part: string) =>
+	(args: MemoryEntryArgs, { mark }: StoryContext): MemoryEntryProps => ({
+		...mark(part),
+		entryKey: args.entryKey,
+		history: history(),
+		children:
+			"The production deploy key is rotated every 90 days. Deploy asks for the new key in its chat.",
+	});
 
 /**
- * MemoryEntry cases: the entries of docs/screens/bots.md, "Memory", and section MemoryEntry of
- * docs/design-system.md.
+ * The MemoryEntry story: the entries of docs/screens/bots.md, "Memory", and section MemoryEntry
+ * of docs/design-system.md, as its presets.
  */
-export const memoryEntryCases: Record<string, Case> = {
-	pending: { parts, render: testCommand },
-	approved: { parts, render: () => keyRotation("memory") },
-	"history-open": { parts, render: () => rateLimit("memory") },
-	list: {
-		parts,
-		render: () => (
-			<div>
-				{testCommand()}
-				{rateLimit("memory-2")}
-				{keyRotation("memory-3")}
-			</div>
-		),
+export const memoryEntryStory = story(MemoryEntry)<MemoryEntryArgs>({
+	slug: "memory-entry",
+	title: "MemoryEntry",
+	hx: ["hx-memory"],
+	anchor: "memoryentry",
+	components: { MemoryEntry, InlineCode },
+	controls: { entryKey: { type: "text", required: true } },
+	props: testCommand("memory"),
+	render: (props) => <MemoryEntry {...props} />,
+	presets: {
+		pending: { parts, args: { entryKey: "repo/test-command" } },
+		approved: {
+			parts,
+			args: { entryKey: "deploy/key-rotation" },
+			props: keyRotation("memory"),
+		},
+		"history-open": {
+			parts,
+			args: { entryKey: "api/rate-limit" },
+			props: rateLimit("memory"),
+		},
+		list: {
+			parts,
+			args: { entryKey: "repo/test-command" },
+			controls: [],
+			render: (props, context) => (
+				<div>
+					<MemoryEntry {...props} />
+					<MemoryEntry
+						{...rateLimit("memory-2")({ entryKey: "api/rate-limit" }, context)}
+					/>
+					<MemoryEntry
+						{...keyRotation("memory-3")(
+							{ entryKey: "deploy/key-rotation" },
+							context,
+						)}
+					/>
+				</div>
+			),
+		},
 	},
-};
+});

@@ -1,5 +1,12 @@
-import { BotAvatar, Button, EmptyState } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import {
+	BotAvatar,
+	Button,
+	EmptyState,
+	type EmptyStateProps,
+} from "../../src/index.ts";
+import { type StoryContext, story } from "../story.ts";
+
+type EmptyStateArgs = { title: string; children: string };
 
 const parts = {
 	"[data-part='empty'] > div:has(> h2)": "body",
@@ -7,68 +14,103 @@ const parts = {
 	p: "text",
 };
 
+const empty = (
+	args: EmptyStateArgs,
+	{ mark }: StoryContext,
+): EmptyStateProps => ({
+	...mark("empty"),
+	title: args.title,
+	actions: <Button {...mark("action")}>Connect a machine</Button>,
+	children: args.children,
+});
+
+// The empty chat: the avatar as media and the suggestions below each other.
+const stack = (
+	args: EmptyStateArgs,
+	{ mark }: StoryContext,
+): EmptyStateProps => ({
+	...mark("empty"),
+	media: (
+		<BotAvatar
+			{...mark("avatar")}
+			size="xl"
+			accessory="brille"
+			color="violett"
+			state="idle"
+			static
+			bare
+		/>
+	),
+	title: args.title,
+	actions: (
+		<>
+			<Button {...mark("action")} variant="outline">
+				Review the open pull request
+			</Button>
+			<Button {...mark("action-2")} variant="outline">
+				Check the last release for regressions
+			</Button>
+		</>
+	),
+	actionsLayout: "stack",
+	children: args.children,
+});
+
+const center = (
+	args: EmptyStateArgs,
+	{ mark }: StoryContext,
+): EmptyStateProps => ({
+	...mark("empty"),
+	title: args.title,
+	align: "center",
+	children: args.children,
+});
+
 /**
- * EmptyState cases: the examples of docs/design-system.md, section EmptyState, with fixed sample
- * text.
+ * The EmptyState story: the examples of docs/design-system.md, section EmptyState, as its
+ * presets.
  */
-export const emptyStateCases: Record<string, Case> = {
-	default: {
-		parts: { ...parts, "[data-part='empty'] > div:last-child": "actions" },
-		render: () => (
-			<EmptyState
-				data-part="empty"
-				title="No machines yet"
-				actions={<Button data-part="action">Connect a machine</Button>}
-			>
-				Connect a machine to run bots on it.
-			</EmptyState>
-		),
+export const emptyStateStory = story(EmptyState)<EmptyStateArgs>({
+	slug: "empty-state",
+	title: "EmptyState",
+	hx: ["hx-empty"],
+	anchor: "emptystate",
+	components: { EmptyState, BotAvatar, Button },
+	controls: {
+		title: { type: "text", required: true },
+		children: { type: "text", required: true },
 	},
-	stack: {
-		parts: {
-			...parts,
-			"[data-part='empty'] > div:first-child": "media",
-			"[data-part='avatar'] > svg": "figure",
-			"[data-part='avatar'] > svg g g": "eyes",
-			"[data-part='empty'] > div:last-child": "actions",
+	props: empty,
+	render: (props) => <EmptyState {...props} />,
+	presets: {
+		default: {
+			parts: { ...parts, "[data-part='empty'] > div:last-child": "actions" },
+			args: {
+				title: "No machines yet",
+				children: "Connect a machine to run bots on it.",
+			},
 		},
-		render: () => (
-			<EmptyState
-				data-part="empty"
-				media={
-					<BotAvatar
-						data-part="avatar"
-						size="xl"
-						accessory="brille"
-						color="violett"
-						state="idle"
-						static
-						bare
-					/>
-				}
-				title="Reviewer"
-				actions={
-					<>
-						<Button data-part="action" variant="outline">
-							Review the open pull request
-						</Button>
-						<Button data-part="action-2" variant="outline">
-							Check the last release for regressions
-						</Button>
-					</>
-				}
-				actionsLayout="stack"
-			>
-				Reviews pull requests and reports findings with proof.
-			</EmptyState>
-		),
+		stack: {
+			parts: {
+				...parts,
+				"[data-part='empty'] > div:first-child": "media",
+				"[data-part='avatar'] > svg": "figure",
+				"[data-part='avatar'] > svg g g": "eyes",
+				"[data-part='empty'] > div:last-child": "actions",
+			},
+			args: {
+				title: "Reviewer",
+				children: "Reviews pull requests and reports findings with proof.",
+			},
+			props: stack,
+		},
+		center: {
+			parts,
+			args: {
+				title: "Nothing needs you",
+				children: "Bots that wait for an approval or a question show up here.",
+			},
+			props: center,
+		},
 	},
-	center: {
-		parts,
-		render: () => (
-			<EmptyState data-part="empty" title="Nothing needs you" align="center">
-				Bots that wait for an approval or a question show up here.
-			</EmptyState>
-		),
-	},
-};
+});

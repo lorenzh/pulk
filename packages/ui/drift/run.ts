@@ -470,7 +470,7 @@ async function main(): Promise<number> {
 			browser,
 			new URL("/reference", server.url).href,
 		);
-		const catalog = await open(browser, new URL("/", server.url).href);
+		const catalog = await open(browser, new URL("/#/all", server.url).href);
 		const expected = await readParts(reference.page);
 		const actual = await readParts(catalog.page);
 		// Overlay cases are left out of the full catalog page; each is read from its own page.
@@ -478,7 +478,8 @@ async function main(): Promise<number> {
 		const overlayErrors: string[] = [];
 		const actualMenuFocus: Sample[] = [];
 		for (const id of overlayIds) {
-			const url = new URL(`/?case=${encodeURIComponent(id)}`, server.url).href;
+			const url = new URL(`/?case=${encodeURIComponent(id)}#/all`, server.url)
+				.href;
 			const overlay = await open(browser, url);
 			await overlay.page.evaluate(blurFocusRing);
 			actual.push(...(await readParts(overlay.page)));
