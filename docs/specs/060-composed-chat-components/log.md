@@ -16,3 +16,4 @@
 | 2026-12-01 | Build       | verifier       | Task 01 passed both verdicts (attempt 1/3)                                                                                                                                                    |
 | 2026-12-01 | Build       | verifier       | Task 02 passed both verdicts (attempt 1/3)                                                                                                                                                    |
 | 2026-12-01 | Build       | verifier       | Task 02 carry E5 resolved (Tab handler only in menus with a field)                                                                                                                            |
+| 2026-12-01 | Build       | verifier       | Task 03 passed both verdicts (attempt 1/3)                                                                                                                                                    |

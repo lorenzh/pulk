@@ -6,6 +6,7 @@ import { buttonReference } from "./reference/button.ts";
 import { calloutReference } from "./reference/callout.ts";
 import { cardReference } from "./reference/card.ts";
 import { checkboxReference } from "./reference/checkbox.ts";
+import { codeBlockReference } from "./reference/code-block.ts";
 import { dialogReference } from "./reference/dialog.ts";
 import { emptyStateReference } from "./reference/empty-state.ts";
 import { fieldReference } from "./reference/field.ts";
@@ -19,6 +20,7 @@ import { sidebarItemReference } from "./reference/sidebar-item.ts";
 import { stateMarkReference } from "./reference/state-mark.ts";
 import { switchReference } from "./reference/switch.ts";
 import { tabsReference } from "./reference/tabs.ts";
+import { toolCallReference } from "./reference/tool-call.ts";
 
 /** The reference page: component name to its reference markup, each case by variant name. */
 export const reference: Record<string, Record<string, string>> = {
@@ -41,6 +43,8 @@ export const reference: Record<string, Record<string, string>> = {
 	icon: iconReference,
 	keys: keysReference,
 	"sidebar-item": sidebarItemReference,
+	"code-block": codeBlockReference,
+	"tool-call": toolCallReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

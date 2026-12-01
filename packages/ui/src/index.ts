@@ -35,6 +35,14 @@ export {
 	type CheckboxVariant,
 } from "./components/checkbox.tsx";
 export {
+	CodeBlock,
+	type CodeBlockLine,
+	type CodeBlockProps,
+	type CodeBlockVariant,
+	InlineCode,
+	type InlineCodeProps,
+} from "./components/code-block.tsx";
+export {
 	Dialog,
 	type DialogBody,
 	type DialogProps,
@@ -106,4 +114,10 @@ export {
 	type TabsVariant,
 } from "./components/tabs.tsx";
 export { Textarea, type TextareaProps } from "./components/textarea.tsx";
+export {
+	ToolCall,
+	type ToolCallLine,
+	type ToolCallProps,
+	type ToolCallState,
+} from "./components/tool-call.tsx";
 export { type ClassValue, cn } from "./lib/cn.ts";

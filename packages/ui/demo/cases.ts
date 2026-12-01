@@ -5,6 +5,7 @@ import { buttonCases } from "./cases/button.tsx";
 import { calloutCases } from "./cases/callout.tsx";
 import { cardCases } from "./cases/card.tsx";
 import { checkboxCases } from "./cases/checkbox.tsx";
+import { codeBlockCases } from "./cases/code-block.tsx";
 import { dialogCases } from "./cases/dialog.tsx";
 import { emptyStateCases } from "./cases/empty-state.tsx";
 import { fieldCases } from "./cases/field.tsx";
@@ -18,6 +19,7 @@ import { sidebarItemCases } from "./cases/sidebar-item.tsx";
 import { stateMarkCases } from "./cases/state-mark.tsx";
 import { switchCases } from "./cases/switch.tsx";
 import { tabsCases } from "./cases/tabs.tsx";
+import { toolCallCases } from "./cases/tool-call.tsx";
 
 /** What a case gets from its wrapper: the element that holds it, for the portal of an overlay. */
 export type CaseContext = { container: HTMLElement };
@@ -55,4 +57,6 @@ export const catalog: Record<string, Record<string, Case>> = {
 	icon: iconCases,
 	keys: keysCases,
 	"sidebar-item": sidebarItemCases,
+	"code-block": codeBlockCases,
+	"tool-call": toolCallCases,
 };
