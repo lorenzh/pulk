@@ -24,3 +24,4 @@
 | 2026-12-01 | Build       | verifier       | Task 07 passed both verdicts (attempt 1/3)                                                                                                                                                    |
 | 2026-12-01 | Build       | verifier       | Task 08 passed both verdicts (attempt 1/3)                                                                                                                                                    |
 | 2026-12-01 | Build       | verifier       | Task 09 passed both verdicts (attempt 1/3)                                                                                                                                                    |
+| 2026-12-01 | Build       | verifier       | Task 10 passed both verdicts (attempt 1/3); branch-head gates green                                                                                                                           |
