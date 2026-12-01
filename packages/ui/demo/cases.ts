@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { approvalCardCases } from "./cases/approval-card.tsx";
 import { badgeCases } from "./cases/badge.tsx";
 import { botAvatarCases } from "./cases/bot-avatar.tsx";
-import { buttonCases } from "./cases/button.tsx";
+import { buttonCases, buttonStory } from "./cases/button.tsx";
 import { calloutCases } from "./cases/callout.tsx";
 import { cardCases } from "./cases/card.tsx";
 import { chatMessageCases } from "./cases/chat-message.tsx";
@@ -10,9 +10,9 @@ import { checkboxCases } from "./cases/checkbox.tsx";
 import { codeBlockCases } from "./cases/code-block.tsx";
 import { commandMenuCases } from "./cases/command-menu.tsx";
 import { composerCases } from "./cases/composer.tsx";
-import { dialogCases } from "./cases/dialog.tsx";
+import { dialogCases, dialogStory } from "./cases/dialog.tsx";
 import { emptyStateCases } from "./cases/empty-state.tsx";
-import { fieldCases } from "./cases/field.tsx";
+import { fieldCases, fieldStory } from "./cases/field.tsx";
 import { iconCases } from "./cases/icon.tsx";
 import { keyboardShortcutsCases } from "./cases/keyboard-shortcuts.tsx";
 import { keysCases } from "./cases/keys.tsx";
@@ -28,6 +28,7 @@ import { stateMarkCases } from "./cases/state-mark.tsx";
 import { switchCases } from "./cases/switch.tsx";
 import { tabsCases } from "./cases/tabs.tsx";
 import { toolCallCases } from "./cases/tool-call.tsx";
+import { registerStories, type Story } from "./story.ts";
 
 /** What a case gets from its wrapper: the element that holds it, for the portal of an overlay. */
 export type CaseContext = { container: HTMLElement };
@@ -43,6 +44,17 @@ export type CaseRender = (context: CaseContext) => ReactNode;
 export type Case =
 	| CaseRender
 	| { render: CaseRender; parts: Record<string, string> };
+
+/**
+ * The stories: the groups that are defined once, as a story (demo/story.ts). Their cases below
+ * are derived from the same definition (`storyCases`). The other groups still are plain cases;
+ * this bridge goes when every group is a story.
+ */
+export const stories: readonly Story[] = registerStories([
+	buttonStory,
+	fieldStory,
+	dialogStory,
+]);
 
 /** The catalog: component name to its cases, each case by variant name. */
 export const catalog: Record<string, Record<string, Case>> = {

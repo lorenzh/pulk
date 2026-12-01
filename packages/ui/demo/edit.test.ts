@@ -1,0 +1,101 @@
+import { describe, expect, test } from "bun:test";
+import { buttonStory } from "./cases/button.tsx";
+import { dialogStory } from "./cases/dialog.tsx";
+import { edit, fieldValue, startEdit } from "./edit.ts";
+import { formatRoute } from "./route.ts";
+import { meterStory } from "./story.fixture.tsx";
+import { resolve, type Story } from "./story.ts";
+
+const start = (story: Story, preset?: string) =>
+	startEdit(resolve(story, preset, {}));
+
+describe("enabling icon mode", () => {
+	test("seeds the label from the Button text and keeps other edits", () => {
+		const sized = edit(buttonStory, start(buttonStory), "size", "lg");
+		const icon = edit(buttonStory, sized, "icon", "true");
+		expect(icon.args).toMatchObject({
+			icon: true,
+			"aria-label": "Create bot",
+			size: "lg",
+		});
+		expect(icon.drafts).toEqual({});
+	});
+
+	test("falls back to the label of the icon preset for a blank text", () => {
+		const blank = edit(buttonStory, start(buttonStory), "children", " ");
+		const icon = edit(buttonStory, blank, "icon", "true");
+		expect(icon.args).toMatchObject({ icon: true, "aria-label": "Details" });
+	});
+});
+
+describe("an invalid input", () => {
+	test("a cleared icon label stays a draft until it is retyped", () => {
+		const before = start(buttonStory, "icon");
+		const cleared = edit(buttonStory, before, "aria-label", "");
+		expect(cleared.args).toEqual(before.args);
+		expect(cleared.drafts["aria-label"]).toEqual({
+			value: "",
+			error: "An icon button needs a label.",
+		});
+		expect(fieldValue(cleared, "aria-label")).toBe("");
+		expect(buttonStory.code(cleared.preset, cleared.args)).toContain(
+			'aria-label="Details"',
+		);
+		expect(
+			formatRoute({
+				slug: buttonStory.slug,
+				story: buttonStory,
+				selection: cleared,
+				theme: "light",
+				device: "desktop",
+			}),
+		).toBe("#/button?preset=icon");
+
+		const outlined = edit(buttonStory, cleared, "variant", "outline");
+		expect(outlined.args.variant).toBe("outline");
+		expect(fieldValue(outlined, "aria-label")).toBe("");
+
+		const retyped = edit(buttonStory, outlined, "aria-label", "Info");
+		expect(retyped.args).toMatchObject({
+			"aria-label": "Info",
+			variant: "outline",
+		});
+		expect(retyped.drafts).toEqual({});
+		expect(fieldValue(retyped, "aria-label")).toBe("Info");
+	});
+
+	test("a pending draft is committed once another edit makes it valid", () => {
+		const cleared = edit(
+			buttonStory,
+			start(buttonStory, "icon"),
+			"aria-label",
+			"",
+		);
+		const text = edit(buttonStory, cleared, "icon", "false");
+		expect(text.args).toMatchObject({ icon: false, "aria-label": "" });
+		expect(text.drafts).toEqual({});
+	});
+
+	test("a cleared number keeps the last valid value", () => {
+		const cleared = edit(meterStory, start(meterStory), "value", "");
+		expect(cleared.args.value).toBe(4);
+		expect(cleared.drafts.value?.value).toBe("");
+		const typed = edit(meterStory, cleared, "value", "12");
+		expect(typed.args.value).toBe(12);
+		expect(typed.drafts).toEqual({});
+	});
+
+	test("a cleared Dialog title keeps the last title until it is retyped", () => {
+		const cleared = edit(dialogStory, start(dialogStory), "title", "");
+		expect(cleared.args.title).toBe("Connect a machine");
+		expect(cleared.drafts.title?.error).toBeTruthy();
+		const retyped = edit(dialogStory, cleared, "title", "Pair");
+		expect(retyped.args.title).toBe("Pair");
+		expect(retyped.drafts).toEqual({});
+	});
+
+	test("a control the preset fixes is not edited", () => {
+		const fixed = start(meterStory, "fixed");
+		expect(edit(meterStory, fixed, "value", "9")).toBe(fixed);
+	});
+});
