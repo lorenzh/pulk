@@ -300,6 +300,61 @@ The German copy was translated by the exporter and is confirmed at Spec approval
   </main>
   ```
 
+## Sign in – sign-up closed
+
+- **Artifact version:** `1796091092-8b90`
+- **Issue:** #68
+- **What shows:** As "Sign in", for a hub whose configuration takes no new accounts (`auth.signup: closed` once the first user exists): the line of links below "Continue" holds only "Forgot password?" on the left; the link "Create account" is gone.
+- **Transitions:**
+  - "Sign in with a passkey" → "Confirm passkey"
+  - "Continue" → "Authenticator code"; wrong email or password → "Sign in – error"
+  - "Forgot password?" → "Reset password"
+  - "English" (language button) → "Sign in – language menu"
+  - Theme button → switches between light and dark theme
+
+- **Copy:**
+
+  | English                                    | German                                          |
+  | ------------------------------------------ | ----------------------------------------------- |
+  | Sign in                                    | Anmelden                                        |
+  | With a passkey or with email and password. | Mit einem Passkey oder mit E-Mail und Passwort. |
+  | Sign in with a passkey                     | Mit Passkey anmelden                            |
+  | or                                         | oder                                            |
+  | Email                                      | E-Mail                                          |
+  | Password                                   | Passwort                                        |
+  | Continue                                   | Fortsetzen                                      |
+  | Forgot password?                           | Passwort vergessen?                             |
+  | sam@example.com                            | sam@example.com                                 |
+  | Language: English                          | Sprache: Deutsch                                |
+  | English                                    | English                                         |
+  | Switch to dark theme                       | Zum dunklen Theme wechseln                      |
+  | pulk                                       | pulk                                            |
+
+- **Markup:**
+
+  ```html
+  <main class="hx-auth-card">
+    <div>
+      <h1>Sign in</h1>
+      <p class="hx-hint">With a passkey or with email and password.</p>
+    </div>
+    <a class="hx-btn hx-btn--outline" href="login-desktop-passkey.dc.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="6" r="3"></circle><path d="M8 8l6 0M11.5 8v2.5M14 8v2"></path></svg>Sign in with a passkey</a>
+    <div class="hx-or">or</div>
+    <label class="hx-field">
+      <span class="hx-label">Email</span>
+      <input class="hx-input" type="email" autocomplete="username webauthn" value="sam@example.com">
+    </label>
+    <label class="hx-field">
+      <span class="hx-label">Password</span>
+      <input class="hx-input" type="password" autocomplete="current-password" value="">
+    </label>
+    <a class="hx-btn" href="login-desktop-code.dc.html">Continue</a>
+    <div class="hx-auth-links">
+      <a class="hx-link" href="login-desktop-reset.dc.html">Forgot password?</a>
+    </div>
+  </main>
+  ```
+
 ## Confirm passkey
 
 - **Artifact version:** `1795984361-438f`
@@ -1618,6 +1673,40 @@ The German copy was translated by the exporter and is confirmed at Spec approval
   </main>
   ```
 
+## Sign-up closed
+
+- **Artifact version:** `1796091092-8b90`
+- **Issue:** #68
+- **What shows:** What the sign-up address shows while the hub takes no new accounts (`auth.signup: closed` once the first user exists). The card holds the heading "Sign-up is closed" with the hint "This hub takes no new accounts. Ask the person who runs it for access." and the link "Back to sign in". No form and no button, built like "Invitation – expired".
+- **Transitions:**
+  - "Back to sign in" → "Sign in – sign-up closed"
+  - "English" (language button) → the language menu
+  - Theme button → switches between light and dark theme
+
+- **Copy:**
+
+  | English                                                                | German                                                                                        |
+  | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+  | Sign-up is closed                                                      | Registrierung geschlossen                                                                     |
+  | This hub takes no new accounts. Ask the person who runs it for access. | Dieser Hub nimmt keine neuen Konten an. Frag die Person, die ihn betreibt, nach einem Zugang. |
+  | Back to sign in                                                        | Zurück zum Anmelden                                                                           |
+  | Language: English                                                      | Sprache: Deutsch                                                                              |
+  | English                                                                | English                                                                                       |
+  | Switch to dark theme                                                   | Zum dunklen Theme wechseln                                                                    |
+  | pulk                                                                   | pulk                                                                                          |
+
+- **Markup:**
+
+  ```html
+  <main class="hx-auth-card">
+    <div>
+      <h1>Sign-up is closed</h1>
+      <p class="hx-hint">This hub takes no new accounts. Ask the person who runs it for access.</p>
+    </div>
+    <a class="hx-link" href="login-desktop-sign-in.dc.html">Back to sign in</a>
+  </main>
+  ```
+
 ## Avatar – penguin editor
 
 - **Artifact version:** `1795984361-438f`
@@ -1932,3 +2021,4 @@ The German copy was translated by the exporter and is confirmed at Spec approval
 - **Desktop** (`data-device="desktop"`): as the states above. The card is 400px wide on the `sidebar` ground, centred; the tools sit 16px from the top right corner.
 - **Tablet** (`data-device="tablet"`): the same layout. The card is 460px wide, the word mark "pulk" 30px; fields and buttons of the card are 44px high in 15px (rule X1 of the design system). Links in the card get a 12px padding at top and bottom, the consent checkbox is at least 44px high.
 - **Phone** (`data-device="mobile"`): no card; the content stands on the `background` ground at full width with 16px padding. Fields and buttons of the card and the rows of the language menu are 48px high in 16px (X1); the code field is 48px. The avatar editor keeps its order (preview, type, accessory, background, "Continue") in one column.
+- **Sign-up closed on tablet and phone** (boards "Sign-up · Tablet · Sign-up closed", "Sign-up · Phone · Sign-up closed", "Login · Tablet · Sign in · Sign-up closed" and "Login · Phone · Sign in · Sign-up closed"): the same content in the device layouts above.
