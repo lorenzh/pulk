@@ -690,3 +690,24 @@ describe("F6", () => {
 		);
 	});
 });
+
+test("the Logo source follows name edits, reloads and the selected device", async () => {
+	const { location } = open("#/logo?preset=auth&device=tablet");
+	expect(jsx()).toContain('device="tablet"');
+	fireEvent.change(textbox("name"), { target: { value: 'Pulk & "friends"' } });
+	const hash = location.address.hash();
+	expect(hash).toBe(
+		"#/logo?preset=auth&name=Pulk+%26+%22friends%22&device=tablet",
+	);
+	expect(jsx()).toContain(String.raw`name={"Pulk & \"friends\""}`);
+	cleanup();
+
+	const reloaded = open(hash);
+	expect(textbox("name").value).toBe('Pulk & "friends"');
+	await reloaded.user.click(screen.getByRole("radio", { name: "Phone" }));
+	expect(jsx()).toContain('device="mobile"');
+	await reloaded.location.open("#/logo?preset=unknown&name=ignored");
+	expect(screen.queryByRole("textbox", { name: "name" })).toBeNull();
+	expect(jsx()).toContain('size="sidebar"');
+	expect(jsx()).not.toContain("ignored");
+});

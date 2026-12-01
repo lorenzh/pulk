@@ -1,9 +1,16 @@
+import type { Device } from "../src/device.ts";
+
+export type { Device };
+
 /** Every case of the catalog and of the reference page is shown in each theme on each device. */
 export const themes = ["light", "dark"] as const;
-export const devices = ["desktop", "tablet", "mobile"] as const;
+export const devices = [
+	"desktop",
+	"tablet",
+	"mobile",
+] as const satisfies readonly Device[];
 
 export type Theme = (typeof themes)[number];
-export type Device = (typeof devices)[number];
 
 /** The `data-case` id shared by the catalog and the reference page. */
 export function caseId(

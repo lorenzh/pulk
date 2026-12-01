@@ -165,6 +165,7 @@ export {
 	type LoaderProps,
 	type LoaderSize,
 } from "./components/loader.tsx";
+export { Logo, type LogoProps } from "./components/logo.tsx";
 export {
 	type MemoryDecision,
 	MemoryEntry,
@@ -258,4 +259,5 @@ export {
 	type ToolCallProps,
 	type ToolCallState,
 } from "./components/tool-call.tsx";
+export type { Device } from "./device.ts";
 export { type ClassValue, cn } from "./lib/cn.ts";

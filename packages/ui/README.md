@@ -15,9 +15,6 @@ the design system ([`docs/design-system.md`](../../docs/design-system.md)) and o
 the same style. It holds no data access and no app state. Only this package sets the look with
 Tailwind classes. It imports no workspace.
 
-The components listed below are the first slice (change 034) plus the composed and chat components
-(change 060). The other components of the design system, such as the app shell, are future work.
-
 ## Public entries
 
 | Entry                 | File             | Content                                                                    |
@@ -37,6 +34,7 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `Badge`                                                                                                                                                       | `hx-badge` and its variants, `hx-badge--mono`; not `hx-count`                                                                                                                                                                                                                                                        |                     |
 | `StateMark`                                                                                                                                                   | `hx-state` with `hx-mark` (seven bot states and `loading`); not `hx-state--soft`, `hx-state--end`                                                                                                                                                                                                                    |                     |
 | `Loader`                                                                                                                                                      | `hx-loader` with `hx-loader--md` and `--lg`; not `hx-btn--busy`, `hx-skel`, `hx-skel-section`                                                                                                                                                                                                                        |                     |
+| `Logo` ([Signs → Logo](../../docs/design-system.md#logo))                                                                                                     | `hx-logo`                                                                                                                                                                                                                                                                                                            |                     |
 | `BotAvatar`                                                                                                                                                   | `hx-avatar` and its variants (figure, photo, human); not `hx-avatar-stack`, `hx-team-tile`                                                                                                                                                                                                                           |                     |
 | `Card`                                                                                                                                                        | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`; not `hx-section`, `hx-section-title`, `hx-kv`                                                                                                                                                                                                         |                     |
 | `Callout`                                                                                                                                                     | `hx-callout` with `--info`, `--ok`, `--warn`; not `hx-alert`, `hx-danger`                                                                                                                                                                                                                                            |                     |
@@ -69,6 +67,15 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `KeyboardShortcuts`                                                                                                                                           | `hx-shortcuts`, `hx-shortcut-group`, `hx-shortcut-title`, `hx-shortcut`; section KeyboardShortcuts                                                                                                                                                                                                                   | Dialog              |
 
 The package also exports `cn` and the prop types of every component.
+
+### Logo
+
+Set `size="sidebar"` for a 16px figure. Set `size="auth"` for a 56px figure or 64px on tablet.
+Pass `desktop`, `tablet` or `mobile` as `device`. Use `decorative` beside a visible word mark.
+When the figure stands alone, give it a `name`.
+
+Open the [sidebar](http://localhost:3000/#/logo?preset=sidebar) and
+[auth](http://localhost:3000/#/logo?preset=auth&device=tablet) presets in the local catalog.
 
 ### Menu and Dialog options
 
@@ -287,6 +294,12 @@ variable. In the cloud sandbox:
 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium bun run drift
 ```
 
+With the catalog running, check Logo sizing, share links and copied JSX in Chromium:
+
+```sh
+bun packages/ui/drift/logo.ts http://localhost:3000/
+```
+
 The drift check is a head gate. It runs neither in CI nor in the git hooks, and `bun test` starts
 no browser.
 
@@ -384,6 +397,10 @@ export const badgeStory = story(Badge)<BadgeArgs>({
   `boolean`, `text` (`required` rejects blank text) or `number` (`min` and `max`). TypeScript
   checks the args against the props of the component. A key that is no prop, or a value the
   prop does not take, is a type error.
+- Use `compositionStory(Component)<Args>` for scalar controls such as a nested row title.
+  Its props builder still returns the component's public props.
+  Every preset gives a valid value for each control, including hidden controls.
+  Keep structured content in the preset's props builder.
 - `props` builds the complete props from the args and `render` renders them. A preset may bring
   its own `props` and `render`, and its `controls` lists the args that stay editable; the rest is
   fixed (the footer of the `Dialog` presets). `parts` of a preset maps a CSS selector to a
@@ -393,6 +410,8 @@ export const badgeStory = story(Badge)<BadgeArgs>({
   several args, such as an icon button that needs a label). A story that does not fails when the
   catalog loads, with the slug and the reason. A link or edit that breaks a constraint gets the
   fields of that constraint back from the preset. `seed` completes the args after an edit.
+- The selected `device` is part of the context in preview, drift and copied code.
+  Code mode passes a null portal target and empty markers.
 - The copied JSX is printed from the same element tree as the preview, so it cannot drift. Where
   that is not enough, a story declares an adapter: `example` for a stateful example (the copy
   becomes a module with `function Example`, its `useState` and the handlers the page passes) or

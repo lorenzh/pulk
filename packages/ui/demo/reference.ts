@@ -18,6 +18,7 @@ import { iconReference } from "./reference/icon.ts";
 import { keyboardShortcutsReference } from "./reference/keyboard-shortcuts.ts";
 import { keysReference } from "./reference/keys.ts";
 import { loaderReference } from "./reference/loader.ts";
+import { logoReference } from "./reference/logo.ts";
 import { memoryEntryReference } from "./reference/memory-entry.ts";
 import { menuReference } from "./reference/menu.ts";
 import { needCardReference } from "./reference/need-card.ts";
@@ -67,6 +68,7 @@ export const reference: Record<string, Record<string, ReferenceMarkup>> = {
 	composer: composerReference,
 	"command-menu": commandMenuReference,
 	"keyboard-shortcuts": keyboardShortcutsReference,
+	logo: logoReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

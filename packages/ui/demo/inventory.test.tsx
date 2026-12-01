@@ -1,0 +1,128 @@
+import { afterEach, expect, test } from "bun:test";
+import { cleanup, render } from "@testing-library/react";
+import * as ui from "../src/index.ts";
+import { AllCases, entries } from "./all.tsx";
+import { caseId, devices, themes } from "./matrix.ts";
+import { renderReference } from "./reference.ts";
+
+// Public values and story/preset addresses at product base 062ac9e.
+const baselineExports =
+	`ApprovalCard Badge BotAvatar Button Callout Card ChatAttachment ChatAttachments ChatDay
+ChatEmpty ChatList ChatMention ChatMessage ChatNote ChatOwnMessage ChatQuote ChatStep ChatSteps
+ChatThumb Checkbox CodeBlock CommandMenu Composer ComposerAttach ComposerBar ComposerChip
+ComposerField ComposerFoot ComposerHint ComposerMeter ComposerPicker ComposerReply ComposerRow
+ComposerSend ComposerStatus ComposerTools Dialog EmptyState Field Icon InlineCode Input
+KeyboardShortcuts Keys Loader MemoryEntry Menu MenuListbox NeedActions NeedApproval NeedCard
+NeedDone NeedList NeedQuestion NeedSub NeedText OptionCard SegmentedControl Select SidebarItem
+StateMark Switch Tabs Textarea ToolCall cn`.split(/\s+/);
+const baselinePresets = `button default secondary outline ghost destructive sm lg disabled outline-disabled ghost-disabled ghost-pressed icon icon-sm
+field input input-mono input-invalid input-disabled textarea textarea-mono textarea-invalid textarea-disabled
+select default placeholder narrow disabled open
+checkbox unchecked checked rows
+switch on off off-state on-state disabled disabled-on
+tabs segment line
+segmented-control default fill
+menu account-theme account-language compact-foot list mention account compact default language
+dialog default list
+state-mark idle thinking working waiting blocked done offline loading
+bot-avatar ohne-bernstein schal-gletscher muetze-koralle brille-violett kopfhoerer-gruen fliege-rosa schopf-gelb helm-orange sm lg xl offline static bare loading photo photo-offline human human-photo
+badge default primary outline outline-mono destructive success warning info warn-soft info-soft ok-soft
+card default body
+callout info ok warn
+loader default md lg
+empty-state default stack center
+icon 10 12 14 16
+keys single combo word
+sidebar-item nav-open-bot-current nav-open-bot nav-open-search nav-open-needs nav-open-new nav-open-team nav-open-team-color nav-rail-bot-current nav-rail-bot nav-rail-search nav-rail-needs nav-rail-new nav-rail-team nav-rail-team-color menu compact list-selected list mention cmd-bot cmd-extension
+code-block default head command terminal callout inline
+tool-call collapsed open-failed running
+approval-card default error mobile
+need-card blocked approval approval-error question question-answering team-paused team-mention done list
+memory-entry pending approved history-open list
+option-card machine machine-offline harness harness-disabled
+chat-message day list bot bot-attachment mine-quote mine-attachments team-mine team-bot approval tool-calls step note empty
+composer bot status waiting reply team mobile commands commands-typed mention permission-menu model-effort-menu attach-menu
+command-menu default typed empty
+keyboard-shortcuts default`;
+
+afterEach(cleanup);
+
+function matrix(component: string, preset: string) {
+	return themes.flatMap((theme) =>
+		devices.map((device) => caseId(component, preset, theme, device)),
+	);
+}
+
+test("the public barrel retains its existing values", () => {
+	expect(Object.keys(ui)).toEqual(expect.arrayContaining(baselineExports));
+});
+
+test("both inventories keep all 1,110 baseline case ids", () => {
+	const expected = baselinePresets.split("\n").flatMap((line) => {
+		const [component = "", ...presets] = line.split(" ");
+		return presets.flatMap((preset) => matrix(component, preset));
+	});
+	expect(expected).toHaveLength(1110);
+	const reference = new DOMParser().parseFromString(
+		renderReference(),
+		"text/html",
+	);
+	const referenceIds = [...reference.querySelectorAll("[data-case]")].map(
+		(element) => element.getAttribute("data-case"),
+	);
+	expect(referenceIds).toEqual(expect.arrayContaining(expected));
+	expect(entries.map((entry) => entry.id)).toEqual(
+		expect.arrayContaining(expected),
+	);
+});
+
+// Spec §3.9. Add each packet's presets here, independently of both registries.
+const requiredParts = {
+	logo: {
+		sidebar: ["logo", "outline"],
+		auth: ["logo", "outline"],
+	},
+};
+
+function checkParts(root: ParentNode, id: string, parts: readonly string[]) {
+	const wrappers = root.querySelectorAll(`[data-case="${id}"]`);
+	expect({ id, count: wrappers.length }).toEqual({ id, count: 1 });
+	for (const part of parts) {
+		const count = wrappers[0]?.querySelectorAll(`[data-part="${part}"]`).length;
+		expect({ id, part, count }).toEqual({ id, part, count: 1 });
+	}
+}
+
+function checkInventory(root: ParentNode) {
+	for (const [component, presets] of Object.entries(requiredParts)) {
+		for (const [preset, parts] of Object.entries(presets)) {
+			for (const id of matrix(component, preset)) {
+				checkParts(root, id, parts);
+			}
+		}
+	}
+}
+
+test("the rendered catalog includes each required part in all 12 Logo cases", () => {
+	const cases = Object.keys(requiredParts.logo).flatMap((preset) =>
+		matrix("logo", preset),
+	);
+	expect(
+		entries
+			.filter((entry) => entry.key.startsWith("logo/"))
+			.map(({ id }) => id),
+	).toEqual(cases);
+	const { container } = render(
+		cases.map((id) => <AllCases key={id} route={{ kind: "case", id }} />),
+	);
+	checkInventory(container);
+});
+
+test("the reference includes each required part in all 12 Logo cases", () => {
+	const reference = new DOMParser().parseFromString(
+		renderReference(),
+		"text/html",
+	);
+	expect(reference.querySelectorAll('[data-case^="logo/"]')).toHaveLength(12);
+	checkInventory(reference);
+});

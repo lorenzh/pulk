@@ -22,6 +22,7 @@ import {
 import { choices, type Draft, edit, fieldValue } from "./edit.ts";
 import { type Theme, themes } from "./matrix.ts";
 import {
+	deviceMarker,
 	formatRoute,
 	type PublicDevice,
 	parseRoute,
@@ -183,6 +184,7 @@ function ControlField({
 }
 
 type PanelProps = {
+	device: PublicDevice;
 	story: Story;
 	preset: StoryPreset;
 	args: Args;
@@ -192,9 +194,17 @@ type PanelProps = {
 };
 
 // The controls of the selected preset and the JSX of its example, in the preset's tab panel.
-function Panel({ story, preset, args, drafts, container, onEdit }: PanelProps) {
+function Panel({
+	story,
+	preset,
+	args,
+	drafts,
+	container,
+	device,
+	onEdit,
+}: PanelProps) {
 	const state = { preset: preset.name, args, drafts };
-	const code = story.code(preset.name, args);
+	const code = story.code(preset.name, args, deviceMarker(device));
 	return (
 		<div className="grid gap-6 pt-4 xl:grid-cols-2">
 			<section aria-label="Props" className="flex flex-col gap-4">
@@ -546,6 +556,7 @@ export function Catalog({ stories, address, connect }: CatalogProps) {
 											preset={preset}
 											args={selection.args}
 											drafts={drafts}
+											device={route.device}
 											container={root}
 											onEdit={editField}
 										/>

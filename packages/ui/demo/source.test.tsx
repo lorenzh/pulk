@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { join } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
 	type ComponentType,
@@ -12,6 +14,7 @@ import { buttonStory } from "./cases/button.tsx";
 import { composerStory } from "./cases/composer.tsx";
 import { dialogStory } from "./cases/dialog.tsx";
 import { fieldStory } from "./cases/field.tsx";
+import { logoStory } from "./cases/logo.tsx";
 import { optionCardStory } from "./cases/option-card.tsx";
 import { stories } from "./cases.ts";
 import { edit, startEdit } from "./edit.ts";
@@ -356,4 +359,28 @@ describe("what the printer cannot reproduce", () => {
 			"default: <Meter label=y />",
 		);
 	});
+});
+
+test("an edited Logo copy compiles and mounts with the real public import", async () => {
+	const name = 'Pulk & "friends"';
+	const selection = resolve(logoStory, "auth", {});
+	const edited = edit(logoStory, startEdit(selection), "name", name);
+	const jsx = logoStory.code(edited.preset, edited.args, "tablet");
+	const folder = await mkdtemp(join(import.meta.dir, ".logo-copy-"));
+	try {
+		const path = join(folder, "copy.tsx");
+		await Bun.write(
+			path,
+			`import { Logo } from "@pulk/ui";
+export const Example = () => (${jsx});
+`,
+		);
+		const { Example } = await import(path);
+		render(<Example />);
+		const svg = screen.getByRole("img", { name });
+		expect(svg.getAttribute("width")).toBe("64");
+		expect(svg.hasAttribute("data-part")).toBe(false);
+	} finally {
+		await rm(folder, { recursive: true, force: true });
+	}
 });

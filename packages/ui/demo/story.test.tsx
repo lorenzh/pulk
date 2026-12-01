@@ -10,8 +10,11 @@ import { overlays } from "./matrix.ts";
 import { reference } from "./reference.ts";
 import { Meter, meterStory } from "./story.fixture.tsx";
 import {
+	compositionStory,
 	docsUrl,
 	registerStories,
+	resolve,
+	type StoryContext,
 	type StoryDefinition,
 	story,
 	storyCases,
@@ -20,8 +23,8 @@ import {
 function renderCase(spec: Case | undefined, container: HTMLElement) {
 	if (!spec) throw new Error("The case is missing");
 	return typeof spec === "function"
-		? spec({ container })
-		: spec.render({ container });
+		? spec({ container, device: "desktop" })
+		: spec.render({ container, device: "desktop" });
 }
 
 type LabelArgs = { label: string };
@@ -129,7 +132,7 @@ describe("the registry", () => {
 			expect({ slug: entry.slug, ...heading }).toMatchObject({
 				slug: entry.slug,
 				level: 3,
-				section: "Components",
+				section: entry.slug === "logo" ? "Signs" : "Components",
 			});
 			expect(docsUrl(entry.anchor)).toMatch(
 				new RegExp(
@@ -296,5 +299,100 @@ describe("registration", () => {
 
 	test("rejects a slug that is registered twice", () => {
 		expect(() => registerStories([meterStory, meterStory])).toThrow(/twice/);
+	});
+});
+
+describe("composition stories", () => {
+	type Inputs = { stepLabel: string; scale: "auto" | "large" };
+	const build = compositionStory(Meter)<Inputs>;
+	const definition: Parameters<typeof build>[0] = {
+		slug: "steps",
+		title: "Steps",
+		components: { Meter },
+		controls: {
+			stepLabel: { type: "text", required: true },
+			scale: { type: "select", options: ["auto", "large"] },
+		},
+		props: ({ stepLabel }) => ({ label: stepLabel, unit: "px", value: 1 }),
+		render: (props) => <Meter {...props} />,
+		presets: {
+			default: {
+				args: { stepLabel: "First step", scale: "auto" },
+				controls: ["stepLabel"],
+				props: ({ stepLabel }, { device }) => ({
+					label: stepLabel,
+					unit: "px",
+					value: device === "tablet" ? 64 : 56,
+				}),
+				render: (props, { mode }) => (
+					<span data-mode={mode}>
+						<Meter {...props} />
+					</span>
+				),
+			},
+		},
+	};
+
+	test("uses the same validation, resolution and render path as a prop story", () => {
+		const steps = build(definition);
+		const selection = resolve(steps, "unknown", {
+			stepLabel: "Second step",
+			scale: "large",
+		});
+		expect(selection).toEqual({
+			preset: "default",
+			args: { stepLabel: "Second step", scale: "auto" },
+		});
+		const code = steps.code(selection.preset, selection.args, "tablet");
+		expect(code).toContain('data-mode="code"');
+		expect(code).toContain('label="Second step"');
+		expect(code).toContain("value={64}");
+		expect(() =>
+			build({
+				...definition,
+				presets: {
+					default: {
+						// The required text still needs a valid value when the preset hides it.
+						args: { stepLabel: "", scale: "auto" },
+						controls: ["scale"],
+					},
+				},
+			}),
+		).toThrow("the preset default does not fit the controls");
+		expect(() => build({ ...definition, components: {} })).toThrow(
+			"its component has no public name",
+		);
+	});
+
+	test("passes the selected device and code context to each source hook", () => {
+		const checkContext = ({ device, mode, container, mark }: StoryContext) => {
+			expect({ device, mode, container, markers: mark("meter") }).toEqual({
+				device: "tablet",
+				mode: "code",
+				container: null,
+				markers: {},
+			});
+		};
+		const { args } = resolve(build(definition), "default", {});
+		const example = build({
+			...definition,
+			example: (_args, preset, context) => {
+				expect(preset).toBe("default");
+				checkContext(context);
+				return { bindings: [], statements: ["const sample = 1;"] };
+			},
+		});
+		expect(example.code("default", args, "tablet")).toContain(
+			"function Example()",
+		);
+		const source = build({
+			...definition,
+			source: (_args, preset, context) => {
+				expect(preset).toBe("default");
+				checkContext(context);
+				return "source hook";
+			},
+		});
+		expect(source.code("default", args, "tablet")).toBe("source hook");
 	});
 });

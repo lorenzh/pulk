@@ -127,7 +127,7 @@ export function FrameApp({ stories, hash, port }: FrameAppProps) {
 	}, [port]);
 
 	const context: StoryContext | undefined = canvas
-		? { mode: "preview", container: canvas, mark: unmarked }
+		? { mode: "preview", device, container: canvas, mark: unmarked }
 		: undefined;
 
 	return (

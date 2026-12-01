@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
-import type { Button } from "../src/index.ts";
-import type { StoryDefinition } from "./story.ts";
+import type { Button, LogoProps } from "../src/index.ts";
+import type { CompositionDefinition, StoryDefinition } from "./story.ts";
 
 /*
  * Type fixtures of the story contract; `bun run typecheck` is their test. Every negative
@@ -74,3 +74,30 @@ export const labelledIcon: BuildIcon = (args) => ({
 
 // @ts-expect-error An icon Button without `aria-label` completes no member.
 export const bareIcon: BuildIcon = () => ({ icon: true, children: "i" });
+
+type Composition = CompositionDefinition<Small, { rowTitle: string }>;
+export const withNestedControl: Composition["props"] = () => ({ kind: "b" });
+
+type Rows = { rows: string[] };
+
+// @ts-expect-error Composition controls only accept scalar values.
+export type NonScalarComposition = CompositionDefinition<Small, Rows>;
+
+type DeviceControl = { device: string };
+
+// @ts-expect-error Composition controls also reserve device for the route.
+export type ReservedComposition = CompositionDefinition<Small, DeviceControl>;
+
+// @ts-expect-error A composition builder must return a real member of the props union.
+export const brokenComposition: Composition["props"] = () => ({ kind: "a" });
+
+// @ts-expect-error A standalone Logo must have a name.
+export const unnamedLogo: LogoProps = { size: "auth", device: "tablet" };
+
+// @ts-expect-error A decorative Logo cannot take a name.
+export const namedDecoration: LogoProps = {
+	size: "sidebar",
+	device: "desktop",
+	decorative: true,
+	name: "pulk",
+};

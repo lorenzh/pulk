@@ -17,6 +17,7 @@ import { iconStory } from "./cases/icon.tsx";
 import { keyboardShortcutsStory } from "./cases/keyboard-shortcuts.tsx";
 import { keysStory } from "./cases/keys.tsx";
 import { loaderStory } from "./cases/loader.tsx";
+import { logoStory } from "./cases/logo.tsx";
 import { memoryEntryStory } from "./cases/memory-entry.tsx";
 import { menuStory } from "./cases/menu.tsx";
 import { needCardStory } from "./cases/need-card.tsx";
@@ -28,10 +29,11 @@ import { stateMarkStory } from "./cases/state-mark.tsx";
 import { switchStory } from "./cases/switch.tsx";
 import { tabsStory } from "./cases/tabs.tsx";
 import { toolCallStory } from "./cases/tool-call.tsx";
+import type { Device } from "./matrix.ts";
 import { registerStories, type Story, storyCases } from "./story.ts";
 
 /** What a case gets from its wrapper: the element that holds it, for the portal of an overlay. */
-export type CaseContext = { container: HTMLElement };
+export type CaseContext = { container: HTMLElement; device: Device };
 
 export type CaseRender = (context: CaseContext) => ReactNode;
 
@@ -79,6 +81,7 @@ export const stories: readonly Story[] = registerStories([
 	composerStory,
 	commandMenuStory,
 	keyboardShortcutsStory,
+	logoStory,
 ]);
 
 /** The catalog of the drift check: component name to its cases, each case by preset name. */
