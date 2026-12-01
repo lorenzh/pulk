@@ -85,6 +85,20 @@ describe("an invalid input", () => {
 		expect(typed.drafts).toEqual({});
 	});
 
+	test("a valid partial decimal keeps its text, so the next digit extends it", () => {
+		const point = edit(meterStory, start(meterStory), "value", "0.");
+		const zero = edit(meterStory, point, "value", "0.0");
+		expect(zero.args.value).toBe(0);
+		expect(fieldValue(zero, "value")).toBe("0.0");
+		expect(zero.drafts.value?.error ?? "").toBe("");
+		const typed = edit(meterStory, zero, "value", "0.05");
+		expect(typed.args.value).toBe(0.05);
+		expect(fieldValue(typed, "value")).toBe("0.05");
+		const other = edit(meterStory, zero, "label", "Depth");
+		expect(other.args).toMatchObject({ value: 0, label: "Depth" });
+		expect(fieldValue(other, "value")).toBe("0.0");
+	});
+
 	test("a small decimal shows as a decimal the field accepts again", () => {
 		const small = edit(meterStory, start(meterStory), "value", "0.0000001");
 		expect(small.args.value).toBe(1e-7);

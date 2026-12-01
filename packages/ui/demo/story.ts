@@ -100,6 +100,11 @@ export type StoryDefinition<P, A extends Args & ArgsFor<P, A>> = {
 	/** The presets in the order of their tabs. */
 	presets: Readonly<Record<string, Preset<P, A>>>;
 	constraints?: readonly Constraint<A>[];
+	/**
+	 * The control that F6 in the preview focuses in the shell, whatever control was used last:
+	 * the title of an open Dialog.
+	 */
+	focus?: keyof A & string;
 	/** Completes the args after the edit of `changed`, before they are validated. */
 	seed?: (args: A, changed: string, presets: Readonly<Record<string, A>>) => A;
 	/**
@@ -138,6 +143,8 @@ export type Story = {
 	/** The preset of a link without a valid one: `default`, else the first declared. */
 	fallback: StoryPreset;
 	constraints: readonly StoryConstraint[];
+	/** The control F6 from the preview goes to when it applies; else the last used or first. */
+	focus?: string | undefined;
 	seed: (args: Args, changed: string) => Args;
 	render: (preset: string, args: Args, context: StoryContext) => ReactElement;
 	code: (preset: string, args: Args) => string;
@@ -436,6 +443,7 @@ export function story<P>(component: (props: P) => ReactNode) {
 			presets,
 			fallback,
 			constraints,
+			focus: definition.focus,
 			seed: (args, changed) =>
 				definition.seed
 					? definition.seed(typed(args), changed, presetArgs)

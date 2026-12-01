@@ -81,6 +81,8 @@ export const dialogStory = story(Dialog)<DialogArgs>({
 	},
 	props: done,
 	render: (props) => <Dialog {...props} />,
+	// F6 from the open dialog goes to its title, which the developer edits while it stays open.
+	focus: "title",
 	presets: {
 		default: {
 			parts: withOverlay,
