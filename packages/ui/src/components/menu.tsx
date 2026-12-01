@@ -103,7 +103,16 @@ export type MenuProps = Omit<
 	 * menu keeps its theme and device.
 	 */
 	container?: Element | DocumentFragment | null;
+	/**
+	 * The side of the trigger the menu opens on; the default is `bottom`. The page provides the
+	 * position (section Menu): the composer opens its menus above their trigger (`top`). Near the
+	 * edge of the window the menu flips to the other side.
+	 */
+	side?: MenuSide;
 };
+
+/** The side of its trigger a `Menu` opens on. */
+export type MenuSide = "top" | "bottom";
 
 // .hx-popover.hx-menu of docs/design/bundle.css: a column with a 1px gap, at least 200px wide.
 // The shadow is an arbitrary property: the shadow-* utility adds Tailwind's empty ring shadows
@@ -468,6 +477,7 @@ export function Menu({
 	entries,
 	variant = "default",
 	container,
+	side = "bottom",
 	...props
 }: MenuProps) {
 	return (
@@ -475,6 +485,7 @@ export function Menu({
 			<RadixMenu.Trigger asChild>{trigger}</RadixMenu.Trigger>
 			<RadixMenu.Portal container={container}>
 				<RadixMenu.Content
+					side={side}
 					align="start"
 					sideOffset={4}
 					onKeyDown={

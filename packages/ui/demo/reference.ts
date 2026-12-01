@@ -9,6 +9,7 @@ import { cardReference } from "./reference/card.ts";
 import { chatMessageReference } from "./reference/chat-message.ts";
 import { checkboxReference } from "./reference/checkbox.ts";
 import { codeBlockReference } from "./reference/code-block.ts";
+import { composerReference } from "./reference/composer.ts";
 import { dialogReference } from "./reference/dialog.ts";
 import { emptyStateReference } from "./reference/empty-state.ts";
 import { fieldReference } from "./reference/field.ts";
@@ -55,6 +56,7 @@ export const reference: Record<string, Record<string, string>> = {
 	"memory-entry": memoryEntryReference,
 	"option-card": optionCardReference,
 	"chat-message": chatMessageReference,
+	composer: composerReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

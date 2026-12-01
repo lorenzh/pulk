@@ -8,6 +8,7 @@ import { cardCases } from "./cases/card.tsx";
 import { chatMessageCases } from "./cases/chat-message.tsx";
 import { checkboxCases } from "./cases/checkbox.tsx";
 import { codeBlockCases } from "./cases/code-block.tsx";
+import { composerCases } from "./cases/composer.tsx";
 import { dialogCases } from "./cases/dialog.tsx";
 import { emptyStateCases } from "./cases/empty-state.tsx";
 import { fieldCases } from "./cases/field.tsx";
@@ -69,4 +70,5 @@ export const catalog: Record<string, Record<string, Case>> = {
 	"memory-entry": memoryEntryCases,
 	"option-card": optionCardCases,
 	"chat-message": chatMessageCases,
+	composer: composerCases,
 };

@@ -224,6 +224,30 @@ function row(name: string) {
 	return found;
 }
 
+describe("Menu side", () => {
+	test("opens on the side the page asks for, below its trigger by default", async () => {
+		const user = userEvent.setup();
+		render(
+			<>
+				<Menu
+					trigger={<Button variant="outline">Unten</Button>}
+					entries={[{ type: "item", label: "Eins" }]}
+				/>
+				<Menu
+					side="top"
+					trigger={<Button variant="outline">Oben</Button>}
+					entries={[{ type: "item", label: "Zwei" }]}
+				/>
+			</>,
+		);
+		await user.click(screen.getByRole("button", { name: "Unten" }));
+		expect(screen.getByRole("menu").getAttribute("data-side")).toBe("bottom");
+		await user.keyboard("{Escape}");
+		await user.click(screen.getByRole("button", { name: "Oben" }));
+		expect(screen.getByRole("menu").getAttribute("data-side")).toBe("top");
+	});
+});
+
 describe("Menu parts", () => {
 	test("a field shows its label and the page's control, named by the label and reached with Tab", async () => {
 		const user = userEvent.setup();

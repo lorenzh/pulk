@@ -81,6 +81,43 @@ export {
 	type InlineCodeProps,
 } from "./components/code-block.tsx";
 export {
+	Composer,
+	ComposerBar,
+	type ComposerBarProps,
+	ComposerField,
+	type ComposerFieldProps,
+	ComposerFoot,
+	type ComposerFootProps,
+	type ComposerFootVariant,
+	ComposerHint,
+	type ComposerHintProps,
+	ComposerMeter,
+	type ComposerMeterProps,
+	type ComposerMeterVariant,
+	type ComposerProps,
+	ComposerRow,
+	type ComposerRowProps,
+	ComposerSend,
+	type ComposerSendProps,
+	type ComposerSendVariant,
+	ComposerStatus,
+	type ComposerStatusProps,
+	type ComposerStop,
+	ComposerTools,
+	type ComposerToolsProps,
+} from "./components/composer.tsx";
+export {
+	ComposerAttach,
+	type ComposerAttachProps,
+	ComposerChip,
+	type ComposerChipIcon,
+	type ComposerChipProps,
+	ComposerPicker,
+	type ComposerPickerProps,
+	ComposerReply,
+	type ComposerReplyProps,
+} from "./components/composer-parts.tsx";
+export {
 	Dialog,
 	type DialogBody,
 	type DialogProps,
@@ -123,6 +160,7 @@ export {
 	type MenuListboxVariant,
 	type MenuOption,
 	type MenuProps,
+	type MenuSide,
 	type MenuVariant,
 } from "./components/menu.tsx";
 export {

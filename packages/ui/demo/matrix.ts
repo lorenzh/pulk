@@ -31,6 +31,9 @@ export const overlays: ReadonlySet<string> = new Set([
 	"menu/compact-foot",
 	"dialog/default",
 	"dialog/list",
+	"composer/permission-menu",
+	"composer/model-effort-menu",
+	"composer/attach-menu",
 ]);
 
 /** The `data-case` ids of every overlay case, in each theme on each device. */
