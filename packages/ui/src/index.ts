@@ -81,6 +81,15 @@ export {
 	type InlineCodeProps,
 } from "./components/code-block.tsx";
 export {
+	CommandMenu,
+	type CommandMenuGroup,
+	type CommandMenuHint,
+	type CommandMenuHit,
+	type CommandMenuProps,
+	type CommandMenuResults,
+	type CommandMenuSearch,
+} from "./components/command-menu.tsx";
+export {
 	Composer,
 	ComposerBar,
 	type ComposerBarProps,
@@ -144,6 +153,12 @@ export {
 	type IconSize,
 } from "./components/icon.tsx";
 export { Input, type InputProps } from "./components/input.tsx";
+export {
+	type KeyboardShortcut,
+	type KeyboardShortcutGroup,
+	KeyboardShortcuts,
+	type KeyboardShortcutsProps,
+} from "./components/keyboard-shortcuts.tsx";
 export { Keys, type KeysProps } from "./components/keys.tsx";
 export {
 	Loader,

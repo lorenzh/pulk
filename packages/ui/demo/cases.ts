@@ -8,11 +8,13 @@ import { cardCases } from "./cases/card.tsx";
 import { chatMessageCases } from "./cases/chat-message.tsx";
 import { checkboxCases } from "./cases/checkbox.tsx";
 import { codeBlockCases } from "./cases/code-block.tsx";
+import { commandMenuCases } from "./cases/command-menu.tsx";
 import { composerCases } from "./cases/composer.tsx";
 import { dialogCases } from "./cases/dialog.tsx";
 import { emptyStateCases } from "./cases/empty-state.tsx";
 import { fieldCases } from "./cases/field.tsx";
 import { iconCases } from "./cases/icon.tsx";
+import { keyboardShortcutsCases } from "./cases/keyboard-shortcuts.tsx";
 import { keysCases } from "./cases/keys.tsx";
 import { loaderCases } from "./cases/loader.tsx";
 import { memoryEntryCases } from "./cases/memory-entry.tsx";
@@ -71,4 +73,6 @@ export const catalog: Record<string, Record<string, Case>> = {
 	"option-card": optionCardCases,
 	"chat-message": chatMessageCases,
 	composer: composerCases,
+	"command-menu": commandMenuCases,
+	"keyboard-shortcuts": keyboardShortcutsCases,
 };

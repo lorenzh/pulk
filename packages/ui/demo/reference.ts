@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { caseId, devices, themes } from "./matrix.ts";
+import { caseId, type Device, devices, themes } from "./matrix.ts";
 import { approvalCardReference } from "./reference/approval-card.ts";
 import { badgeReference } from "./reference/badge.ts";
 import { botAvatarReference } from "./reference/bot-avatar.ts";
@@ -9,11 +9,13 @@ import { cardReference } from "./reference/card.ts";
 import { chatMessageReference } from "./reference/chat-message.ts";
 import { checkboxReference } from "./reference/checkbox.ts";
 import { codeBlockReference } from "./reference/code-block.ts";
+import { commandMenuReference } from "./reference/command-menu.ts";
 import { composerReference } from "./reference/composer.ts";
 import { dialogReference } from "./reference/dialog.ts";
 import { emptyStateReference } from "./reference/empty-state.ts";
 import { fieldReference } from "./reference/field.ts";
 import { iconReference } from "./reference/icon.ts";
+import { keyboardShortcutsReference } from "./reference/keyboard-shortcuts.ts";
 import { keysReference } from "./reference/keys.ts";
 import { loaderReference } from "./reference/loader.ts";
 import { memoryEntryReference } from "./reference/memory-entry.ts";
@@ -28,8 +30,14 @@ import { switchReference } from "./reference/switch.ts";
 import { tabsReference } from "./reference/tabs.ts";
 import { toolCallReference } from "./reference/tool-call.ts";
 
+/**
+ * The markup of one case: the same on every device, or per device where the markup itself depends
+ * on it (the command menu, whose phone rules bundle.css scopes to `.hx-shell[data-device]`).
+ */
+export type ReferenceMarkup = string | ((device: Device) => string);
+
 /** The reference page: component name to its reference markup, each case by variant name. */
-export const reference: Record<string, Record<string, string>> = {
+export const reference: Record<string, Record<string, ReferenceMarkup>> = {
 	button: buttonReference,
 	field: fieldReference,
 	select: selectReference,
@@ -57,6 +65,8 @@ export const reference: Record<string, Record<string, string>> = {
 	"option-card": optionCardReference,
 	"chat-message": chatMessageReference,
 	composer: composerReference,
+	"command-menu": commandMenuReference,
+	"keyboard-shortcuts": keyboardShortcutsReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).
@@ -88,7 +98,7 @@ export function renderReference(): string {
 			themes.flatMap((theme) =>
 				devices.map(
 					(device) =>
-						`<div data-case="${caseId(component, variant, theme, device)}" data-theme="${theme}" data-device="${device}">${html}</div>`,
+						`<div data-case="${caseId(component, variant, theme, device)}" data-theme="${theme}" data-device="${device}">${typeof html === "function" ? html(device) : html}</div>`,
 				),
 			),
 		),

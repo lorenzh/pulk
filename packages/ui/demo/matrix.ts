@@ -37,6 +37,10 @@ export const overlays: ReadonlySet<string> = new Set([
 	"composer/commands",
 	"composer/commands-typed",
 	"composer/mention",
+	"command-menu/default",
+	"command-menu/typed",
+	"command-menu/empty",
+	"keyboard-shortcuts/default",
 ]);
 
 /** The `data-case` ids of every overlay case, in each theme on each device. */

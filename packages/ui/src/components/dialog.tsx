@@ -3,8 +3,12 @@ import type { ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { Button } from "./button.tsx";
 
-/** `default`: `hx-dialog-body`; `list`: `hx-dialog-body--list`, 8px at top and bottom for a list. */
-export type DialogBody = "default" | "list";
+/**
+ * `default`: `hx-dialog-body`; `list`: `hx-dialog-body--list`, 8px at top and bottom for a list;
+ * `shortcuts`: `hx-dialog-body.hx-shortcuts`, 20px between its groups and 24px at the bottom (the
+ * keyboard shortcuts overview, `KeyboardShortcuts`).
+ */
+export type DialogBody = "default" | "list" | "shortcuts";
 
 export type DialogProps = Omit<
 	RadixDialog.DialogProps,
@@ -14,8 +18,8 @@ export type DialogProps = Omit<
 	trigger?: ReactElement;
 	/** The heading; it names the dialog. */
 	title: ReactNode;
-	/** The line below the heading; it describes the dialog. */
-	description: ReactNode;
+	/** The line below the heading; it describes the dialog. Without it there is no line. */
+	description?: ReactNode;
 	/** The accessible name of the close button in the header ("Close"). */
 	closeLabel: string;
 	/** The body. */
@@ -51,15 +55,18 @@ const title =
 const description =
 	"mt-1 mx-0 mb-0 border-none text-[13px] leading-5 text-muted-foreground";
 
-// .hx-dialog-body and .hx-dialog-body--list; .hx-dialog-footer, 12px on top after a list body.
+// .hx-dialog-body, .hx-dialog-body--list and .hx-dialog-body.hx-shortcuts; .hx-dialog-footer,
+// 12px on top after a list body.
 const bodies: Record<DialogBody, string> = {
 	default: "px-6 py-5",
 	list: "px-6 py-2",
+	shortcuts: "px-6 pt-5 pb-6 gap-5",
 };
 const body = "flex flex-col gap-3 border-none";
 const footers: Record<DialogBody, string> = {
 	default: "pt-0",
 	list: "pt-3",
+	shortcuts: "pt-0",
 };
 const footer = "flex justify-end gap-2 px-6 pb-6 border-none";
 
@@ -87,7 +94,7 @@ function CloseIcon() {
  * modal: on open the focus moves into the dialog and stays there (Tab and Shift+Tab cycle), the
  * rest of the page is hidden from assistive technology, Escape or the close button closes it
  * and the focus returns to the element that opened it. The title names the dialog, the
- * description describes it; the close button is a ghost icon button named by `closeLabel`.
+ * description, when given, describes it; the close button is a ghost icon button named by `closeLabel`.
  * Not included in this slice: the header without a close button (`hx-dialog-header` alone) and
  * the layer inside the app shell (`hx-shell-layer`); the dialog always lies on `hx-overlay`.
  */
@@ -107,15 +114,22 @@ export function Dialog({
 			{trigger && <RadixDialog.Trigger asChild>{trigger}</RadixDialog.Trigger>}
 			<RadixDialog.Portal container={container}>
 				<RadixDialog.Overlay className={overlay}>
-					<RadixDialog.Content className={dialog}>
+					<RadixDialog.Content
+						className={dialog}
+						{...(descriptionText === undefined && {
+							"aria-describedby": undefined,
+						})}
+					>
 						<div className={header}>
 							<div className={heading}>
 								<RadixDialog.Title className={title}>
 									{titleText}
 								</RadixDialog.Title>
-								<RadixDialog.Description className={description}>
-									{descriptionText}
-								</RadixDialog.Description>
+								{descriptionText !== undefined && (
+									<RadixDialog.Description className={description}>
+										{descriptionText}
+									</RadixDialog.Description>
+								)}
 							</div>
 							<RadixDialog.Close asChild>
 								<Button variant="ghost" size="sm" icon aria-label={closeLabel}>
