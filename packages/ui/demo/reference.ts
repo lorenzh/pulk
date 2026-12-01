@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { caseId, devices, themes } from "./matrix.ts";
+import { approvalCardReference } from "./reference/approval-card.ts";
 import { badgeReference } from "./reference/badge.ts";
 import { botAvatarReference } from "./reference/bot-avatar.ts";
 import { buttonReference } from "./reference/button.ts";
@@ -14,6 +15,7 @@ import { iconReference } from "./reference/icon.ts";
 import { keysReference } from "./reference/keys.ts";
 import { loaderReference } from "./reference/loader.ts";
 import { menuReference } from "./reference/menu.ts";
+import { needCardReference } from "./reference/need-card.ts";
 import { segmentedControlReference } from "./reference/segmented-control.ts";
 import { selectReference } from "./reference/select.ts";
 import { sidebarItemReference } from "./reference/sidebar-item.ts";
@@ -45,6 +47,8 @@ export const reference: Record<string, Record<string, string>> = {
 	"sidebar-item": sidebarItemReference,
 	"code-block": codeBlockReference,
 	"tool-call": toolCallReference,
+	"approval-card": approvalCardReference,
+	"need-card": needCardReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

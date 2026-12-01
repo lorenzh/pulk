@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { approvalCardCases } from "./cases/approval-card.tsx";
 import { badgeCases } from "./cases/badge.tsx";
 import { botAvatarCases } from "./cases/bot-avatar.tsx";
 import { buttonCases } from "./cases/button.tsx";
@@ -13,6 +14,7 @@ import { iconCases } from "./cases/icon.tsx";
 import { keysCases } from "./cases/keys.tsx";
 import { loaderCases } from "./cases/loader.tsx";
 import { menuCases } from "./cases/menu.tsx";
+import { needCardCases } from "./cases/need-card.tsx";
 import { segmentedControlCases } from "./cases/segmented-control.tsx";
 import { selectCases } from "./cases/select.tsx";
 import { sidebarItemCases } from "./cases/sidebar-item.tsx";
@@ -59,4 +61,6 @@ export const catalog: Record<string, Record<string, Case>> = {
 	"sidebar-item": sidebarItemCases,
 	"code-block": codeBlockCases,
 	"tool-call": toolCallCases,
+	"approval-card": approvalCardCases,
+	"need-card": needCardCases,
 };

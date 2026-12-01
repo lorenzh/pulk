@@ -1,4 +1,10 @@
 export {
+	ApprovalCard,
+	type ApprovalCardProps,
+	type ApprovalDecision,
+	type ApprovalLabels,
+} from "./components/approval-card.tsx";
+export {
 	Badge,
 	type BadgeProps,
 	type BadgeVariant,
@@ -79,6 +85,31 @@ export {
 	type MenuProps,
 	type MenuVariant,
 } from "./components/menu.tsx";
+export {
+	type NeedAction,
+	NeedActions,
+	type NeedActionsProps,
+	type NeedActionVariant,
+	type NeedAnswers,
+	NeedApproval,
+	type NeedApprovalProps,
+	NeedCard,
+	type NeedCardMedia,
+	type NeedCardProps,
+	NeedDone,
+	type NeedDoneProps,
+	NeedList,
+	type NeedListProps,
+	type NeedOpen,
+	NeedQuestion,
+	type NeedQuestionProps,
+	type NeedReply,
+	NeedSub,
+	type NeedSubProps,
+	NeedText,
+	type NeedTextProps,
+	type NeedWho,
+} from "./components/need-card.tsx";
 export {
 	SegmentedControl,
 	type SegmentedControlName,
