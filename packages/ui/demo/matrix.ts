@@ -34,6 +34,9 @@ export const overlays: ReadonlySet<string> = new Set([
 	"composer/permission-menu",
 	"composer/model-effort-menu",
 	"composer/attach-menu",
+	"composer/commands",
+	"composer/commands-typed",
+	"composer/mention",
 ]);
 
 /** The `data-case` ids of every overlay case, in each theme on each device. */

@@ -15,6 +15,52 @@ const attach = `<button type="button" class="hx-btn hx-btn--ghost hx-btn--icon" 
 const field = (name: string, rows = 2, value = "") =>
 	`<textarea class="hx-composer-input" rows="${rows}" aria-label="${name}" placeholder="${name}" data-part="field">${value}</textarea>`;
 
+// The field with its lists: a combobox, as the screens' field with `aria-autocomplete="list"`.
+const listField = (name: string, value: string) =>
+	`<textarea class="hx-composer-input" rows="2" role="combobox" aria-label="${name}" aria-autocomplete="list" aria-expanded="true" placeholder="${name}" data-part="field">${value}</textarea>`;
+
+// The open list above the composer: its bottom 4px above the composer's border, its left edge on
+// the composer's left edge (the page's position of section Menu, see the comment below).
+const listbox = (variant: string, label: string, rows: string) =>
+	`<div class="hx-popover hx-menu hx-menu--${variant}" role="listbox" aria-label="${label}" style="position: absolute; left: -1px; bottom: calc(100% + 5px); z-index: 50" data-part="listbox">${rows}</div>`;
+
+const optionRow = (selected: boolean, content: string, marked: boolean) =>
+	`<button type="button" class="hx-sidebar-item" role="option" aria-selected="${selected}" tabindex="-1"${marked ? ` data-part="${selected ? "option-selected" : "option"}"` : ""}>${content}</button>`;
+
+const command = (name: string, sub: string, marked: boolean) =>
+	`<span class="hx-sidebar-item-name"${marked ? ` data-part="option-name"` : ""}>${name}</span><span class="hx-sidebar-item-sub"${marked ? ` data-part="option-sub"` : ""}>${sub}</span>`;
+
+// Rows of a command group; the first row of the first group is selected and marked, as is the
+// first unselected row of the list (`option`, at index `option` of this group).
+const commands = (
+	label: string,
+	rows: readonly (readonly [string, string])[],
+	first: boolean,
+	option = first ? 1 : -1,
+) =>
+	`<div class="hx-menu-group" role="group" aria-label="${label}"${first ? ` data-part="group"` : ""}><span class="hx-sidebar-label"${first ? ` data-part="label"` : ""}>${label}</span>${rows
+		.map(([name, sub], index) => {
+			const selected = first && index === 0;
+			return optionRow(
+				selected,
+				command(name, sub, selected),
+				selected || index === option,
+			);
+		})
+		.join("")}</div>`;
+
+// The small avatar of a mention row (`BotAvatar` `sm`, `static`, without its mark); the figure is
+// not a part here.
+const avatar = (pg: string, marked: boolean) =>
+	`<span class="hx-avatar hx-avatar--pg hx-avatar--sm" data-state="static" aria-hidden="true" style="--pg: ${pg}"${marked ? ` data-part="option-avatar"` : ""}><svg class="pg" viewBox="8 0 48 48" aria-hidden="true"></svg></span>`;
+
+const mention = (pg: string, name: string, handle: string, marked: boolean) =>
+	`${avatar(pg, marked)}<span class="hx-sidebar-item-name"${marked ? ` data-part="option-name"` : ""}>${name}</span><span class="hx-sidebar-item-sub" style="display: inline-flex; align-items: center; gap: 10px"${marked ? ` data-part="option-sub"` : ""}><span class="hx-mono"${marked ? ` data-part="option-handle"` : ""}>${handle}</span><span class="hx-badge hx-badge--outline"${marked ? ` data-part="option-badge"` : ""}>Bot</span></span>`;
+
+// The room above an open list keeps it inside its case, as in the catalog.
+const above = (content: string) =>
+	`<div style="padding-top: 372px">${content}</div>`;
+
 const pick = (text: string, part: string, label = "") =>
 	`<button type="button" class="hx-btn hx-btn--ghost hx-btn--sm hx-composer-pick" aria-haspopup="menu" aria-expanded="false"${label && ` aria-label="${label}"`} data-part="${part}"><span${part === "pick" ? ` data-part="pick-label"` : ""}>${text}</span><span class="hx-composer-caret" aria-hidden="true"${part === "pick" ? ` data-part="pick-caret"` : ""}>▾</span></button>`;
 
@@ -117,6 +163,36 @@ const openPick = (text: string, label: string) =>
 		'aria-expanded="true"',
 	);
 
+const pulk = [
+	["/handoff", "Write a handover and restart the session"],
+	["/memory", "Show what this bot remembers"],
+	["/stop", "Stop the current task"],
+] as const;
+
+const claude = [
+	["/compact", "Summarize the conversation to free context"],
+	["/clear", "Start over with an empty context"],
+	["/review", "Review the current changes"],
+	["/init", "Write a CLAUDE.md for this workspace"],
+] as const;
+
+const skills = [
+	["/reviewing-changes", "Review a diff and write one report with proof"],
+	["/cutting-releases", "Release workflow from version bump to install"],
+	["/frontend-design:frontend-design", "Plugin skill · distinctive UI design"],
+] as const;
+
+const commandFoot = (value: string, groups: string) =>
+	above(
+		foot(
+			`${status("working", "Editing src/routes/public.ts", `${queued}${stop}`)}${composer(
+				`${listbox("list", "Commands and skills", groups)}${row(
+					`${attach}${listField(builder, value)}`,
+				)}${toolsWithSend(picks("Sonnet", "Effort medium", "Auto-accept edits"))}`,
+			)}${meter(38, "Context 38 % · 76k / 200k", "76k of 200k tokens")}`,
+		),
+	);
+
 /**
  * Reference markup of the Composer cases, from the example of section Composer of
  * docs/design-system.md and the composer foot of docs/screens/chat.md: `bot` the foot of "Bot
@@ -131,6 +207,11 @@ const openPick = (text: string, label: string) =>
  * "Model and effort" with a group per setting and "Done" in `hx-menu-foot`) and `attach-menu`
  * (the menu of `+`: File, Photo, Take a picture), each the trigger and the open menu.
  *
+ * The open lists: `commands` the foot of "Bot chat – commands and skills" (`/` typed, three groups,
+ * the first row selected), `commands-typed` that of "Bot chat – commands, typed "/re"" (two groups,
+ * `/review` selected) and `mention` that of "Team chat – mentioning" ("Thanks. @re" typed, Reviewer
+ * selected), each the status line, the composer with the open list and the meter (none in a team).
+ *
  * Deviations from the screens, recorded here:
  * - The screens' line breaks and indentation between the elements are left out (they stand in
  *   flex rows and columns).
@@ -144,8 +225,9 @@ const openPick = (text: string, label: string) =>
  *   `currentColor`); the screen's Stop SVG has no stroke attributes (the stop icon is filled).
  * - The meter's fill and limit carry their position inline (`width`, `left`), as the section
  *   example; the screen's export has lost these styles.
- * - The textarea of the composer leaves out `aria-autocomplete="list"`, which belongs to the lists
- *   of `/` and `@` (task 08), and holds its text as content (a textarea has no `value` attribute).
+ * - The textarea of a case without an open list leaves out `aria-autocomplete="list"`, which
+ *   belongs to the lists of `/` and `@`; every textarea holds its text as content (a textarea has
+ *   no `value` attribute).
  * - The reply line and the attachment row lost their classes in the screen's export. The
  *   attachments stand in `div.hx-row`, as the attachments of section ChatMessage (E15). The reply
  *   line is a flex row with an 8px gap: `span.hx-icon` with the `reply` icon, the text in the type
@@ -158,6 +240,18 @@ const openPick = (text: string, label: string) =>
  *   (Send in the row as `hx-btn--icon hx-btn--sm hx-composer-send`, the meter as the last child of
  *   the bar). Its field has one row and the placeholder without the hint on `/`, as section
  *   Devices of the screen says.
+ * - The open list stands in `hx-composer` before the row, as in the screens, but placed by the
+ *   page (section Menu: "The page provides position, inset and z-index"; section Composer: "`/`
+ *   opens `hx-menu hx-menu--list` above the field"): absolute in the composer (`position:
+ *   relative`), its bottom 4px above the composer's border, its left edge on the composer's left
+ *   edge, `z-index` 50 as the other menus. The screens' export has no position, so the list would
+ *   push the field down inside the composer box (the design system wins, E15).
+ * - The rows of the lists show the command as `hx-sidebar-item-name` and its description as
+ *   `hx-sidebar-item-sub`, and a mention row its handle in `hx-mono` and the badge inside
+ *   `hx-sidebar-item-sub`, as the `list` and `mention` cases of the Menu reference (the screens'
+ *   export has lost these classes); rows have `tabindex="-1"` (the field keeps the focus).
+ * - The field of a case with an open list is a combobox (`role`, `aria-expanded`), as the
+ *   component renders it; the screens' field has `aria-autocomplete="list"` only.
  * - The picker menus put their radio rows into `hx-menu-group[role=group]`, as every radio row of
  *   `Menu` stands in a named group, and leave out the menu's own `aria-label` (Radix names a menu
  *   by its trigger). Rows are `div` with `tabindex="-1"` as Radix renders them.
@@ -207,6 +301,30 @@ export const composerReference: Record<string, string> = {
 				),
 			)}`,
 		)}`,
+	),
+	commands: commandFoot(
+		"/",
+		`${commands("pulk", pulk, true)}${commands("Claude Code commands", claude, false)}${commands("Skills of this bot", skills, false)}`,
+	),
+	"commands-typed": commandFoot(
+		"/re",
+		`${commands("Claude Code commands", claude.slice(2, 3), true)}${commands("Skills of this bot", skills.slice(0, 2), false, 0)}`,
+	),
+	mention: above(
+		foot(
+			`${status("working", "Reviewer is working · Checking release-2.4.md", "")}${composer(
+				`${listbox(
+					"mention",
+					"Mention",
+					`${optionRow(true, mention("#8B6FD6", "Reviewer", "@reviewer", true), true)}${optionRow(false, mention("#3E8FC2", "Researcher", "@researcher", false), true)}`,
+				)}${row(
+					`${attach}${listField("Message release … mention a bot with @", "Thanks. @re")}`,
+				)}${toolsWithSend(
+					`<span class="hx-hint" data-part="hint">Enter sends · Shift+Enter for a new line</span>`,
+				)}`,
+			)}`,
+			" hx-chat-foot--team",
+		),
 	),
 	"permission-menu": `${openPick("Auto-accept edits", "Permissions · Claude Code, current Auto-accept edits")}${float(
 		`<div class="hx-popover hx-menu hx-menu--compact" role="menu" data-part="menu">${menuLabel("Permissions · Claude Code", true)}${radios(

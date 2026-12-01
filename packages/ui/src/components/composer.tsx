@@ -1,8 +1,28 @@
-import type { ComponentProps, ReactNode } from "react";
+import {
+	type ComponentProps,
+	createContext,
+	type KeyboardEvent,
+	type ReactNode,
+	type RefObject,
+	useContext,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { cn } from "../lib/cn.ts";
 import { Badge } from "./badge.tsx";
 import { Button } from "./button.tsx";
+import {
+	type ComposerFieldVariant,
+	type ComposerKeyAction,
+	type ComposerQuery,
+	findQuery,
+	insertChoice,
+	resolveKey,
+} from "./composer-query.ts";
 import { Icon } from "./icon.tsx";
+import { MenuListbox, type MenuListboxOption } from "./menu.tsx";
 import { type BotState, markClassName, markMotion } from "./state-mark.tsx";
 
 /** `bot`: the foot of a bot chat; `team`: the foot of a team chat (`hx-chat-foot--team`). */
@@ -133,6 +153,9 @@ export function ComposerStatus({
 	);
 }
 
+// The send of the field in a `Composer`, for its `ComposerSend`.
+const SendSlot = createContext<RefObject<(() => void) | null> | null>(null);
+
 export type ComposerProps = Omit<
 	ComponentProps<"div">,
 	"children" | "className"
@@ -152,15 +175,18 @@ export type ComposerProps = Omit<
  * `div.hx-composer` of `docs/design/bundle.css`; section Composer of `docs/design-system.md`.
  */
 export function Composer({ className, ...props }: ComposerProps) {
+	const send = useRef<(() => void) | null>(null);
 	return (
-		<div
-			data-slot="composer"
-			className={cn(
-				"relative flex flex-col gap-2 rounded-lg border border-border border-solid bg-background p-2 mobile:gap-1 [[data-slot=chat-status]+&]:rounded-t-none",
-				className,
-			)}
-			{...props}
-		/>
+		<SendSlot.Provider value={send}>
+			<div
+				data-slot="composer"
+				className={cn(
+					"relative flex flex-col gap-2 rounded-lg border border-border border-solid bg-background p-2 mobile:gap-1 [[data-slot=chat-status]+&]:rounded-t-none",
+					className,
+				)}
+				{...props}
+			/>
+		</SendSlot.Provider>
 	);
 }
 
@@ -191,39 +217,245 @@ export function ComposerRow({ className, ...props }: ComposerRowProps) {
 	);
 }
 
+/** One hit of a list: a `MenuListbox` row, and `value`, the command or handle that choosing writes. */
+export type ComposerHit = Omit<MenuListboxOption, "id"> & { value: string };
+
+/** A named group of hits, for example "Skills of this bot". */
+export type ComposerHitGroup = {
+	label: string;
+	options: readonly ComposerHit[];
+};
+
+/**
+ * The hits the page found for the reported query, already filtered (D2): in groups (the `/`
+ * list) or as one list (the `@` list), with the list's name, for example "Commands and skills".
+ */
+export type ComposerHits = { "aria-label": string } & (
+	| { groups: readonly ComposerHitGroup[]; options?: never }
+	| { options: readonly ComposerHit[]; groups?: never }
+);
+
 export type ComposerFieldProps = Omit<
 	ComponentProps<"textarea">,
-	"className" | "aria-label" | "placeholder" | "children"
+	"className" | "aria-label" | "placeholder" | "children" | "value" | "role"
 > & {
 	/** Names the field, for example "Message Builder". */
 	"aria-label": string;
 	/** Names the recipient, for example "Message Builder … type / for commands and skills". */
 	placeholder: string;
+	/** `team`: `@` opens the mention list as well as `/` the command list. */
+	variant?: ComposerFieldVariant;
+	/**
+	 * Reports the open list's sign and the text typed after it, or `null` when no list is open.
+	 * Given, the field is a combobox with the lists after `/` and `@`.
+	 */
+	onQuery?: (query: ComposerQuery | null) => void;
+	/** The page's hits for the reported query; none or empty keeps the list closed. */
+	hits?: ComposerHits;
+	/** Reports the text on Enter (or on `ComposerSend` in the same `Composer`); the field then clears. */
+	onSend?: (text: string) => void;
 	/** Layout only; the look is fixed. */
 	className?: string;
 };
+
+type Indexed = { group: string | undefined; hit: ComposerHit; id: string };
+
+// The hits in list order, each with the element id of its row.
+function listHits(hits: ComposerHits | undefined, base: string): Indexed[] {
+	if (!hits) return [];
+	const groups = hits.groups ?? [{ label: undefined, options: hits.options }];
+	return groups
+		.flatMap((group) =>
+			group.options.map((hit) => ({ group: group.label, hit })),
+		)
+		.map((entry, index) => ({ ...entry, id: `${base}-${index}` }));
+}
+
+// A row of the listbox: the hit without its `value`, which only the field reads.
+function toOption({ hit, id }: Indexed): MenuListboxOption {
+	const option: MenuListboxOption & { value?: string } = { ...hit, id };
+	delete option.value;
+	return option;
+}
+
+function listItems(hits: ComposerHits, rows: Indexed[]) {
+	if (!hits.groups) return { options: rows.map(toOption) };
+	return {
+		groups: hits.groups.map((group) => ({
+			label: group.label,
+			options: rows.filter((row) => row.group === group.label).map(toOption),
+		})),
+	};
+}
+
+const sameQuery = (a: ComposerQuery | null, b: ComposerQuery | null) =>
+	a?.trigger === b?.trigger && a?.start === b?.start && a?.query === b?.query;
+
+// The open list above the composer box (`position: relative`): its bottom 4px above the box's
+// border, its left edge on the box's left edge (execution decision E18).
+const listPlace = "absolute bottom-[calc(100%+5px)] -left-px z-50";
 
 /**
  * The text field of the composer: two rows by default (`rows`), at least 32px high, 44px on
  * tablet and phone, without a border or focus ring of its own. Implements
  * `textarea.hx-composer-input` of `docs/design/bundle.css`; section Composer of
- * `docs/design-system.md`. It is the slot of the field: Enter, Shift+Enter and the lists after
- * `/` and `@` are not part of it yet.
+ * `docs/design-system.md`; its lists are `MenuListbox` `list` and `mention` (`hx-menu--list`,
+ * `hx-menu--mention`, section Menu). It owns the text: Enter sends (`onSend`) and clears the field,
+ * Shift+Enter breaks the line, Enter in an IME composition belongs to the composition. With
+ * `onQuery` it is a combobox: `/` (and in a team `@`) at the start, after a space or after a line
+ * break reports the query; the page passes the `hits`, which open above the composer. The focus
+ * stays in the field: the arrows move the selection, Enter, Tab or a click chooses and writes the
+ * hit's `value` plus one space in place of the typed `/…` or `@…` (D9), Escape closes the list.
  */
 export function ComposerField({
 	rows = 2,
+	variant = "bot",
+	onQuery,
+	hits,
+	onSend,
+	defaultValue,
+	onChange,
+	onKeyDown,
+	onSelect,
 	className,
 	...props
 }: ComposerFieldProps) {
+	const base = useId();
+	const ref = useRef<HTMLTextAreaElement>(null);
+	const [text, setText] = useState(() =>
+		defaultValue === undefined ? "" : String(defaultValue),
+	);
+	// The caret to set once React has written the text: after a choice, and at the end of the
+	// start text, where the field's caret state begins.
+	const caretAfter = useRef<number | null>(text.length);
+	const [caret, setCaret] = useState(text.length);
+	const [closedAt, setClosedAt] = useState<number | null>(null);
+	const [active, setActive] = useState(0);
+	const reported = useRef<ComposerQuery | null>(null);
+
+	const lists = onQuery !== undefined;
+	const found = lists ? findQuery(text, caret, variant) : null;
+	const query = found && found.start !== closedAt ? found : null;
+	const items = query ? listHits(hits, base) : [];
+	const open = items.length > 0;
+	const index = Math.min(active, items.length - 1);
+	const current = items[index];
+
+	useLayoutEffect(() => {
+		if (caretAfter.current === null) return;
+		ref.current?.setSelectionRange(caretAfter.current, caretAfter.current);
+		caretAfter.current = null;
+	});
+
+	// Reports a changed query to the page and selects the first hit of the new list.
+	const update = (nextText: string, nextCaret: number, closed = closedAt) => {
+		setText(nextText);
+		setCaret(nextCaret);
+		const next = lists ? findQuery(nextText, nextCaret, variant) : null;
+		const shut = next && next.start === closed ? closed : null;
+		setClosedAt(shut);
+		const visible = next && next.start !== shut ? next : null;
+		if (sameQuery(visible, reported.current)) return;
+		reported.current = visible;
+		setActive(0);
+		onQuery?.(visible);
+	};
+
+	const send = () => {
+		if (!onSend || text.trim() === "") return;
+		onSend(text);
+		update("", 0, null);
+	};
+
+	const choose = (row: Indexed | undefined) => {
+		if (!query || !row) return;
+		const next = insertChoice(text, query, row.hit.value);
+		caretAfter.current = next.caret;
+		update(next.text, next.caret);
+	};
+
+	// Without `onSend` the field is the plain slot of task 07: Enter breaks the line.
+	const actions: Record<ComposerKeyAction, (() => void) | undefined> = {
+		send: onSend && send,
+		choose: () => choose(current),
+		up: () => setActive(Math.max(index - 1, 0)),
+		down: () => setActive(Math.min(index + 1, items.length - 1)),
+		close: () => query && update(text, caret, query.start),
+		newline: undefined,
+		none: undefined,
+	};
+
+	const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+		onKeyDown?.(event);
+		const action =
+			actions[
+				resolveKey({
+					key: event.key,
+					shift: event.shiftKey,
+					composing: event.nativeEvent.isComposing || event.keyCode === 229,
+					open,
+				})
+			];
+		if (!action) return;
+		event.preventDefault();
+		action();
+	};
+
+	// Lets `ComposerSend` in the same `Composer` send the text, as Enter does.
+	const slot = useContext(SendSlot);
+	useLayoutEffect(() => {
+		if (!slot || !onSend) return;
+		slot.current = send;
+		return () => {
+			slot.current = null;
+		};
+	});
+
+	const listId = `${base}-list`;
 	return (
-		<textarea
-			rows={rows}
-			className={cn(
-				"min-h-8 min-w-0 flex-auto resize-none bg-transparent [border:0] px-1 py-[5px] font-[family-name:var(--font-sans)] font-normal text-[14px] text-foreground leading-[22px] [outline:0] placeholder:text-muted-foreground placeholder:opacity-100 tablet:min-h-11 mobile:min-h-11 mobile:py-[11px]",
-				className,
+		<>
+			{open && hits && query && (
+				<MenuListbox
+					id={listId}
+					variant={query.trigger === "/" ? "list" : "mention"}
+					aria-label={hits["aria-label"]}
+					{...listItems(hits, items)}
+					{...(current && { activeId: current.id })}
+					onChoose={(id) => choose(items.find((row) => row.id === id))}
+					className={listPlace}
+				/>
 			)}
-			{...props}
-		/>
+			<textarea
+				ref={ref}
+				rows={rows}
+				value={text}
+				{...(lists && {
+					role: "combobox",
+					"aria-autocomplete": "list",
+					"aria-expanded": open,
+					...(open && {
+						"aria-controls": listId,
+						"aria-activedescendant": current?.id,
+					}),
+				})}
+				onChange={(event) => {
+					onChange?.(event);
+					update(event.target.value, event.target.selectionStart);
+				}}
+				onSelect={(event) => {
+					onSelect?.(event);
+					const target = event.currentTarget;
+					if (target.selectionStart !== caret)
+						update(target.value, target.selectionStart);
+				}}
+				onKeyDown={handleKeyDown}
+				className={cn(
+					"min-h-8 min-w-0 flex-auto resize-none bg-transparent [border:0] px-1 py-[5px] font-[family-name:var(--font-sans)] font-normal text-[14px] text-foreground leading-[22px] [outline:0] placeholder:text-muted-foreground placeholder:opacity-100 tablet:min-h-11 mobile:min-h-11 mobile:py-[11px]",
+					className,
+				)}
+				{...props}
+			/>
+		</>
 	);
 }
 
@@ -329,7 +561,7 @@ export type ComposerSendProps = Omit<
 	/** "Send": the visible text, or the accessible name of the icon form. */
 	label: string;
 	variant?: ComposerSendVariant;
-	/** Reports a click on Send. */
+	/** Reports a click on Send; in a `Composer`, the field with `onSend` sends its text first. */
 	onSend?: () => void;
 	/** Layout only; the look is fixed. */
 	className?: string;
@@ -347,13 +579,18 @@ export function ComposerSend({
 	className,
 	...props
 }: ComposerSendProps) {
+	const slot = useContext(SendSlot);
+	const click = () => {
+		slot?.current?.();
+		onSend?.();
+	};
 	const send = <Icon name="send" size={16} />;
 	return variant === "icon" ? (
 		<Button
 			icon
 			size="sm"
 			aria-label={label}
-			onClick={onSend}
+			onClick={click}
 			className={cn("gap-2", className)}
 			{...props}
 		>
@@ -362,7 +599,7 @@ export function ComposerSend({
 	) : (
 		<Button
 			size="sm"
-			onClick={onSend}
+			onClick={click}
 			className={cn("gap-2", className)}
 			{...props}
 		>

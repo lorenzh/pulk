@@ -8,6 +8,8 @@ import {
 	ComposerField,
 	ComposerFoot,
 	ComposerHint,
+	type ComposerHit,
+	type ComposerHits,
 	ComposerMeter,
 	ComposerPicker,
 	ComposerReply,
@@ -66,6 +68,105 @@ const menuParts = {
 };
 
 const report = () => {};
+
+// The open lists of the field: the listbox and its rows render inside the field's slot.
+const listParts = {
+	...parts,
+	"[role=listbox]": "listbox",
+	"[role=listbox] [role=group]": "group",
+	"[role=listbox] [role=group] > :first-child": "label",
+	"[role=option][aria-selected=true]": "option-selected",
+	"[role=option][aria-selected=true] > [data-slot=name]": "option-name",
+	"[role=option][aria-selected=true] > [data-slot=sub]": "option-sub",
+	"[role=option][aria-selected=false]": "option",
+};
+
+const mentionParts = {
+	...listParts,
+	"[role=option][aria-selected=true] > [data-slot=avatar]": "option-avatar",
+	"[role=option][aria-selected=true] [data-slot=handle]": "option-handle",
+	"[role=option][aria-selected=true] [data-slot=badge]": "option-badge",
+};
+
+const hit = (value: string, sub: string): ComposerHit => ({
+	value,
+	label: value,
+	sub,
+});
+
+const pulk = [
+	hit("/handoff", "Write a handover and restart the session"),
+	hit("/memory", "Show what this bot remembers"),
+	hit("/stop", "Stop the current task"),
+];
+
+const review = hit("/review", "Review the current changes");
+
+const claude = [
+	hit("/compact", "Summarize the conversation to free context"),
+	hit("/clear", "Start over with an empty context"),
+	review,
+	hit("/init", "Write a CLAUDE.md for this workspace"),
+];
+
+const reviewing = hit(
+	"/reviewing-changes",
+	"Review a diff and write one report with proof",
+);
+const releases = hit(
+	"/cutting-releases",
+	"Release workflow from version bump to install",
+);
+
+const skills = [
+	reviewing,
+	releases,
+	hit(
+		"/frontend-design:frontend-design",
+		"Plugin skill · distinctive UI design",
+	),
+];
+
+const commandHits = (
+	groups: { label: string; options: ComposerHit[] }[],
+): ComposerHits => ({ "aria-label": "Commands and skills", groups });
+
+const mentionHits: ComposerHits = {
+	"aria-label": "Mention",
+	options: [
+		{
+			value: "@reviewer",
+			label: "Reviewer",
+			handle: "@reviewer",
+			badge: "Bot",
+			media: {
+				type: "avatar",
+				accessory: "brille",
+				color: "violett",
+				state: "working",
+				bare: true,
+			},
+		},
+		{
+			value: "@researcher",
+			label: "Researcher",
+			handle: "@researcher",
+			badge: "Bot",
+			media: {
+				type: "avatar",
+				accessory: "schal",
+				color: "gletscher",
+				state: "idle",
+				bare: true,
+			},
+		},
+	],
+};
+
+// The open list stands above the composer; the room above it keeps it inside its case.
+const above = (content: ReactNode) => (
+	<div style={{ paddingTop: 372 }}>{content}</div>
+);
 
 const stop = { label: "Stop", onStop: report };
 
@@ -146,6 +247,7 @@ const botComposer = (
 	tools: ReturnType<typeof picks>,
 	top?: ReactNode,
 	value?: string,
+	hits?: ComposerHits,
 ) => (
 	<Composer data-part="composer">
 		{top}
@@ -156,6 +258,7 @@ const botComposer = (
 				aria-label={name}
 				placeholder={name}
 				defaultValue={value}
+				{...(hits && { hits, onQuery: report })}
 			/>
 		</ComposerRow>
 		<ComposerTools data-part="tools" send={send}>
@@ -174,7 +277,8 @@ const permissions = [
 /**
  * Composer cases: the composer foot of docs/screens/chat.md ("Bot chat – new bot", "– working",
  * "– needs approval", "– reply with attachments", "– permission menu", "Team chat", section
- * Devices) and the example of section Composer of docs/design-system.md, with fixed English sample
+ * Devices; with the open lists of "Bot chat – commands and skills", "– commands, typed "/re"" and
+ * "Team chat – mentioning") and the example of section Composer of docs/design-system.md, with fixed English sample
  * text. See the reference file for each case. `permission-menu`, `model-effort-menu` and
  * `attach-menu` are overlay cases (demo/matrix.ts): their menu opens into the case wrapper.
  */
@@ -331,6 +435,77 @@ export const composerCases: Record<string, Case> = {
 				</Composer>
 			</ComposerFoot>
 		),
+	},
+	commands: {
+		parts: listParts,
+		render: () =>
+			above(
+				<ComposerFoot data-part="foot">
+					{working}
+					{botComposer(
+						builder,
+						picks("Sonnet", "Effort medium", "Auto-accept edits"),
+						undefined,
+						"/",
+						commandHits([
+							{ label: "pulk", options: pulk },
+							{ label: "Claude Code commands", options: claude },
+							{ label: "Skills of this bot", options: skills },
+						]),
+					)}
+					{meter(38, "Context 38 % · 76k / 200k", "76k of 200k tokens")}
+				</ComposerFoot>,
+			),
+	},
+	"commands-typed": {
+		parts: listParts,
+		render: () =>
+			above(
+				<ComposerFoot data-part="foot">
+					{working}
+					{botComposer(
+						builder,
+						picks("Sonnet", "Effort medium", "Auto-accept edits"),
+						undefined,
+						"/re",
+						commandHits([
+							{ label: "Claude Code commands", options: [review] },
+							{ label: "Skills of this bot", options: [reviewing, releases] },
+						]),
+					)}
+					{meter(38, "Context 38 % · 76k / 200k", "76k of 200k tokens")}
+				</ComposerFoot>,
+			),
+	},
+	mention: {
+		parts: mentionParts,
+		render: () =>
+			above(
+				<ComposerFoot data-part="foot" variant="team">
+					<ComposerStatus data-part="status" state="working">
+						Reviewer is working · Checking release-2.4.md
+					</ComposerStatus>
+					<Composer data-part="composer">
+						<ComposerRow data-part="row">
+							{attach}
+							<ComposerField
+								data-part="field"
+								variant="team"
+								aria-label="Message release … mention a bot with @"
+								placeholder="Message release … mention a bot with @"
+								defaultValue="Thanks. @re"
+								hits={mentionHits}
+								onQuery={report}
+							/>
+						</ComposerRow>
+						<ComposerTools data-part="tools" send={send}>
+							<ComposerHint data-part="hint">
+								Enter sends · Shift+Enter for a new line
+							</ComposerHint>
+						</ComposerTools>
+					</Composer>
+				</ComposerFoot>,
+			),
 	},
 	"permission-menu": {
 		parts: { ...menuParts, "[role=menu] > :first-child": "label" },

@@ -91,6 +91,9 @@ export {
 	type ComposerFootVariant,
 	ComposerHint,
 	type ComposerHintProps,
+	type ComposerHit,
+	type ComposerHitGroup,
+	type ComposerHits,
 	ComposerMeter,
 	type ComposerMeterProps,
 	type ComposerMeterVariant,
@@ -117,6 +120,11 @@ export {
 	ComposerReply,
 	type ComposerReplyProps,
 } from "./components/composer-parts.tsx";
+export type {
+	ComposerFieldVariant,
+	ComposerQuery,
+	ComposerTrigger,
+} from "./components/composer-query.ts";
 export {
 	Dialog,
 	type DialogBody,
