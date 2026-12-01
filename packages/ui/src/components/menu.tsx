@@ -424,8 +424,8 @@ const tabStops =
 	'[role^="menuitem"]:not([data-disabled]), button:not([tabindex="-1"]):not(:disabled), input:not(:disabled), [tabindex="0"]';
 
 // Radix prevents Tab in a menu, so a field's control would be out of reach from the keyboard.
-// Tab and Shift+Tab move the focus to the next or previous row or control instead; at the first
-// or last stop, Tab does nothing, as before.
+// In a menu with a field, Tab and Shift+Tab move the focus to the next or previous row or control
+// instead; at the first or last stop, Tab does nothing. A menu without a field leaves Tab to Radix.
 function moveByTab(event: KeyboardEvent<HTMLDivElement>) {
 	if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey)
 		return;
@@ -458,9 +458,9 @@ function moveByTab(event: KeyboardEvent<HTMLDivElement>) {
  * trigger opens it; the arrows move, a letter jumps to the next row that starts with it, Enter
  * chooses, Escape closes and returns the focus to the trigger. Also implements `hx-menu-field`
  * with `hx-menu-label`, `hx-menu-foot`, the side text (`hx-sidebar-item-sub`) and keys (`hx-keys`)
- * of a row and a submenu (see `MenuEntry`); Tab and Shift+Tab move through the rows and the
- * controls of a field in order (Radix alone keeps Tab from moving at all). The rows take their classes from
- * `SidebarItem`. The lists after `/` and `@` (`hx-menu--list`, `hx-menu--mention`) are
+ * of a row and a submenu (see `MenuEntry`). In a menu with a field, Tab and Shift+Tab move
+ * through the rows and the field's control in order; elsewhere Tab does not move the focus, as
+ * Radix has it. The rows take their classes from `SidebarItem`. The lists after `/` and `@` (`hx-menu--list`, `hx-menu--mention`) are
  * `MenuListbox`. Not included: the language menu's context rules in `hx-auth-tools`.
  */
 export function Menu({
@@ -477,7 +477,11 @@ export function Menu({
 				<RadixMenu.Content
 					align="start"
 					sideOffset={4}
-					onKeyDown={moveByTab}
+					onKeyDown={
+						entries.some((entry) => entry.type === "field")
+							? moveByTab
+							: undefined
+					}
 					className={cn(content, contents[variant])}
 				>
 					{entries.map((entry, index) => (
@@ -496,7 +500,10 @@ export function Menu({
 	);
 }
 
-/** `list`: commands and skills after `/` (`hx-menu--list`); `mention`: bots after `@` (`hx-menu--mention`). */
+/**
+ * `list`: commands and skills after `/` (`hx-menu--list`); `mention`: bots after `@`
+ * (`hx-menu--mention`).
+ */
 export type MenuListboxVariant = "list" | "mention";
 
 /**

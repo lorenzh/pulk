@@ -247,6 +247,18 @@ describe("Menu parts", () => {
 		expect(focused()).toStartWith("Settings");
 	});
 
+	test("a menu without a field keeps Tab from moving the focus, as Radix does", async () => {
+		const user = userEvent.setup();
+		const trigger = account();
+		trigger.focus();
+		await user.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}");
+		expect(focused()).toBe("Keyboard shortcuts");
+		await user.keyboard("{Tab}");
+		expect(focused()).toBe("Keyboard shortcuts");
+		await user.keyboard("{Shift>}{Tab}{/Shift}");
+		expect(focused()).toBe("Keyboard shortcuts");
+	});
+
 	test("an item row shows its side text and keys after its name", async () => {
 		const user = userEvent.setup();
 		const trigger = full();

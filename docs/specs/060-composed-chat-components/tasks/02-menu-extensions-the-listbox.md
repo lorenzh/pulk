@@ -88,3 +88,18 @@ Nothing green at baseline turned red.
 - info: the doc comment of `Menu` has one line over the wrap width (`menu.tsx` line 462).
 - info: the catalog renders each listbox case in six frames with the same option ids, so the full catalog page repeats ids that `MenuListboxOption` documents as unique in the page; no check reads them.
 - info: `side()` styles the `sub` slot of `SidebarItem` from outside through an arbitrary child selector (E8); acceptable inside `packages/ui`, a second side slot on `SidebarItem` would be cleaner later.
+
+### Follow-up to attempt 1/3 (2026-12-01): carry E5 resolved
+
+The implementer (requested Opus 5.5, self-reported `claude-opus-5-5`) narrowed the Tab handler. `Menu` sets `onKeyDown={moveByTab}` only when `entries` contain a `field`. A new test, "a menu without a field keeps Tab from moving the focus, as Radix does", failed first (`/tmp/t02/test-failing-tab.txt`: 17 pass, 1 fail) and passes now. E5 in `spec.md` is updated, and the doc comments are wrapped. The verifier is the same as above (requested Opus 5.5, effective `claude-opus-5-5`). The task stays at attempt 1/3.
+
+- `bun run typecheck`: exit 0.
+- `bun test packages/ui`: 119 pass, 0 fail, exit 0. `menu.tsx` has 96.55 % funcs and 99.71 % lines.
+- `bun run check`: `Checked 330 files … No fixes applied.`, exit 0.
+- `bun run boundaries`: ok, exit 0.
+- Drift: 762 cases, 0 differences, 0 errors, and the self-test named the injected deviation. Exit 0.
+- `grep -rn addEventListener packages/ui/src`: no output.
+
+The changes touch only `menu.tsx`, `menu.test.tsx` (one test added) and `spec.md` (the E5 row), all within the packet. The original tests are unchanged.
+
+**Verdicts: settlement pass, task review pass.** One line of the `Menu` doc comment is still over the wrap width (info).
