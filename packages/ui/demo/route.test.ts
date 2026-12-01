@@ -190,6 +190,23 @@ describe("formatting", () => {
 		expect(canonical(ordered)).toBe(ordered);
 	});
 
+	test("a small decimal is written without an exponent and decodes to itself", () => {
+		const route = parse("#/meter");
+		for (const value of [1e-7, 2.5e-9, 5e-324]) {
+			const hash = formatRoute({
+				...route,
+				selection: {
+					preset: "wide",
+					args: { ...route.selection?.args, value },
+				},
+			});
+			const written = new URLSearchParams(hash.split("?")[1]).get("value");
+			expect(written).toMatch(/^0\.\d+$/);
+			expect(args(hash)?.value).toBe(value);
+			expect(canonical(hash)).toBe(hash);
+		}
+	});
+
 	test("text is escaped and decodes to the same text", () => {
 		const label = 'a&b=c #1 <x> "q" ü+%';
 		const route = parse("#/meter");

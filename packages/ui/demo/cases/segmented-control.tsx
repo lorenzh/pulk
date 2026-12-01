@@ -1,8 +1,16 @@
 import {
 	SegmentedControl,
 	type SegmentedControlOption,
+	type SegmentedControlProps,
+	type SegmentedControlWidth,
 } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import { story } from "../story.ts";
+
+type SegmentedControlArgs = {
+	"aria-label": string;
+	defaultValue: "light" | "dark" | "system";
+	width: SegmentedControlWidth;
+};
 
 const parts = {
 	"[role=radiogroup]": "seg",
@@ -16,30 +24,36 @@ const themes: SegmentedControlOption[] = [
 	{ value: "system", label: "System" },
 ];
 
+const segmented = (args: SegmentedControlArgs): SegmentedControlProps => ({
+	"aria-label": args["aria-label"],
+	options: themes,
+	defaultValue: args.defaultValue,
+	...(args.width !== "auto" && { width: args.width }),
+});
+
+const theme = { "aria-label": "Theme", defaultValue: "system" } as const;
+
 /**
- * SegmentedControl cases: the example of docs/design-system.md, section SegmentedControl, and
- * the `hx-seg--fill` form of section Menu, with fixed sample text.
+ * The SegmentedControl story: the example of docs/design-system.md, section SegmentedControl,
+ * and the `hx-seg--fill` form of section Menu, as its presets.
  */
-export const segmentedControlCases: Record<string, Case> = {
-	default: {
-		parts,
-		render: () => (
-			<SegmentedControl
-				aria-label="Theme"
-				options={themes}
-				defaultValue="system"
-			/>
-		),
+export const segmentedControlStory = story(
+	SegmentedControl,
+)<SegmentedControlArgs>({
+	slug: "segmented-control",
+	title: "SegmentedControl",
+	hx: ["hx-seg"],
+	anchor: "segmentedcontrol",
+	components: { SegmentedControl },
+	controls: {
+		"aria-label": { type: "text", required: true },
+		defaultValue: { type: "select", options: ["light", "dark", "system"] },
+		width: { type: "select", options: ["auto", "fill"] },
 	},
-	fill: {
-		parts,
-		render: () => (
-			<SegmentedControl
-				aria-label="Theme"
-				options={themes}
-				defaultValue="system"
-				width="fill"
-			/>
-		),
+	props: segmented,
+	render: (props) => <SegmentedControl {...props} />,
+	presets: {
+		default: { parts, args: { ...theme, width: "auto" } },
+		fill: { parts, args: { ...theme, width: "fill" } },
 	},
-};
+});

@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import type { Case, CaseRender } from "./cases.ts";
-import { toJsx } from "./source.ts";
+import { type ExampleModule, toJsx, toModule } from "./source.ts";
 
 /** The keys of the route: no story uses one as its slug or as a control. */
 export const reservedKeys = ["all", "preset", "theme", "device"] as const;
@@ -78,21 +78,35 @@ export type Preset<P, A> = {
 	controls?: readonly (keyof A & string)[];
 	/** The props of a composed preset, with its fixed content. */
 	props?: PropsBuilder<P, A>;
+	/** The layout of a composed preset around the component, or another view of its group. */
+	render?: StoryRender<P>;
 };
+
+/** Renders the example from its complete props. */
+export type StoryRender<P> = (props: P, context: StoryContext) => ReactElement;
 
 export type StoryDefinition<P, A extends Args & ArgsFor<P, A>> = {
 	slug: string;
 	title: string;
+	/** The `hx-` classes of docs/design/bundle.css that the component implements. */
+	hx?: readonly string[];
+	/** The anchor of the component's heading in docs/design-system.md. */
+	anchor?: string;
 	/** The public components of the example by export name, for the copied JSX. */
 	components: Readonly<Record<string, (props: never) => ReactNode>>;
 	controls: { readonly [K in keyof A]: ControlOf<A[K]> };
 	props: PropsBuilder<P, A>;
-	render: (props: P) => ReactElement;
+	render: StoryRender<P>;
 	/** The presets in the order of their tabs. */
 	presets: Readonly<Record<string, Preset<P, A>>>;
 	constraints?: readonly Constraint<A>[];
 	/** Completes the args after the edit of `changed`, before they are validated. */
 	seed?: (args: A, changed: string, presets: Readonly<Record<string, A>>) => A;
+	/**
+	 * A stateful example: the copied code is a module with `function Example`, its state and the
+	 * handlers the page passes, printed from the same tree as the preview (source.ts).
+	 */
+	example?: (args: A, preset: string) => ExampleModule | undefined;
 	/** The JSX of an example the printer cannot reproduce (state, handlers). */
 	source?: (args: A, preset: string) => string;
 };
@@ -115,6 +129,10 @@ export type StoryConstraint = {
 export type Story = {
 	slug: string;
 	title: string;
+	/** The `hx-` classes of bundle.css; empty for a story outside the catalog. */
+	hx: readonly string[];
+	/** The heading anchor in docs/design-system.md; empty for a story outside the catalog. */
+	anchor: string;
 	controls: Readonly<Record<string, Control>>;
 	presets: readonly StoryPreset[];
 	/** The preset of a link without a valid one: `default`, else the first declared. */
@@ -128,6 +146,27 @@ export type Story = {
 export type Selection = { preset: string; args: Args };
 
 const decimal = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/;
+
+/**
+ * The raw input of a value, as a field shows it and a link writes it: a number as a plain
+ * decimal, never with an exponent, so that `decode` accepts it again.
+ */
+export function formatArg(value: ArgValue): string {
+	const text = String(value);
+	const exponent = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(text);
+	if (typeof value !== "number" || !exponent) return text;
+	const [, sign = "", lead = "", rest = "", power = "0"] = exponent;
+	const digits = `${lead}${rest}`;
+	const point = 1 + Number(power);
+	return point <= 0
+		? `${sign}0.${"0".repeat(-point)}${digits}`
+		: `${sign}${digits.padEnd(point, "0")}`;
+}
+
+/** The link of a heading anchor in the versioned design system on GitHub. */
+export function docsUrl(anchor: string): string {
+	return `https://github.com/lorenzh/pulk/blob/main/docs/design-system.md#${anchor}`;
+}
 
 /** The value of a raw input under its control, or `undefined` when the control rejects it. */
 export function decode(control: Control, raw: string): ArgValue | undefined {
@@ -146,8 +185,9 @@ export function decode(control: Control, raw: string): ArgValue | undefined {
 	}
 }
 
+// A value fits its control when its raw input decodes to it again, as in a field and a link.
 const accepts = (control: Control, value: ArgValue) =>
-	decode(control, String(value)) === value;
+	decode(control, formatArg(value)) === value;
 
 export function presetOf(story: Story, name: string | undefined): StoryPreset {
 	return story.presets.find((preset) => preset.name === name) ?? story.fallback;
@@ -199,6 +239,9 @@ const problem = (slug: string, reason: string) =>
 
 const isReserved = (key: string) =>
 	reservedKeys.some((reserved) => reserved === key);
+
+const validHx = (hx: readonly string[]) =>
+	hx.length > 0 && hx.every((name) => /^hx-[a-z0-9-]+$/.test(name));
 
 const controlTypes: readonly string[] = ["select", "boolean", "text", "number"];
 
@@ -316,6 +359,23 @@ function fallbackOf(
 	return fallback;
 }
 
+// The slug and the metadata of a definition: the slug is not blank or reserved, and declared
+// `hx-` classes and a declared docs anchor are well formed. Absent metadata stays empty.
+function checkedMetadata(definition: {
+	slug: string;
+	hx?: readonly string[];
+	anchor?: string;
+}): { hx: readonly string[]; anchor: string } {
+	const { slug, hx, anchor } = definition;
+	if (slug.trim() === "" || isReserved(slug)) {
+		throw problem(slug, "the slug is blank or reserved");
+	}
+	if ((hx !== undefined && !validHx(hx)) || anchor?.trim() === "") {
+		throw problem(slug, "its metadata needs hx- classes and a docs anchor");
+	}
+	return { hx: hx ?? [], anchor: anchor ?? "" };
+}
+
 /**
  * Defines the story of a component: `story(Button)<ButtonArgs>({ ... })`. The component binds
  * the props, the args name the editable ones, and `props` builds a complete member of the
@@ -328,9 +388,7 @@ export function story<P>(component: (props: P) => ReactNode) {
 		definition: StoryDefinition<P, A>,
 	): Story {
 		const { slug } = definition;
-		if (slug.trim() === "" || isReserved(slug)) {
-			throw problem(slug, "the slug is blank or reserved");
-		}
+		const { hx, anchor } = checkedMetadata(definition);
 		const names = publicNames(slug, component, definition.components);
 
 		const declared: [string, unknown][] = Object.entries(definition.controls);
@@ -346,24 +404,34 @@ export function story<P>(component: (props: P) => ReactNode) {
 			}),
 		);
 
+		const declaredPresets = new Map(Object.entries(definition.presets));
 		const presets: StoryPreset[] = [];
 		const presetArgs: Record<string, A> = {};
-		const builders = new Map<string, PropsBuilder<P, A>>();
-		for (const [name, preset] of Object.entries(definition.presets)) {
+		for (const [name, preset] of declaredPresets) {
 			presets.push(checkedPreset(slug, name, preset, controls, constraints));
 			presetArgs[name] = preset.args;
-			if (preset.props) builders.set(name, preset.props);
 		}
 		const fallback = fallbackOf(slug, presets);
 
 		const render: Story["render"] = (preset, args, context) => {
-			const build = builders.get(preset) ?? definition.props;
-			return definition.render(build(typed(args), context));
+			const declared = declaredPresets.get(preset);
+			const build = declared?.props ?? definition.props;
+			const view = declared?.render ?? definition.render;
+			return view(build(typed(args), context), context);
+		};
+
+		const code: Story["code"] = (preset, args) => {
+			if (definition.source) return definition.source(typed(args), preset);
+			const element = render(preset, args, codeContext);
+			const module = definition.example?.(typed(args), preset);
+			return module ? toModule(element, names, module) : toJsx(element, names);
 		};
 
 		return {
 			slug,
 			title: definition.title,
+			hx,
+			anchor,
 			controls,
 			presets,
 			fallback,
@@ -373,20 +441,25 @@ export function story<P>(component: (props: P) => ReactNode) {
 					? definition.seed(typed(args), changed, presetArgs)
 					: args,
 			render,
-			code: (preset, args) =>
-				definition.source
-					? definition.source(typed(args), preset)
-					: toJsx(render(preset, args, codeContext), names),
+			code,
 		};
 	};
 }
 
-/** The stories of the catalog; a slug is registered once. */
+/**
+ * The stories of the catalog: a slug is registered once, and every story has its metadata, the
+ * `hx-` classes and the docs anchor of its component.
+ */
 export function registerStories(stories: readonly Story[]): readonly Story[] {
 	const seen = new Set<string>();
 	for (const { slug } of stories) {
 		if (seen.has(slug)) throw problem(slug, "the slug is registered twice");
 		seen.add(slug);
+	}
+	for (const { slug, hx, anchor } of stories) {
+		if (!validHx(hx) || anchor.trim() === "") {
+			throw problem(slug, "its metadata needs hx- classes and a docs anchor");
+		}
 	}
 	return stories;
 }

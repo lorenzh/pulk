@@ -85,6 +85,15 @@ describe("an invalid input", () => {
 		expect(typed.drafts).toEqual({});
 	});
 
+	test("a small decimal shows as a decimal the field accepts again", () => {
+		const small = edit(meterStory, start(meterStory), "value", "0.0000001");
+		expect(small.args.value).toBe(1e-7);
+		expect(fieldValue(small, "value")).toBe("0.0000001");
+		const again = edit(meterStory, small, "value", fieldValue(small, "value"));
+		expect(again.args.value).toBe(1e-7);
+		expect(again.drafts).toEqual({});
+	});
+
 	test("a cleared Dialog title keeps the last title until it is retyped", () => {
 		const cleared = edit(dialogStory, start(dialogStory), "title", "");
 		expect(cleared.args.title).toBe("Connect a machine");

@@ -1,4 +1,10 @@
-import { decode, presetOf, type Selection, type Story } from "./story.ts";
+import {
+	decode,
+	formatArg,
+	presetOf,
+	type Selection,
+	type Story,
+} from "./story.ts";
 
 /** An input that is not valid yet: what the field shows, and why it is not applied. */
 export type Draft = { value: string; error: string };
@@ -15,7 +21,10 @@ export function startEdit(selection: Selection): EditState {
 
 /** What the field of a control shows: its draft, else the valid value. */
 export function fieldValue(state: EditState, key: string): string {
-	return state.drafts[key]?.value ?? String(state.args[key] ?? "");
+	const draft = state.drafts[key];
+	if (draft) return draft.value;
+	const value = state.args[key];
+	return value === undefined ? "" : formatArg(value);
 }
 
 /**

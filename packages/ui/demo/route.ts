@@ -1,5 +1,11 @@
 import { type Device, type Theme, themes } from "./matrix.ts";
-import { presetOf, resolve, type Selection, type Story } from "./story.ts";
+import {
+	formatArg,
+	presetOf,
+	resolve,
+	type Selection,
+	type Story,
+} from "./story.ts";
 
 /** The devices of a link; the phone is the `mobile` of the `data-device` marker. */
 export const publicDevices = ["desktop", "tablet", "phone"] as const;
@@ -77,7 +83,7 @@ export function formatRoute(route: Route): string {
 		for (const key of preset.controls) {
 			const value = route.selection.args[key];
 			if (value !== undefined && value !== preset.args[key]) {
-				query.set(key, String(value));
+				query.set(key, formatArg(value));
 			}
 		}
 	}

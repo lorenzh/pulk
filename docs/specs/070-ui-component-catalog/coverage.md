@@ -22,3 +22,5 @@ Each packet criterion maps to the contract below. The packet carries the runnabl
 | Frozen public components, Bun toolchain, no external browser suite, no #61 migration | Rules and write boundaries of all four packets                                                    |
 
 Every numbered criterion above appears in exactly one packet. Verify the complete migration against the frozen baseline before allowing the new registry to serve as an expectation. Final correctness checks combined behavior at branch head.
+
+Task 02 also closes the task 01 numeric round-trip carry. The edit and route fixtures check plain-decimal formatting. See the [execution decision](spec.md#execution-decisions).

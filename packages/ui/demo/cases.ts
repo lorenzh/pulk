@@ -1,34 +1,34 @@
 import type { ReactNode } from "react";
-import { approvalCardCases } from "./cases/approval-card.tsx";
-import { badgeCases } from "./cases/badge.tsx";
-import { botAvatarCases } from "./cases/bot-avatar.tsx";
-import { buttonCases, buttonStory } from "./cases/button.tsx";
-import { calloutCases } from "./cases/callout.tsx";
-import { cardCases } from "./cases/card.tsx";
-import { chatMessageCases } from "./cases/chat-message.tsx";
-import { checkboxCases } from "./cases/checkbox.tsx";
-import { codeBlockCases } from "./cases/code-block.tsx";
-import { commandMenuCases } from "./cases/command-menu.tsx";
-import { composerCases } from "./cases/composer.tsx";
-import { dialogCases, dialogStory } from "./cases/dialog.tsx";
-import { emptyStateCases } from "./cases/empty-state.tsx";
-import { fieldCases, fieldStory } from "./cases/field.tsx";
-import { iconCases } from "./cases/icon.tsx";
-import { keyboardShortcutsCases } from "./cases/keyboard-shortcuts.tsx";
-import { keysCases } from "./cases/keys.tsx";
-import { loaderCases } from "./cases/loader.tsx";
-import { memoryEntryCases } from "./cases/memory-entry.tsx";
-import { menuCases } from "./cases/menu.tsx";
-import { needCardCases } from "./cases/need-card.tsx";
-import { optionCardCases } from "./cases/option-card.tsx";
-import { segmentedControlCases } from "./cases/segmented-control.tsx";
-import { selectCases } from "./cases/select.tsx";
-import { sidebarItemCases } from "./cases/sidebar-item.tsx";
-import { stateMarkCases } from "./cases/state-mark.tsx";
-import { switchCases } from "./cases/switch.tsx";
-import { tabsCases } from "./cases/tabs.tsx";
-import { toolCallCases } from "./cases/tool-call.tsx";
-import { registerStories, type Story } from "./story.ts";
+import { approvalCardStory } from "./cases/approval-card.tsx";
+import { badgeStory } from "./cases/badge.tsx";
+import { botAvatarStory } from "./cases/bot-avatar.tsx";
+import { buttonStory } from "./cases/button.tsx";
+import { calloutStory } from "./cases/callout.tsx";
+import { cardStory } from "./cases/card.tsx";
+import { chatMessageStory } from "./cases/chat-message.tsx";
+import { checkboxStory } from "./cases/checkbox.tsx";
+import { codeBlockStory } from "./cases/code-block.tsx";
+import { commandMenuStory } from "./cases/command-menu.tsx";
+import { composerStory } from "./cases/composer.tsx";
+import { dialogStory } from "./cases/dialog.tsx";
+import { emptyStateStory } from "./cases/empty-state.tsx";
+import { fieldStory } from "./cases/field.tsx";
+import { iconStory } from "./cases/icon.tsx";
+import { keyboardShortcutsStory } from "./cases/keyboard-shortcuts.tsx";
+import { keysStory } from "./cases/keys.tsx";
+import { loaderStory } from "./cases/loader.tsx";
+import { memoryEntryStory } from "./cases/memory-entry.tsx";
+import { menuStory } from "./cases/menu.tsx";
+import { needCardStory } from "./cases/need-card.tsx";
+import { optionCardStory } from "./cases/option-card.tsx";
+import { segmentedControlStory } from "./cases/segmented-control.tsx";
+import { selectStory } from "./cases/select.tsx";
+import { sidebarItemStory } from "./cases/sidebar-item.tsx";
+import { stateMarkStory } from "./cases/state-mark.tsx";
+import { switchStory } from "./cases/switch.tsx";
+import { tabsStory } from "./cases/tabs.tsx";
+import { toolCallStory } from "./cases/tool-call.tsx";
+import { registerStories, type Story, storyCases } from "./story.ts";
 
 /** What a case gets from its wrapper: the element that holds it, for the portal of an overlay. */
 export type CaseContext = { container: HTMLElement };
@@ -46,45 +46,42 @@ export type Case =
 	| { render: CaseRender; parts: Record<string, string> };
 
 /**
- * The stories: the groups that are defined once, as a story (demo/story.ts). Their cases below
- * are derived from the same definition (`storyCases`). The other groups still are plain cases;
- * this bridge goes when every group is a story.
+ * The stories, one per group of the catalog, in the order of the drift check. Each group is
+ * defined once, as a story (demo/story.ts); its drift cases are derived from it.
  */
 export const stories: readonly Story[] = registerStories([
 	buttonStory,
 	fieldStory,
+	selectStory,
+	checkboxStory,
+	switchStory,
+	tabsStory,
+	segmentedControlStory,
+	menuStory,
 	dialogStory,
+	stateMarkStory,
+	botAvatarStory,
+	badgeStory,
+	cardStory,
+	calloutStory,
+	loaderStory,
+	emptyStateStory,
+	iconStory,
+	keysStory,
+	sidebarItemStory,
+	codeBlockStory,
+	toolCallStory,
+	approvalCardStory,
+	needCardStory,
+	memoryEntryStory,
+	optionCardStory,
+	chatMessageStory,
+	composerStory,
+	commandMenuStory,
+	keyboardShortcutsStory,
 ]);
 
-/** The catalog: component name to its cases, each case by variant name. */
-export const catalog: Record<string, Record<string, Case>> = {
-	button: buttonCases,
-	field: fieldCases,
-	select: selectCases,
-	checkbox: checkboxCases,
-	switch: switchCases,
-	tabs: tabsCases,
-	"segmented-control": segmentedControlCases,
-	menu: menuCases,
-	dialog: dialogCases,
-	"state-mark": stateMarkCases,
-	"bot-avatar": botAvatarCases,
-	badge: badgeCases,
-	card: cardCases,
-	callout: calloutCases,
-	loader: loaderCases,
-	"empty-state": emptyStateCases,
-	icon: iconCases,
-	keys: keysCases,
-	"sidebar-item": sidebarItemCases,
-	"code-block": codeBlockCases,
-	"tool-call": toolCallCases,
-	"approval-card": approvalCardCases,
-	"need-card": needCardCases,
-	"memory-entry": memoryEntryCases,
-	"option-card": optionCardCases,
-	"chat-message": chatMessageCases,
-	composer: composerCases,
-	"command-menu": commandMenuCases,
-	"keyboard-shortcuts": keyboardShortcutsCases,
-};
+/** The catalog of the drift check: component name to its cases, each case by preset name. */
+export const catalog: Record<string, Record<string, Case>> = Object.fromEntries(
+	stories.map((entry) => [entry.slug, storyCases(entry)]),
+);

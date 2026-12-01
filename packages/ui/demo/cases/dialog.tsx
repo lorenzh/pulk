@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactElement } from "react";
 import { Button, Dialog } from "../../src/index.ts";
-import { type StoryContext, story, storyCases } from "../story.ts";
+import { type StoryContext, story } from "../story.ts";
 
 type DialogProps = ComponentProps<typeof Dialog>;
 
@@ -69,6 +69,8 @@ const remove = dialog(({ mark }) => (
 export const dialogStory = story(Dialog)<DialogArgs>({
 	slug: "dialog",
 	title: "Dialog",
+	hx: ["hx-dialog", "hx-overlay"],
+	anchor: "dialog",
 	components: { Dialog, Button },
 	controls: {
 		title: { type: "text", required: true },
@@ -104,6 +106,3 @@ export const dialogStory = story(Dialog)<DialogArgs>({
 		},
 	},
 });
-
-/** Dialog cases: the presets of the story, as the drift check renders them. */
-export const dialogCases = storyCases(dialogStory);

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { Button } from "../../src/index.ts";
-import { type StoryContext, story, storyCases } from "../story.ts";
+import { type StoryContext, story } from "../story.ts";
 
 type ButtonProps = ComponentProps<typeof Button>;
 
@@ -55,6 +55,8 @@ const icon = { icon: true, "aria-label": "Details", children: "i" };
 export const buttonStory = story(Button)<ButtonArgs>({
 	slug: "button",
 	title: "Button",
+	hx: ["hx-btn"],
+	anchor: "button",
 	components: { Button },
 	controls: {
 		variant: {
@@ -115,6 +117,3 @@ export const buttonStory = story(Button)<ButtonArgs>({
 		"icon-sm": preset({ variant: "ghost", size: "sm", ...icon }),
 	},
 });
-
-/** Button cases: the presets of the story, as the drift check renders them. */
-export const buttonCases = storyCases(buttonStory);

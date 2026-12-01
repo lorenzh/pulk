@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactElement } from "react";
 import {
 	ApprovalCard,
 	ChatAttachment,
@@ -9,6 +9,7 @@ import {
 	ChatList,
 	ChatMention,
 	ChatMessage,
+	type ChatMessageProps,
 	ChatNote,
 	ChatOwnMessage,
 	ChatQuote,
@@ -19,8 +20,10 @@ import {
 	InlineCode,
 	ToolCall,
 } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import { type StoryContext, story } from "../story.ts";
 import { approvalBodyParts, approvalSample } from "./approval-card.tsx";
+
+type ChatMessageArgs = { name: string; time: string };
 
 /** The placeholder screenshot of docs/screens/chat.md as an image (the reference uses the same). */
 export const screenshot = `data:image/svg+xml,${encodeURIComponent(
@@ -70,65 +73,135 @@ const reviewer: ChatAvatar = {
 	state: "waiting",
 };
 
-const bot = (
-	avatar: ChatAvatar,
+// What the page does when an attachment, a quote or a suggestion is chosen; the catalog does
+// nothing, the copied code takes them as props of the example.
+const openAttachment = () => {};
+const openQuote = () => {};
+const openThumb = () => {};
+const suggest = () => {};
+
+type Body = (context: StoryContext) => ReactElement;
+
+// A bot message: the avatar of the preset, its edited name and time and the body of the preset.
+const bot =
+	(avatar: ChatAvatar, body: Body) =>
+	(args: ChatMessageArgs, context: StoryContext): ChatMessageProps => ({
+		...context.mark("msg"),
+		avatar,
+		name: args.name,
+		time: args.time,
+		children: body(context),
+	});
+
+const para = ({ mark }: StoryContext, content: ReactElement | string) => (
+	<p {...mark("para")}>{content}</p>
+);
+
+const inline = ({ mark }: StoryContext, text: string) => (
+	<InlineCode {...mark("inline")}>{text}</InlineCode>
+);
+
+const preset = (
 	name: string,
 	time: string,
-	body: ReactNode,
-) => (
-	<ChatMessage data-part="msg" avatar={avatar} name={name} time={time}>
-		{body}
-	</ChatMessage>
-);
+	avatar: ChatAvatar,
+	body: Body,
+	extra: Record<string, string> = {},
+) => ({
+	parts: { ...parts, ...extra },
+	args: { name, time },
+	props: bot(avatar, body),
+});
 
-const para = (content: ReactNode) => <p data-part="para">{content}</p>;
-
-const inline = (text: string) => (
-	<InlineCode data-part="inline">{text}</InlineCode>
-);
-
-const report = () => {};
+// A view of the group that is no bot message: its content is fixed.
+const fixed = (render: (context: StoryContext) => ReactElement) => ({
+	args: { name: "Builder", time: "09:16" },
+	controls: [],
+	render: (_props: unknown, context: StoryContext) => render(context),
+});
 
 /**
- * ChatMessage cases: the history of docs/screens/chat.md ("Bot chat – working", "– needs
- * approval", "– tool calls", "– new bot", "Team chat") and the example of section ChatMessage of
- * docs/design-system.md, with fixed English sample text. See the reference file for each case.
+ * The ChatMessage story with ChatList, ChatDay, ChatOwnMessage, ChatEmpty and the parts of a
+ * message: the history of docs/screens/chat.md ("Bot chat – working", "– needs approval", "– tool
+ * calls", "– new bot", "Team chat") and the example of section ChatMessage of
+ * docs/design-system.md, as its presets. See the reference file for each case.
  */
-export const chatMessageCases: Record<string, Case> = {
-	day: () => <ChatDay data-part="day">Today</ChatDay>,
-	list: {
-		parts: { ...parts, "[data-part='list'] > [data-slot='chat-col']": "col" },
-		render: () => (
-			<ChatList data-part="list">
-				<ChatDay data-part="day">Today</ChatDay>
-				<ChatOwnMessage data-part="mine" aria-label="You, 10:02" time="10:02">
-					Review the rate limiting change and fix what you find.
-				</ChatOwnMessage>
-			</ChatList>
-		),
+export const chatMessageStory = story(ChatMessage)<ChatMessageArgs>({
+	slug: "chat-message",
+	title: "ChatMessage",
+	hx: ["hx-msg", "hx-bubble", "hx-chat-list"],
+	anchor: "chatmessage",
+	components: {
+		ChatMessage,
+		ChatList,
+		ChatDay,
+		ChatOwnMessage,
+		ChatEmpty,
+		ChatSteps,
+		ChatStep,
+		ChatAttachments,
+		ChatAttachment,
+		ChatThumb,
+		ChatQuote,
+		ChatMention,
+		ChatNote,
+		ApprovalCard,
+		CodeBlock,
+		ToolCall,
+		InlineCode,
 	},
-	bot: {
-		parts: {
-			...parts,
-			...stepParts(1, "step"),
-			...stepParts(2, "step-2"),
-			...stepParts(3, "step-3"),
-			...stepParts(4, "step-running"),
+	controls: {
+		name: { type: "text", required: true },
+		time: { type: "text", required: true },
+	},
+	props: bot(builder, (context) => para(context, "")),
+	render: (props) => <ChatMessage {...props} />,
+	example: () => ({
+		params: [
+			{ name: "onOpenAttachment", type: 'ChatAttachmentProps["onClick"]' },
+			{ name: "onOpenQuote", type: 'ChatQuoteProps["onClick"]' },
+			{ name: "onOpenThumb", type: 'ChatThumbProps["onClick"]' },
+			{ name: "onSuggest", type: 'ChatEmptyProps["onSuggest"]' },
+		],
+		bindings: [
+			{ value: openAttachment, code: "onOpenAttachment" },
+			{ value: openQuote, code: "onOpenQuote" },
+			{ value: openThumb, code: "onOpenThumb" },
+			{ value: suggest, code: "onSuggest" },
+		],
+	}),
+	presets: {
+		day: fixed(({ mark }) => <ChatDay {...mark("day")}>Today</ChatDay>),
+		list: {
+			...fixed(({ mark }) => (
+				<ChatList {...mark("list")}>
+					<ChatDay {...mark("day")}>Today</ChatDay>
+					<ChatOwnMessage
+						{...mark("mine")}
+						aria-label="You, 10:02"
+						time="10:02"
+					>
+						Review the rate limiting change and fix what you find.
+					</ChatOwnMessage>
+				</ChatList>
+			)),
+			parts: { ...parts, "[data-part='list'] > [data-slot='chat-col']": "col" },
 		},
-		render: () =>
-			bot(
-				builder,
-				"Builder",
-				"09:16",
+		bot: preset(
+			"Builder",
+			"09:16",
+			builder,
+			(context) => (
 				<>
 					{para(
+						context,
 						<>
 							Understood. I am working on it; the files are in{" "}
-							{inline("data/inbox/")}.
+							{inline(context, "data/inbox/")}.
 						</>,
 					)}
 					<ChatSteps
-						data-part="steps"
+						{...context.mark("steps")}
 						aria-label="Steps"
 						steps={[
 							{ state: "done", text: "Read 6 files in src/api" },
@@ -137,190 +210,169 @@ export const chatMessageCases: Record<string, Case> = {
 							{ state: "working", text: "Editing src/routes/public.ts" },
 						]}
 					/>
-				</>,
+				</>
 			),
-	},
-	"bot-attachment": {
-		parts: { ...parts, ...stepParts(1, "step"), ...stepParts(2, "step-2") },
-		render: () =>
-			bot(
-				reviewer,
-				"Reviewer",
-				"10:03",
+			{
+				...stepParts(1, "step"),
+				...stepParts(2, "step-2"),
+				...stepParts(3, "step-3"),
+				...stepParts(4, "step-running"),
+			},
+		),
+		"bot-attachment": preset(
+			"Reviewer",
+			"10:03",
+			reviewer,
+			(context) => (
 				<>
 					{para(
+						context,
 						<>
 							Two findings: the limiter counted internal services, and the test
 							for the header was missing. I fixed both in{" "}
-							{inline("src/limits.ts")}.
+							{inline(context, "src/limits.ts")}.
 						</>,
 					)}
 					<ChatSteps
-						data-part="steps"
+						{...context.mark("steps")}
 						aria-label="Steps"
 						steps={[
 							{ state: "done", text: "Read the diff of 4 files" },
 							{ state: "done", text: "Ran npm test · 44 passed" },
 						]}
 					/>
-					<ChatAttachments data-part="attachments">
+					<ChatAttachments {...context.mark("attachments")}>
 						<ChatAttachment
-							data-part="attachment"
+							{...context.mark("attachment")}
 							name="limits-report.md"
 							size="4 KB"
-							onClick={report}
+							onClick={openAttachment}
 						/>
 					</ChatAttachments>
-				</>,
+				</>
 			),
-	},
-	"mine-quote": {
-		parts,
-		render: () => (
-			<ChatOwnMessage
-				data-part="mine"
-				aria-label="You, 09:14"
-				quote={
-					<ChatQuote
-						data-part="quote"
-						name="Builder"
-						title="Go to the original message"
-						onClick={report}
-					>
-						Two questions before I start: should the limit be configurable per
-						key …
-					</ChatQuote>
-				}
-			>
-				Configurable per key, default 60. Internal services are exempt.
-			</ChatOwnMessage>
+			{ ...stepParts(1, "step"), ...stepParts(2, "step-2") },
 		),
-	},
-	"mine-attachments": {
-		parts: {
-			...parts,
-			"[data-part='mine'] > [data-slot='attachments']": "attachments",
+		"mine-quote": {
+			...fixed(({ mark }) => (
+				<ChatOwnMessage
+					{...mark("mine")}
+					aria-label="You, 09:14"
+					quote={
+						<ChatQuote
+							{...mark("quote")}
+							name="Builder"
+							title="Go to the original message"
+							onClick={openQuote}
+						>
+							Two questions before I start: should the limit be configurable per
+							key …
+						</ChatQuote>
+					}
+				>
+					Configurable per key, default 60. Internal services are exempt.
+				</ChatOwnMessage>
+			)),
+			parts,
 		},
-		render: () => (
-			<ChatOwnMessage
-				data-part="mine"
-				aria-label="You, 09:15"
-				continued
-				time="09:15"
-				attachments={
-					<>
-						<ChatThumb
-							data-part="thumb"
-							aria-label="Open screenshot support-error.png"
-							src={screenshot}
-							onClick={report}
-						/>
-						<ChatAttachment
-							data-part="attachment"
-							name="limits-draft.md"
-							size="4 KB"
-							onClick={report}
-						/>
-					</>
-				}
-			>
-				This is the error our support team keeps getting.
-			</ChatOwnMessage>
-		),
-	},
-	"team-mine": {
-		parts,
-		render: () => (
-			<ChatOwnMessage data-part="mine" aria-label="You, 11:20" time="11:20">
-				<ChatMention data-part="mention">@builder</ChatMention> the rate
-				limiting is merged. Can you prepare the release notes for 2.4?
-			</ChatOwnMessage>
-		),
-	},
-	"team-bot": {
-		parts,
-		render: () =>
-			bot(
-				builder,
-				"Builder",
-				"11:23",
-				<>
-					{para(
+		"mine-attachments": {
+			...fixed(({ mark }) => (
+				<ChatOwnMessage
+					{...mark("mine")}
+					aria-label="You, 09:15"
+					continued
+					time="09:15"
+					attachments={
 						<>
-							Draft is ready.{" "}
-							<ChatMention data-part="mention">@reviewer</ChatMention> please
-							check the wording of the breaking change before it goes out.
-						</>,
-					)}
-					<ChatAttachments data-part="attachments">
-						<ChatAttachment
-							data-part="attachment"
-							name="release-2.4.md"
-							size="3 KB"
-							onClick={report}
-						/>
-					</ChatAttachments>
-				</>,
-			),
-	},
-	approval: {
-		parts: {
-			...parts,
-			"[data-part='approval'] > [data-slot='approval-head']": "head",
-			"[data-part='approval'] > [data-slot='approval-head'] > [data-slot='approval-mark']":
-				"head-mark",
-			...approvalBodyParts,
+							<ChatThumb
+								{...mark("thumb")}
+								aria-label="Open screenshot support-error.png"
+								src={screenshot}
+								onClick={openThumb}
+							/>
+							<ChatAttachment
+								{...mark("attachment")}
+								name="limits-draft.md"
+								size="4 KB"
+								onClick={openAttachment}
+							/>
+						</>
+					}
+				>
+					This is the error our support team keeps getting.
+				</ChatOwnMessage>
+			)),
+			parts: {
+				...parts,
+				"[data-part='mine'] > [data-slot='attachments']": "attachments",
+			},
 		},
-		render: () =>
-			bot(
-				reviewer,
-				"Reviewer",
-				"10:06",
+		"team-mine": {
+			...fixed(({ mark }) => (
+				<ChatOwnMessage {...mark("mine")} aria-label="You, 11:20" time="11:20">
+					<ChatMention {...mark("mention")}>@builder</ChatMention> the rate
+					limiting is merged. Can you prepare the release notes for 2.4?
+				</ChatOwnMessage>
+			)),
+			parts,
+		},
+		"team-bot": preset("Builder", "11:23", builder, (context) => (
+			<>
+				{para(
+					context,
+					<>
+						Draft is ready.{" "}
+						<ChatMention {...context.mark("mention")}>@reviewer</ChatMention>{" "}
+						please check the wording of the breaking change before it goes out.
+					</>,
+				)}
+				<ChatAttachments {...context.mark("attachments")}>
+					<ChatAttachment
+						{...context.mark("attachment")}
+						name="release-2.4.md"
+						size="3 KB"
+						onClick={openAttachment}
+					/>
+				</ChatAttachments>
+			</>
+		)),
+		approval: preset(
+			"Reviewer",
+			"10:06",
+			reviewer,
+			(context) => (
 				<>
-					{para("I am ready to push. This needs your approval.")}
+					{para(context, "I am ready to push. This needs your approval.")}
 					<ApprovalCard
-						data-part="approval"
+						{...context.mark("approval")}
 						aria-label="Approval request"
 						heading="Approval needed"
 						{...approvalSample}
 					/>
-				</>,
+				</>
 			),
-	},
-	"tool-calls": {
-		parts: {
-			...parts,
-			"[data-part='code-code'] > [data-slot='code-head']": "code-head",
-			"[data-part='code-code'] > [data-slot='code-head'] > [data-slot='code-title']":
-				"code-title",
-			"[data-part='code-code'] > [data-slot='code-head'] > button": "code-copy",
-			"[data-part='code-code'] > pre": "code-pre",
-			"[data-part='tool'] > button": "head",
-			"[data-part='tool'] > button > [data-slot='tool-mark']": "mark",
-			"[data-part='tool'] > button > [data-slot='tool-name']": "name",
-			"[data-part='tool'] > button > [data-slot='tool-arg']": "arg",
-			"[data-part='tool'] > button > [data-slot='tool-meta']": "meta",
-			"[data-part='tool'] > button > [data-slot='tool-chevron']": "chevron",
-			"[data-part='tool'] > pre": "terminal",
-			"[data-part='tool'] > pre > [data-slot='t-prompt']": "prompt",
-			"[data-part='tool'] > pre > [data-slot='t-muted']": "muted",
-			"[data-part='tool'] > pre > [data-slot='t-ok']": "ok",
-			"[data-part='tool'] > pre > [data-slot='t-err']": "err",
-		},
-		render: () =>
-			bot(
-				builder,
-				"Builder",
-				"09:23",
+			{
+				"[data-part='approval'] > [data-slot='approval-head']": "head",
+				"[data-part='approval'] > [data-slot='approval-head'] > [data-slot='approval-mark']":
+					"head-mark",
+				...approvalBodyParts,
+			},
+		),
+		"tool-calls": preset(
+			"Builder",
+			"09:23",
+			builder,
+			(context) => (
 				<>
 					{para(
+						context,
 						<>
-							The 429 response had no {inline("Retry-After")} header. This is
-							the change:
+							The 429 response had no {inline(context, "Retry-After")} header.
+							This is the change:
 						</>,
 					)}
 					<CodeBlock
-						data-part="code-code"
+						{...context.mark("code-code")}
 						title="src/limits.ts"
 						copyLabel="Copy"
 						copiedLabel="Copied"
@@ -335,7 +387,7 @@ export const chatMessageCases: Record<string, Case> = {
 					/>
 					<div>
 						<ToolCall
-							data-part="tool"
+							{...context.mark("tool")}
 							state="blocked"
 							defaultOpen
 							name="Terminal"
@@ -353,72 +405,85 @@ export const chatMessageCases: Record<string, Case> = {
 							]}
 						/>
 					</div>
-				</>,
+				</>
 			),
-	},
-	step: {
-		parts: {
-			...parts,
-			"[data-part='step'] > [data-slot='step-mark']": "step-mark",
-			"[data-part='step'] > [data-slot='step-text']": "step-text",
-		},
-		render: () =>
-			bot(
-				reviewer,
-				"Reviewer",
-				"10:07",
-				<>
-					{para("Pushed. The branch is on the remote.")}
-					<ChatStep data-part="step" state="done">
-						You approved {inline("git push")}
-					</ChatStep>
-				</>,
-			),
-	},
-	note: {
-		parts,
-		render: () =>
-			bot(
-				builder,
-				"Builder",
-				"09:30",
-				<>
-					{para("The release notes are ready.")}
-					<ChatNote data-part="note">Only you can see this message.</ChatNote>
-				</>,
-			),
-	},
-	empty: {
-		parts: {
-			"[data-part='list'] > div": "empty",
-			"[data-part='list'] > div > div:has(> [data-slot='empty-avatar'])":
-				"media",
-			"[data-slot='empty-avatar']": "avatar",
-			"[data-slot='empty-avatar'] > svg": "figure",
-			"[data-slot='empty-avatar'] > svg g g": "eyes",
-			"[data-part='list'] > div > div:has(> h2)": "body",
-			h2: "title",
-			"h2 + p": "text",
-			"[data-part='list'] > div > div:last-child": "actions",
-			"[data-part='list'] button:nth-child(1)": "action",
-			"[data-part='list'] button:nth-child(2)": "action-2",
-			"[data-part='list'] button:nth-child(3)": "action-3",
-		},
-		render: () => (
-			<ChatEmpty
-				data-part="list"
-				avatar={{ accessory: "schal", color: "bernstein", state: "idle" }}
-				title="Inbox is ready"
-				suggestions={[
-					"What can you do?",
-					"Summarize what the other bots did today",
-					"Check my open pull requests",
-				]}
-				onSuggest={report}
-			>
-				It sorts incoming requests and hands them to the right bot. It runs on
-				studio-mac with Claude Code.
-			</ChatEmpty>
+			{
+				"[data-part='code-code'] > [data-slot='code-head']": "code-head",
+				"[data-part='code-code'] > [data-slot='code-head'] > [data-slot='code-title']":
+					"code-title",
+				"[data-part='code-code'] > [data-slot='code-head'] > button":
+					"code-copy",
+				"[data-part='code-code'] > pre": "code-pre",
+				"[data-part='tool'] > button": "head",
+				"[data-part='tool'] > button > [data-slot='tool-mark']": "mark",
+				"[data-part='tool'] > button > [data-slot='tool-name']": "name",
+				"[data-part='tool'] > button > [data-slot='tool-arg']": "arg",
+				"[data-part='tool'] > button > [data-slot='tool-meta']": "meta",
+				"[data-part='tool'] > button > [data-slot='tool-chevron']": "chevron",
+				"[data-part='tool'] > pre": "terminal",
+				"[data-part='tool'] > pre > [data-slot='t-prompt']": "prompt",
+				"[data-part='tool'] > pre > [data-slot='t-muted']": "muted",
+				"[data-part='tool'] > pre > [data-slot='t-ok']": "ok",
+				"[data-part='tool'] > pre > [data-slot='t-err']": "err",
+			},
 		),
+		step: preset(
+			"Reviewer",
+			"10:07",
+			reviewer,
+			(context) => (
+				<>
+					{para(context, "Pushed. The branch is on the remote.")}
+					<ChatStep {...context.mark("step")} state="done">
+						You approved {inline(context, "git push")}
+					</ChatStep>
+				</>
+			),
+			{
+				"[data-part='step'] > [data-slot='step-mark']": "step-mark",
+				"[data-part='step'] > [data-slot='step-text']": "step-text",
+			},
+		),
+		note: preset("Builder", "09:30", builder, (context) => (
+			<>
+				{para(context, "The release notes are ready.")}
+				<ChatNote {...context.mark("note")}>
+					Only you can see this message.
+				</ChatNote>
+			</>
+		)),
+		empty: {
+			...fixed(({ mark }) => (
+				<ChatEmpty
+					{...mark("list")}
+					avatar={{ accessory: "schal", color: "bernstein", state: "idle" }}
+					title="Inbox is ready"
+					suggestions={[
+						"What can you do?",
+						"Summarize what the other bots did today",
+						"Check my open pull requests",
+					]}
+					onSuggest={suggest}
+				>
+					It sorts incoming requests and hands them to the right bot. It runs on
+					studio-mac with Claude Code.
+				</ChatEmpty>
+			)),
+			parts: {
+				"[data-part='list'] > div": "empty",
+				"[data-part='list'] > div > div:has(> [data-slot='empty-avatar'])":
+					"media",
+				"[data-slot='empty-avatar']": "avatar",
+				"[data-slot='empty-avatar'] > svg": "figure",
+				"[data-slot='empty-avatar'] > svg g g": "eyes",
+				"[data-part='list'] > div > div:has(> h2)": "body",
+				h2: "title",
+				"h2 + p": "text",
+				"[data-part='list'] > div > div:last-child": "actions",
+				"[data-part='list'] button:nth-child(1)": "action",
+				"[data-part='list'] button:nth-child(2)": "action-2",
+				"[data-part='list'] button:nth-child(3)": "action-3",
+			},
+		},
 	},
-};
+});

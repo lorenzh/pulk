@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactElement } from "react";
 import { Field, Input, Textarea } from "../../src/index.ts";
-import { type StoryContext, story, storyCases } from "../story.ts";
+import { type StoryContext, story } from "../story.ts";
 
 type FieldProps = ComponentProps<typeof Field>;
 
@@ -41,6 +41,8 @@ const none = { hint: "", error: "" };
 export const fieldStory = story(Field)<FieldArgs>({
 	slug: "field",
 	title: "Field",
+	hx: ["hx-field", "hx-input", "hx-textarea"],
+	anchor: "input",
 	components: { Field, Input, Textarea },
 	controls: {
 		label: { type: "text", required: true },
@@ -122,6 +124,3 @@ export const fieldStory = story(Field)<FieldArgs>({
 		},
 	},
 });
-
-/** Field cases: the presets of the story, as the drift check renders them. */
-export const fieldCases = storyCases(fieldStory);

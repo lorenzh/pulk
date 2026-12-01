@@ -1,5 +1,5 @@
 import { Icon, type IconName, type IconSize } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import { type StoryContext, story } from "../story.ts";
 
 const names: IconName[] = [
 	"chevron-right",
@@ -33,18 +33,30 @@ const names: IconName[] = [
 ];
 
 // The 28 icons in a wrapping row, each marked with its name.
-const all = (size: IconSize) => () => (
-	<div className="flex flex-wrap gap-2">
-		{names.map((name) => (
-			<Icon key={name} name={name} size={size} data-part={name} />
-		))}
-	</div>
-);
+const all = (size: IconSize) => ({
+	args: {},
+	render: (_props: unknown, { mark }: StoryContext) => (
+		<div className="flex flex-wrap gap-2">
+			{names.map((name) => (
+				<Icon key={name} name={name} size={size} {...mark(name)} />
+			))}
+		</div>
+	),
+});
 
-/** Icon cases: the 28 icons of docs/design-system.md, section Icons, at each size. */
-export const iconCases: Record<string, Case> = {
-	"16": all(16),
-	"14": all(14),
-	"12": all(12),
-	"10": all(10),
-};
+/**
+ * The Icon story: the 28 icons of docs/design-system.md, section Icons under Signs, at each
+ * size, as its presets. Every preset is fixed. The anchor is the component section Icons, the
+ * second heading of that name.
+ */
+export const iconStory = story(Icon)<Record<string, never>>({
+	slug: "icon",
+	title: "Icon",
+	hx: ["hx-icon"],
+	anchor: "icons-1",
+	components: { Icon },
+	controls: {},
+	props: () => ({ name: "search", size: 16 }),
+	render: (props) => <Icon {...props} />,
+	presets: { "16": all(16), "14": all(14), "12": all(12), "10": all(10) },
+});

@@ -1,13 +1,79 @@
-import { describe, expect, test } from "bun:test";
-import { createElement } from "react";
+import { afterEach, describe, expect, test } from "bun:test";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+	type ComponentType,
+	createElement,
+	Fragment,
+	useId,
+	useState,
+} from "react";
+import * as ui from "../src/index.ts";
 import { buttonStory } from "./cases/button.tsx";
 import { dialogStory } from "./cases/dialog.tsx";
 import { fieldStory } from "./cases/field.tsx";
+import { optionCardStory } from "./cases/option-card.tsx";
 import { stories } from "./cases.ts";
 import { edit, startEdit } from "./edit.ts";
 import { toJsx } from "./source.ts";
 import { Meter, meterStory } from "./story.fixture.tsx";
-import { resolve, type Story, story } from "./story.ts";
+import {
+	type ArgValue,
+	type Control,
+	resolve,
+	type Story,
+	story,
+} from "./story.ts";
+
+// A stateful example is a module that declares `function Example`; any other code is one JSX
+// expression.
+const isExample = (source: string) => /^function Example\(/m.test(source);
+
+const classic = new Bun.Transpiler({
+	loader: "tsx",
+	tsconfig: {
+		compilerOptions: {
+			jsx: "react",
+			jsxFactory: "h",
+			jsxFragmentFactory: "Fragment",
+		},
+	},
+});
+
+// Runs the copied code of a stateful example with the public components and React's hooks in
+// scope, as a page that imports them would, and returns its component.
+function evaluate(source: string): ComponentType {
+	const body = classic
+		.transformSync(
+			`${source.replace(/^import .*$/gm, "")}\nexport default Example;`,
+		)
+		.replace(/export default Example;?/, "return Example;");
+	const scope: Record<string, unknown> = {
+		...ui,
+		h: createElement,
+		Fragment,
+		useId,
+		useState,
+	};
+	return new Function(...Object.keys(scope), body)(...Object.values(scope));
+}
+
+// Valid raw inputs for a control that differ from its current value, most telling first.
+function alternatives(control: Control, current: ArgValue | undefined) {
+	switch (control.type) {
+		case "select":
+			return control.options.filter((option) => option !== current);
+		case "boolean":
+			return [String(current !== true)];
+		case "number":
+			return [control.max, control.min, (control.min + control.max) / 2]
+				.filter((value) => value !== current)
+				.map(String);
+		case "text":
+			return ["Edited text", "Other text", ""].filter(
+				(value) => value !== current,
+			);
+	}
+}
 
 function code(
 	entry: Story,
@@ -92,9 +158,87 @@ describe("the JSX of a selection", () => {
 				const jsx = entry.code(preset.name, preset.args);
 				expect(jsx).not.toMatch(/data-part|data-case|container/);
 				expect(() =>
-					transpiler.transformSync(`export default (${jsx});`),
+					transpiler.transformSync(
+						isExample(jsx) ? jsx : `export default (${jsx});`,
+					),
 				).not.toThrow();
 			}
+		}
+	});
+
+	test("every applicable control changes the code of every preset", () => {
+		for (const entry of stories) {
+			for (const preset of entry.presets) {
+				const start = startEdit(resolve(entry, preset.name, {}));
+				const before = entry.code(start.preset, start.args);
+				for (const key of preset.controls) {
+					const control = entry.controls[key];
+					if (!control) throw new Error(`${entry.slug}: no control ${key}`);
+					const edited = alternatives(control, start.args[key])
+						.map((raw) => edit(entry, start, key, raw))
+						.find(
+							(next) =>
+								next.drafts[key] === undefined &&
+								next.args[key] !== start.args[key],
+						);
+					const where = `${entry.slug}/${preset.name}/${key}`;
+					const changed =
+						edited !== undefined &&
+						entry.code(edited.preset, edited.args) !== before;
+					expect({ where, changed }).toEqual({ where, changed: true });
+				}
+			}
+		}
+	});
+});
+
+describe("the stateful OptionCard example", () => {
+	afterEach(cleanup);
+
+	test("keeps its options and the binding of its state", () => {
+		const source = code(optionCardStory, "machine");
+		expect(isExample(source)).toBe(true);
+		expect(source).toContain('useState("studio-mac")');
+		expect(source).toContain("value={value}");
+		expect(source).toContain("onValueChange={setValue}");
+		expect(source).toContain('"build-box"');
+		expect(source).toContain('"macOS · offline since 09:40"');
+		// No no-op handler, no drift marker and no generated id written as a literal.
+		expect(source).not.toMatch(/=>\s*\{\s*\}|data-part|aria-labelledby="/);
+		expect(code(optionCardStory, "machine-offline")).toContain(
+			'useState("laptop")',
+		);
+	});
+
+	test("its copied code runs and a click selects another card", () => {
+		const Example = evaluate(code(optionCardStory, "machine"));
+		render(<Example />);
+		const radio = (name: string) =>
+			screen
+				.getAllByRole("radio")
+				.find((element) => element.textContent?.includes(name));
+		expect(radio("studio-mac")?.getAttribute("aria-checked")).toBe("true");
+		const other = radio("build-box");
+		if (!other) throw new Error("The card build-box is missing");
+		fireEvent.click(other);
+		expect(other.getAttribute("aria-checked")).toBe("true");
+		expect(radio("studio-mac")?.getAttribute("aria-checked")).toBe("false");
+	});
+
+	test("an edited control reaches the copied code", () => {
+		const preset = optionCardStory.presets[0];
+		if (!preset) throw new Error("OptionCard has no preset");
+		const start = startEdit(resolve(optionCardStory, preset.name, {}));
+		const before = optionCardStory.code(start.preset, start.args);
+		expect(preset.controls.length).toBeGreaterThan(0);
+		for (const key of preset.controls) {
+			const control = optionCardStory.controls[key];
+			if (!control) continue;
+			const [raw = ""] = alternatives(control, start.args[key]);
+			const edited = edit(optionCardStory, start, key, raw);
+			const after = optionCardStory.code(edited.preset, edited.args);
+			expect(after).not.toBe(before);
+			expect(() => evaluate(after)).not.toThrow();
 		}
 	});
 });

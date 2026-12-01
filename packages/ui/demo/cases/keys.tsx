@@ -1,5 +1,5 @@
-import { Keys } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import { Keys, type KeysProps } from "../../src/index.ts";
+import { type StoryContext, story } from "../story.ts";
 
 // The span is marked through its props; the key caps are rendered by the component.
 const parts = {
@@ -7,9 +7,31 @@ const parts = {
 	"[data-part='keys'] > kbd:nth-child(2)": "kbd-2",
 };
 
-/** Keys cases: the key caps of docs/design-system.md, section KeyboardShortcuts. */
-export const keysCases: Record<string, Case> = {
-	single: { parts, render: () => <Keys data-part="keys" keys={["?"]} /> },
-	combo: { parts, render: () => <Keys data-part="keys" keys={["⌘", "K"]} /> },
-	word: { parts, render: () => <Keys data-part="keys" keys={["Esc"]} /> },
-};
+const caps = (keys: readonly string[]) => ({
+	parts,
+	args: {},
+	props: (_args: unknown, { mark }: StoryContext): KeysProps => ({
+		...mark("keys"),
+		keys,
+	}),
+});
+
+/**
+ * The Keys story: the key caps of docs/design-system.md, section KeyboardShortcuts, as its
+ * presets. Every preset is fixed.
+ */
+export const keysStory = story(Keys)<Record<string, never>>({
+	slug: "keys",
+	title: "Keys",
+	hx: ["hx-keys", "hx-kbd"],
+	anchor: "keyboardshortcuts",
+	components: { Keys },
+	controls: {},
+	props: () => ({ keys: ["?"] }),
+	render: (props) => <Keys {...props} />,
+	presets: {
+		single: caps(["?"]),
+		combo: caps(["⌘", "K"]),
+		word: caps(["Esc"]),
+	},
+});

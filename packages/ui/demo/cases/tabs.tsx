@@ -1,5 +1,12 @@
-import { Tabs, type TabsItem } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import {
+	Tabs,
+	type TabsItem,
+	type TabsProps,
+	type TabsVariant,
+} from "../../src/index.ts";
+import { story } from "../story.ts";
+
+type TabsArgs = { variant: TabsVariant; label: string };
 
 const parts = {
 	"[role=tablist]": "tabs",
@@ -14,14 +21,34 @@ const views: TabsItem[] = [
 	{ value: "memory", label: "Memory", content: "Memory panel" },
 ];
 
-/** Tabs cases: the examples of docs/design-system.md, section Tabs, with fixed sample text. */
-export const tabsCases: Record<string, Case> = {
-	segment: {
-		parts,
-		render: () => <Tabs label="View" items={views.slice(0, 2)} />,
+// The tabs over the views of the preset; the segment form and a blank label are left out.
+const tabs =
+	(items: readonly TabsItem[]) =>
+	(args: TabsArgs): TabsProps => ({
+		...(args.variant !== "segment" && { variant: args.variant }),
+		...(args.label !== "" && { label: args.label }),
+		items,
+	});
+
+/** The Tabs story: the examples of docs/design-system.md, section Tabs, as its presets. */
+export const tabsStory = story(Tabs)<TabsArgs>({
+	slug: "tabs",
+	title: "Tabs",
+	hx: ["hx-tabs", "hx-tab"],
+	anchor: "tabs",
+	components: { Tabs },
+	controls: {
+		variant: { type: "select", options: ["segment", "line"] },
+		label: { type: "text" },
 	},
-	line: {
-		parts,
-		render: () => <Tabs variant="line" items={views} />,
+	props: tabs(views),
+	render: (props) => <Tabs {...props} />,
+	presets: {
+		segment: {
+			parts,
+			args: { variant: "segment", label: "View" },
+			props: tabs(views.slice(0, 2)),
+		},
+		line: { parts, args: { variant: "line", label: "" } },
 	},
-};
+});

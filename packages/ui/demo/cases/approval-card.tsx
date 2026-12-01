@@ -1,5 +1,16 @@
-import { ApprovalCard, type ApprovalCardProps } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import {
+	ApprovalCard,
+	type ApprovalCardProps,
+	type ApprovalLabels,
+} from "../../src/index.ts";
+import { type StoryContext, story } from "../story.ts";
+
+type ApprovalCardArgs = {
+	heading: string;
+	text: string;
+	command: string;
+	error: string;
+};
 
 /** The parts of an approval below its head; NeedCard's approval cases use them too. */
 export const approvalBodyParts = {
@@ -33,37 +44,61 @@ export const approvalSample = {
 export const approvalErrorSample =
 	"Your approval did not reach Reviewer. build-box is not answering. Nothing was pushed.";
 
-const card = (props: Partial<ApprovalCardProps> = {}) => (
-	<ApprovalCard
-		data-part="approval"
-		aria-label="Approval request"
-		heading="Approval needed"
-		{...approvalSample}
-		{...props}
-	/>
-);
+// The card with the action labels of its preset; a blank error is left out.
+const card =
+	(labels: ApprovalLabels) =>
+	(args: ApprovalCardArgs, { mark }: StoryContext): ApprovalCardProps => ({
+		...mark("approval"),
+		"aria-label": "Approval request",
+		heading: args.heading,
+		text: args.text,
+		command: args.command,
+		labels,
+		...(args.error !== "" && { error: args.error }),
+	});
+
+const sample: ApprovalCardArgs = {
+	heading: "Approval needed",
+	text: approvalSample.text,
+	command: approvalSample.command,
+	error: "",
+};
 
 /**
- * ApprovalCard cases: section ApprovalCard of docs/design-system.md, docs/screens/chat.md "Bot
- * chat – needs approval" and docs/screens/needs.md "Needs you – approval could not be sent".
+ * The ApprovalCard story: section ApprovalCard of docs/design-system.md, docs/screens/chat.md
+ * "Bot chat – needs approval" and docs/screens/needs.md "Needs you – approval could not be sent",
+ * as its presets.
  */
-export const approvalCardCases: Record<string, Case> = {
-	default: { parts, render: () => card() },
-	error: {
-		parts,
-		render: () =>
-			card({
-				labels: { ...approvalSample.labels, approve: "Try again" },
-				error: approvalErrorSample,
-			}),
+export const approvalCardStory = story(ApprovalCard)<ApprovalCardArgs>({
+	slug: "approval-card",
+	title: "ApprovalCard",
+	hx: ["hx-approval"],
+	anchor: "approvalcard",
+	components: { ApprovalCard },
+	controls: {
+		heading: { type: "text", required: true },
+		text: { type: "text", required: true },
+		command: { type: "text", required: true },
+		error: { type: "text" },
 	},
-	// The card in a phone column: a 375px screen less its 16px paddings.
-	mobile: {
-		parts,
-		render: () => (
-			<div data-device="mobile" className="w-[343px]">
-				{card()}
-			</div>
-		),
+	props: card(approvalSample.labels),
+	render: (props) => <ApprovalCard {...props} />,
+	presets: {
+		default: { parts, args: sample },
+		error: {
+			parts,
+			args: { ...sample, error: approvalErrorSample },
+			props: card({ ...approvalSample.labels, approve: "Try again" }),
+		},
+		// The card in a phone column: a 375px screen less its 16px paddings.
+		mobile: {
+			parts,
+			args: sample,
+			render: (props) => (
+				<div data-device="mobile" className="w-[343px]">
+					<ApprovalCard {...props} />
+				</div>
+			),
+		},
 	},
-};
+});
