@@ -5,6 +5,7 @@ import { botAvatarCases } from "./cases/bot-avatar.tsx";
 import { buttonCases } from "./cases/button.tsx";
 import { calloutCases } from "./cases/callout.tsx";
 import { cardCases } from "./cases/card.tsx";
+import { chatMessageCases } from "./cases/chat-message.tsx";
 import { checkboxCases } from "./cases/checkbox.tsx";
 import { codeBlockCases } from "./cases/code-block.tsx";
 import { dialogCases } from "./cases/dialog.tsx";
@@ -67,4 +68,5 @@ export const catalog: Record<string, Record<string, Case>> = {
 	"need-card": needCardCases,
 	"memory-entry": memoryEntryCases,
 	"option-card": optionCardCases,
+	"chat-message": chatMessageCases,
 };

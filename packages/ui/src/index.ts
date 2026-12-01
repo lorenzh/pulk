@@ -34,6 +34,38 @@ export {
 } from "./components/callout.tsx";
 export { Card, type CardProps } from "./components/card.tsx";
 export {
+	type ChatAvatar,
+	ChatDay,
+	type ChatDayProps,
+	ChatEmpty,
+	type ChatEmptyProps,
+	ChatList,
+	type ChatListProps,
+	ChatMessage,
+	type ChatMessageProps,
+	ChatOwnMessage,
+	type ChatOwnMessageProps,
+} from "./components/chat-message.tsx";
+export {
+	ChatAttachment,
+	type ChatAttachmentProps,
+	ChatAttachments,
+	type ChatAttachmentsProps,
+	ChatMention,
+	type ChatMentionProps,
+	ChatNote,
+	type ChatNoteProps,
+	ChatQuote,
+	type ChatQuoteProps,
+	ChatStep,
+	type ChatStepLine,
+	type ChatStepProps,
+	ChatSteps,
+	type ChatStepsProps,
+	ChatThumb,
+	type ChatThumbProps,
+} from "./components/chat-message-parts.tsx";
+export {
 	Checkbox,
 	type CheckboxPlainProps,
 	type CheckboxProps,

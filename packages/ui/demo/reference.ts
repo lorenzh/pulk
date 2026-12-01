@@ -6,6 +6,7 @@ import { botAvatarReference } from "./reference/bot-avatar.ts";
 import { buttonReference } from "./reference/button.ts";
 import { calloutReference } from "./reference/callout.ts";
 import { cardReference } from "./reference/card.ts";
+import { chatMessageReference } from "./reference/chat-message.ts";
 import { checkboxReference } from "./reference/checkbox.ts";
 import { codeBlockReference } from "./reference/code-block.ts";
 import { dialogReference } from "./reference/dialog.ts";
@@ -53,6 +54,7 @@ export const reference: Record<string, Record<string, string>> = {
 	"need-card": needCardReference,
 	"memory-entry": memoryEntryReference,
 	"option-card": optionCardReference,
+	"chat-message": chatMessageReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).
