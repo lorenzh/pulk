@@ -9,12 +9,13 @@ import {
 } from "react";
 import * as ui from "../src/index.ts";
 import { buttonStory } from "./cases/button.tsx";
+import { composerStory } from "./cases/composer.tsx";
 import { dialogStory } from "./cases/dialog.tsx";
 import { fieldStory } from "./cases/field.tsx";
 import { optionCardStory } from "./cases/option-card.tsx";
 import { stories } from "./cases.ts";
 import { edit, startEdit } from "./edit.ts";
-import { toJsx } from "./source.ts";
+import { toJsx, toModule } from "./source.ts";
 import { Meter, meterStory } from "./story.fixture.tsx";
 import {
 	type ArgValue,
@@ -240,6 +241,92 @@ describe("the stateful OptionCard example", () => {
 			expect(after).not.toBe(before);
 			expect(() => evaluate(after)).not.toThrow();
 		}
+	});
+});
+
+// The names a copied module imports from @pulk/ui, values and types apart.
+function imported(source: string) {
+	const names =
+		/^import \{ (.*) \} from "@pulk\/ui";$/m.exec(source)?.[1]?.split(", ") ??
+		[];
+	return {
+		values: names.filter((name) => !name.startsWith("type ")),
+		types: names.flatMap((name) =>
+			name.startsWith("type ") ? [name.slice(5)] : [],
+		),
+	};
+}
+
+function expectPublicImports(source: string, exported: string, where: string) {
+	const { values, types } = imported(source);
+	for (const name of values) {
+		const known = name in ui;
+		expect({ where, name, known }).toEqual({ where, name, known: true });
+	}
+	for (const name of types) {
+		const known = new RegExp(`[\\s{,]${name}[\\s,}]`).test(exported);
+		expect({ where, name, known }).toEqual({ where, name, known: true });
+	}
+}
+
+describe("the handlers of a stateful example", () => {
+	const index = Bun.file(new URL("../src/index.ts", import.meta.url));
+
+	test("a wrapped param type imports the public prop type, not the wrapper", () => {
+		const send = () => {};
+		const element = createElement(ui.ComposerSend, {
+			label: "Send",
+			onSend: send,
+		});
+		const names = new Map<unknown, string>([[ui.ComposerSend, "ComposerSend"]]);
+		const source = toModule(element, names, {
+			params: [
+				{ name: "onSend", type: 'NonNullable<ComposerSendProps["onSend"]>' },
+			],
+			bindings: [{ value: send, code: "onSend" }],
+		});
+		expect(source).toContain(
+			'import { ComposerSend, type ComposerSendProps } from "@pulk/ui";',
+		);
+		expect(source).toContain(
+			'function Example({ onSend }: { onSend: NonNullable<ComposerSendProps["onSend"]> }) {',
+		);
+	});
+
+	test("every copied module imports only public names of @pulk/ui", async () => {
+		const exported = await index.text();
+		for (const entry of stories) {
+			for (const preset of entry.presets) {
+				const source = entry.code(preset.name, preset.args);
+				if (!isExample(source)) continue;
+				const where = `${entry.slug}/${preset.name}`;
+				expectPublicImports(source, exported, where);
+			}
+		}
+	});
+
+	test("a Composer handler for an optional prop is declared without undefined", () => {
+		const optional = ["onQuery", "onSend"];
+		let declared = 0;
+		for (const preset of composerStory.presets) {
+			const source = composerStory.code(preset.name, preset.args);
+			const signature = /^function Example\(\{ .* \}: \{ (.*) \}\) \{$/m.exec(
+				source,
+			)?.[1];
+			for (const param of signature?.split("; ") ?? []) {
+				const [name = "", type = ""] = param.split(": ");
+				if (!optional.includes(name)) continue;
+				declared += 1;
+				const where = `${preset.name}/${name}`;
+				const wrapped = /^NonNullable<.+>$/.test(type);
+				expect({ where, type, wrapped }).toEqual({
+					where,
+					type,
+					wrapped: true,
+				});
+			}
+		}
+		expect(declared).toBeGreaterThan(0);
 	});
 });
 

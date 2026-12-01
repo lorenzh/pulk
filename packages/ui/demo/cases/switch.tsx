@@ -41,7 +41,10 @@ export const switchStory = story(Switch)<SwitchArgs>({
 		disabled: { type: "boolean" },
 	},
 	props: toggle(false),
-	render: (props) => <Switch {...props} />,
+	// A new start value starts the switch again in the preview; other edits keep its state.
+	render: (props) => (
+		<Switch key={String(props.defaultChecked === true)} {...props} />
+	),
 	presets: {
 		on: { parts: row, args: { ...off, label: edit, defaultChecked: true } },
 		off: { parts: row, args: { ...off, label: edit } },

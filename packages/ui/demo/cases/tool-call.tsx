@@ -63,7 +63,10 @@ export const toolCallStory = story(ToolCall)<ToolCallArgs>({
 		meta: { type: "text", required: true },
 	},
 	props: call([{ type: "muted", text: "86 lines" }]),
-	render: (props) => <ToolCall {...props} />,
+	// A new start value starts the call again in the preview; other edits keep it open or closed.
+	render: (props) => (
+		<ToolCall key={String(props.defaultOpen === true)} {...props} />
+	),
 	constraints: [
 		{
 			fields: ["state", "defaultOpen"],

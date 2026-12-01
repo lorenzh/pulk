@@ -179,10 +179,10 @@ afterEach(() => {
 });
 
 describe("the sidebar", () => {
-	test("lists the 29 groups alphabetically and marks the open one", () => {
+	test("lists every registered group alphabetically and marks the open one", () => {
 		open("#/button");
 		expect(navNames()).toEqual(alphabetical);
-		expect(alphabetical).toHaveLength(29);
+		expect(alphabetical).toHaveLength(stories.length);
 		const current = within(nav())
 			.getAllByRole("button")
 			.filter((item) => item.getAttribute("aria-current") === "page");
@@ -226,7 +226,7 @@ describe("the sidebar", () => {
 		).toBeDefined();
 		expect(screen.getByText(/gone/)).toBeDefined();
 		expect(filter()).toBeDefined();
-		expect(navNames()).toHaveLength(29);
+		expect(navNames()).toEqual(alphabetical);
 		await user.click(within(nav()).getByRole("button", { name: "Button" }));
 		expect(title()).toBe("Button");
 		await location.open("#/retired");
@@ -431,6 +431,52 @@ describe("a component page", () => {
 		expect(jsx()).toContain('size="lg"');
 		await waitFor(() =>
 			expect(location.address.hash()).toBe("#/button?size=lg&disabled=true"),
+		);
+	});
+
+	test("a select offers only the values its preset accepts", async () => {
+		const { location, user } = open("#/option-card");
+		const value = () => screen.getByRole("combobox", { name: "value" });
+		const choices = async () => {
+			value().focus();
+			await user.keyboard("{Enter}");
+			const listed = screen
+				.getAllByRole("option")
+				.map((option) => option.textContent);
+			await user.keyboard("{Escape}");
+			return listed;
+		};
+		expect(await choices()).toEqual(["studio-mac", "build-box", "laptop"]);
+		await user.click(screen.getByRole("tab", { name: "harness" }));
+		expect(await choices()).toEqual(["claude", "codex", "cursor"]);
+		value().focus();
+		await user.keyboard("{Enter}");
+		await user.keyboard("{ArrowDown}");
+		await user.keyboard("{Enter}");
+		expect(screen.queryByRole("alert")).toBeNull();
+		expect(value().textContent).toBe("codex");
+		expect(jsx()).toContain('useState("codex")');
+		await waitFor(() =>
+			expect(location.address.hash()).toBe(
+				"#/option-card?preset=harness&value=codex",
+			),
+		);
+	});
+
+	test("a value of another preset in a link falls back to the preset's own", () => {
+		const harness = open("#/option-card?preset=harness&value=laptop");
+		expect(harness.location.address.hash()).toBe(
+			"#/option-card?preset=harness",
+		);
+		expect(screen.getByRole("combobox", { name: "value" }).textContent).toBe(
+			"claude",
+		);
+		cleanup();
+
+		const machine = open("#/option-card?value=codex");
+		expect(machine.location.address.hash()).toBe("#/option-card");
+		expect(screen.getByRole("combobox", { name: "value" }).textContent).toBe(
+			"studio-mac",
 		);
 	});
 

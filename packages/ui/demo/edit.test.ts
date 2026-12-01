@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { buttonStory } from "./cases/button.tsx";
 import { dialogStory } from "./cases/dialog.tsx";
-import { edit, fieldValue, startEdit } from "./edit.ts";
+import { optionCardStory } from "./cases/option-card.tsx";
+import { choices, edit, fieldValue, startEdit } from "./edit.ts";
 import { formatRoute } from "./route.ts";
 import { meterStory } from "./story.fixture.tsx";
 import { resolve, type Story } from "./story.ts";
@@ -25,6 +26,30 @@ describe("enabling icon mode", () => {
 		const blank = edit(buttonStory, start(buttonStory), "children", " ");
 		const icon = edit(buttonStory, blank, "icon", "true");
 		expect(icon.args).toMatchObject({ icon: true, "aria-label": "Details" });
+	});
+});
+
+describe("the choices of a select", () => {
+	test("are the options an edit of the preset accepts, in their declared order", () => {
+		expect(
+			choices(optionCardStory, start(optionCardStory, "machine"), "value"),
+		).toEqual(["studio-mac", "build-box", "laptop"]);
+		for (const preset of ["harness", "harness-disabled"]) {
+			const state = start(optionCardStory, preset);
+			const offered = choices(optionCardStory, state, "value");
+			expect(offered).toEqual(["claude", "codex", "cursor"]);
+			for (const raw of offered) {
+				expect(edit(optionCardStory, state, "value", raw).drafts).toEqual({});
+			}
+		}
+	});
+
+	test("are every option where no constraint applies, and none for another control", () => {
+		const state = start(buttonStory);
+		const size = buttonStory.controls.size;
+		if (size?.type !== "select") throw new Error("Button has no size select");
+		expect(choices(buttonStory, state, "size")).toEqual([...size.options]);
+		expect(choices(buttonStory, state, "children")).toEqual([]);
 	});
 });
 

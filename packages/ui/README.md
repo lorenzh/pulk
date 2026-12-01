@@ -201,11 +201,15 @@ stop with the dev server: after Ctrl+C, `pgrep -af "tailwindcss -i src/styles.cs
 - **Sidebar.** The components in alphabetical order. The field "Filter components" keeps those
   whose title or slug contains the text; with no match the list says "No matching component".
   Opening a component adds a history entry, so Back and Forward step through the components.
-- **Presets.** Each component has named presets, the tabs under the preview, in the order the
-  story declares them. A preset is a ready example, mostly one of the examples of
+- **Presets.** Each component has named presets, the tabs under the preview, in the order of the
+  keys of `presets` in the story. JavaScript puts integer keys first, in ascending order, so the
+  `Icon` sizes `"10"` to `"16"` come before any named preset; declare such keys in that order. A
+  preset is a ready example, mostly one of the examples of
   [`docs/design-system.md`](../../docs/design-system.md). Choosing a preset replaces every edit.
 - **Controls.** Under a preset's tab the typed controls of its props: a `select` for a fixed set
-  of values, a switch for a `boolean`, a text field for a `text` and a `number`. A `text` marked
+  of values, a switch for a `boolean`, a text field for a `text` and a `number`. A `select` lists
+  only the values the constraints accept with the other args as they are, so the `OptionCard`
+  machine presets offer the machines and the harness presets the harnesses. A `text` marked
   `required` and a `number` outside its `min` and `max` are rejected: the field shows the error,
   and preview, JSX and address keep the last valid example until the input is valid again. A
   preset with fixed content (`props` and `render` in the story) lists only the controls it
@@ -366,8 +370,9 @@ export const badgeStory = story(Badge)<BadgeArgs>({
 });
 ```
 
-- `slug` is the address (`#/badge`), `title` the sidebar entry. Neither may be blank, and a slug is
-  not `all`, `preset`, `theme` or `device`, which belong to the address.
+- `slug` is the address (`#/badge`), `title` the sidebar entry. A blank or reserved slug fails
+  when the catalog loads; a slug is not `all`, `preset`, `theme` or `device`, which belong to the
+  address. Give every story a title that is not blank: the catalog does not check it.
 - `hx` names the classes of `docs/design/bundle.css` that the component implements, and `anchor`
   the heading of its section in `docs/design-system.md`. Both are shown above the canvas, the
   anchor as the link "Design system". `hx` entries are `hx-` classes; every registered story needs
@@ -392,7 +397,9 @@ export const badgeStory = story(Badge)<BadgeArgs>({
   that is not enough, a story declares an adapter: `example` for a stateful example (the copy
   becomes a module with `function Example`, its `useState` and the handlers the page passes) or
   `source`, the JSX written by hand. Use them for a composed case whose tree holds state, a
-  handler or a value the printer cannot write out; the printer throws and asks for one.
+  handler or a value the printer cannot write out; the printer throws and asks for one. Type a
+  handler for an optional prop as `NonNullable<ComposerSendProps["onSend"]>`, so that the copy
+  passes `exactOptionalPropertyTypes`; the module imports the prop type, not the wrapper.
 
 #### Reference markup
 

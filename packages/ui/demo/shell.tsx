@@ -19,7 +19,7 @@ import {
 	type Port,
 	type ShellMessage,
 } from "./bridge.ts";
-import { type Draft, edit, fieldValue } from "./edit.ts";
+import { choices, type Draft, edit, fieldValue } from "./edit.ts";
 import { type Theme, themes } from "./matrix.ts";
 import {
 	formatRoute,
@@ -204,8 +204,13 @@ function Panel({ story, preset, args, drafts, container, onEdit }: PanelProps) {
 					</p>
 				)}
 				{preset.controls.map((key) => {
-					const control = story.controls[key];
-					if (!control || args[key] === undefined) return null;
+					const declared = story.controls[key];
+					if (!declared || args[key] === undefined) return null;
+					// A select offers only the values an edit of this selection accepts.
+					const control: Control =
+						declared.type === "select"
+							? { ...declared, options: choices(story, state, key) }
+							: declared;
 					return (
 						<div key={key} data-control={key}>
 							<ControlField

@@ -79,6 +79,98 @@ describe("the frame", () => {
 		expect(sent.at(-1)).toEqual({ kind: "shown" });
 	});
 
+	test("a new start value restarts a stateful example, another edit keeps its state", async () => {
+		const switchFrame = openFrame("#/switch?preset=off");
+		const toggle = () => screen.getByRole("switch");
+		expect(toggle().getAttribute("aria-checked")).toBe("false");
+		await switchFrame.emit({
+			kind: "select",
+			hash: "#/switch?preset=off&defaultChecked=true",
+		});
+		expect(toggle().getAttribute("aria-checked")).toBe("true");
+		await switchFrame.user.click(toggle());
+		expect(toggle().getAttribute("aria-checked")).toBe("false");
+		const clicked = toggle();
+		await switchFrame.emit({
+			kind: "select",
+			hash: "#/switch?preset=off&defaultChecked=true&label=Edit+the+repository",
+		});
+		expect(toggle()).toBe(clicked);
+		expect(toggle().getAttribute("aria-checked")).toBe("false");
+		cleanup();
+
+		const checkboxFrame = openFrame("#/checkbox");
+		const box = () => screen.getByRole("checkbox");
+		expect(box().getAttribute("aria-checked")).toBe("false");
+		await checkboxFrame.emit({
+			kind: "select",
+			hash: "#/checkbox?defaultChecked=true",
+		});
+		expect(box().getAttribute("aria-checked")).toBe("true");
+		await checkboxFrame.user.click(box());
+		await checkboxFrame.emit({
+			kind: "select",
+			hash: "#/checkbox?defaultChecked=true&children=I+agree.",
+		});
+		expect(box().getAttribute("aria-checked")).toBe("false");
+		cleanup();
+
+		const segmentedFrame = openFrame("#/segmented-control");
+		const segment = (name: string) =>
+			screen.getByRole("radio", { name }).getAttribute("aria-checked");
+		expect(segment("System")).toBe("true");
+		await segmentedFrame.emit({
+			kind: "select",
+			hash: "#/segmented-control?defaultValue=dark",
+		});
+		expect(segment("Dark")).toBe("true");
+		await segmentedFrame.user.click(
+			screen.getByRole("radio", { name: "Light" }),
+		);
+		await segmentedFrame.emit({
+			kind: "select",
+			hash: "#/segmented-control?defaultValue=dark&aria-label=Mode",
+		});
+		expect(screen.getByRole("radiogroup", { name: "Mode" })).toBeDefined();
+		expect(segment("Light")).toBe("true");
+		cleanup();
+
+		const toolFrame = openFrame("#/tool-call?preset=open-failed");
+		const head = () => {
+			const element =
+				toolFrame.canvas.querySelector<HTMLElement>("[aria-expanded]");
+			if (!element) throw new Error("The head of the tool call is missing");
+			return element;
+		};
+		expect(head().getAttribute("aria-expanded")).toBe("true");
+		await toolFrame.emit({
+			kind: "select",
+			hash: "#/tool-call?preset=open-failed&defaultOpen=false",
+		});
+		expect(head().getAttribute("aria-expanded")).toBe("false");
+		await toolFrame.user.click(head());
+		expect(head().getAttribute("aria-expanded")).toBe("true");
+		await toolFrame.emit({
+			kind: "select",
+			hash: "#/tool-call?preset=open-failed&defaultOpen=false&name=Shell",
+		});
+		expect(head().getAttribute("aria-expanded")).toBe("true");
+	});
+
+	test("a new start value of one row keeps the state of the other rows", async () => {
+		const { emit, user } = openFrame("#/checkbox?preset=rows");
+		const row = (name: string) =>
+			screen.getByRole("checkbox", { name: new RegExp(name) });
+		expect(row("linear").getAttribute("aria-checked")).toBe("false");
+		await user.click(row("linear"));
+		await emit({
+			kind: "select",
+			hash: "#/checkbox?preset=rows&defaultChecked=false",
+		});
+		expect(row("reviewing-changes").getAttribute("aria-checked")).toBe("false");
+		expect(row("linear").getAttribute("aria-checked")).toBe("true");
+	});
+
 	test("another preset or theme is applied, a new preset as a fresh example", async () => {
 		const { emit, canvas } = openFrame("#/dialog");
 		const first = dialog("Connect a machine");

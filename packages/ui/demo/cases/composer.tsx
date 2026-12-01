@@ -382,8 +382,8 @@ export const composerStory = story(ComposerField)<ComposerArgs>({
 	),
 	example: () => ({
 		params: [
-			{ name: "onQuery", type: 'ComposerFieldProps["onQuery"]' },
-			{ name: "onSend", type: 'ComposerSendProps["onSend"]' },
+			{ name: "onQuery", type: 'NonNullable<ComposerFieldProps["onQuery"]>' },
+			{ name: "onSend", type: 'NonNullable<ComposerSendProps["onSend"]>' },
 			{ name: "onStop", type: 'ComposerStop["onStop"]' },
 			{ name: "onCancelReply", type: 'ComposerReplyProps["onCancel"]' },
 			{ name: "onRemoveAttachment", type: 'ComposerChipProps["onRemove"]' },

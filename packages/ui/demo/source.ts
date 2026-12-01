@@ -220,7 +220,10 @@ export function toJsx(
 	return element(node, { names, bindings }).join("\n");
 }
 
-/** A prop of the example component: the page passes it, typed with a public prop type. */
+/**
+ * A prop of the example component: the page passes it, typed with a public prop type. A handler
+ * for an optional prop wraps it in `NonNullable`, so that it holds no `undefined`.
+ */
 export type ExampleParam = { name: string; type: string };
 
 /**
@@ -235,6 +238,15 @@ export type ExampleModule = {
 };
 
 const hooks = ["useId", "useState"];
+
+// The utility types of TypeScript a param type may wrap a public type in; they are global.
+const globalTypes = ["NonNullable", "Parameters", "Partial", "Required"];
+
+// The public types a param type names: its capitalized identifiers outside string literals.
+const typeNames = (type: string) =>
+	(type.replace(/"[^"]*"|'[^']*'/g, "").match(/\b[A-Z][\w$]*/g) ?? []).filter(
+		(name) => !globalTypes.includes(name),
+	);
 
 /**
  * The module of a stateful example: its imports, then `function Example` with its params, its
@@ -265,11 +277,7 @@ export function toModule(
 			new RegExp(`</?${name}[\\s>/]|</?${name}$`).test(line.trim()),
 		),
 	);
-	const types = [
-		...new Set(
-			params.flatMap((param) => /^[A-Z]\w*/.exec(param.type)?.[0] ?? []),
-		),
-	];
+	const types = [...new Set(params.flatMap((param) => typeNames(param.type)))];
 	const react = hooks.filter((hook) => uses(hook, statements.join("\n")));
 	const ui = [...components, ...types.map((type) => `type ${type}`)];
 	const signature =

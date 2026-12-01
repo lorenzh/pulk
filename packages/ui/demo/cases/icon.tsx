@@ -58,5 +58,6 @@ export const iconStory = story(Icon)<Record<string, never>>({
 	controls: {},
 	props: () => ({ name: "search", size: 16 }),
 	render: (props) => <Icon {...props} />,
-	presets: { "16": all(16), "14": all(14), "12": all(12), "10": all(10) },
+	// Integer keys come first in ascending order, so the sizes are declared in that order.
+	presets: { "10": all(10), "12": all(12), "14": all(14), "16": all(16) },
 });

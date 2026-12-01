@@ -51,7 +51,8 @@ export const segmentedControlStory = story(
 		width: { type: "select", options: ["auto", "fill"] },
 	},
 	props: segmented,
-	render: (props) => <SegmentedControl {...props} />,
+	// A new start value starts the control again in the preview; other edits keep its state.
+	render: (props) => <SegmentedControl key={props.defaultValue} {...props} />,
 	presets: {
 		default: { parts, args: { ...theme, width: "auto" } },
 		fill: { parts, args: { ...theme, width: "fill" } },

@@ -30,6 +30,9 @@ const row = (args: CheckboxArgs): CheckboxProps => ({
 	children: args.children,
 });
 
+// The key of the edited checkbox: a new start value mounts it again, other edits keep its state.
+const started = (props: CheckboxProps) => String(props.defaultChecked === true);
+
 const consent = "I agree to the Terms of Service and the Privacy Policy.";
 
 /**
@@ -48,7 +51,7 @@ export const checkboxStory = story(Checkbox)<CheckboxArgs>({
 		defaultChecked: { type: "boolean" },
 	},
 	props: checkbox,
-	render: (props) => <Checkbox {...props} />,
+	render: (props) => <Checkbox key={started(props)} {...props} />,
 	presets: {
 		unchecked: {
 			parts: box,
@@ -61,7 +64,7 @@ export const checkboxStory = story(Checkbox)<CheckboxArgs>({
 			props: row,
 			render: (props) => (
 				<div className="flex flex-col rounded-lg border border-solid border-border">
-					<Checkbox {...props} />
+					<Checkbox key={started(props)} {...props} />
 					<Checkbox variant="row" hint="MCP server · not connected">
 						linear
 					</Checkbox>

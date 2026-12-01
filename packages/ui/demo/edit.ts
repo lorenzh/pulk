@@ -9,6 +9,24 @@ import {
 } from "./story.ts";
 
 /**
+ * The options of a select control that an edit of the selection accepts, in their declared
+ * order: those its preset and the constraints allow with the other args as they are. Empty for
+ * a control that is no select.
+ */
+export function choices(
+	story: Story,
+	selection: Selection,
+	key: string,
+): readonly string[] {
+	const control = story.controls[key];
+	if (control?.type !== "select") return [];
+	const state = startEdit(selection);
+	return control.options.filter(
+		(option) => edit(story, state, key, option).drafts[key] === undefined,
+	);
+}
+
+/**
  * An input the field shows as typed: why it is not applied, or no error when it is valid and
  * only spelled differently from its value (`0.0` or `4.` while the next digit is typed).
  */
