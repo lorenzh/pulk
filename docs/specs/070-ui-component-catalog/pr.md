@@ -7,11 +7,11 @@
 - Theme und Gerät lassen sich für die Vorschau wählen. Ein geteilter Link stellt dieselbe Ansicht wieder her.
 - Fehlt das verlinkte Beispiel, öffnet sich das Standardbeispiel oder der erste Beispiel-Tab. Gültige unabhängige Einstellungen bleiben erhalten. Fehlt die Komponente, hilft die Seitenleiste bei der Auswahl.
 - Der Drift-Check erreicht die bisherigen Beispiele unter `#/all`, einschließlich der einzeln geprüften Overlays.
-- Taube soll GPT-Worker auch für künftige Issues starten dürfen. Modell und Aufwand werden pro Auftrag festgelegt.
+- Alle heute und künftig über Taube erreichbaren Dispatch-Ziele sind dauerhaft zugelassen. Ziel, Modell und Aufwand werden pro Auftrag festgelegt.
 
 ## Status
 
-Spec approval requested after publication. This draft covers issue #70 and the proposed permanent Taube Codex route. Implementation awaits approval.
+The owner approved the catalog Spec for #70 at `2afa36d` and then permanently authorized every dispatch target reachable through Taube (amendment K15).
 
 ## What changes
 
@@ -23,4 +23,4 @@ The cold challenge raised four findings. Its focused recheck on Taube Codex, GPT
 
 ## Tasks and verification
 
-Implementation and runtime verification follow Spec approval. No post-approval decisions have been made.
+Specification and review are complete. Implementation and runtime verification are pending. [Post-approval routing decision](https://github.com/lorenzh/pulk/blob/070-ui-component-catalog/docs/specs/070-ui-component-catalog/spec.md#execution-decisions)

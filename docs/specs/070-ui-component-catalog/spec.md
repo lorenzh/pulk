@@ -9,7 +9,7 @@
 - Theme und Gerät lassen sich für die Vorschau wählen. Ein geteilter Link stellt dieselbe Ansicht wieder her.
 - Fehlt das verlinkte Beispiel, öffnet sich das Standardbeispiel oder der erste Beispiel-Tab. Gültige unabhängige Einstellungen bleiben erhalten. Fehlt die Komponente, hilft die Seitenleiste bei der Auswahl.
 - Der Drift-Check erreicht die bisherigen Beispiele unter `#/all`, einschließlich der einzeln geprüften Overlays.
-- Taube soll GPT-Worker auch für künftige Issues starten dürfen. Modell und Aufwand werden pro Auftrag festgelegt.
+- Alle heute und künftig über Taube erreichbaren Dispatch-Ziele sind dauerhaft zugelassen. Ziel, Modell und Aufwand werden pro Auftrag festgelegt.
 
 ## Problem and current behaviour
 
@@ -58,7 +58,7 @@ Full SDD lane. Routing, the story registry, prop types and the drift consumer sh
 
 ## Execution agreement and review status
 
-The fetched default branch is `origin/main`. Constitution section 7 binds cold workers to Anthropic models and requires an amendment for an external CLI. The proposed amendment in docs/CONSTITUTION.md permits the Taube Codex route for future issues. Its ratification joins the Spec gate. The main session owns this draft. Publication is pending.
+The fetched default branch at Specify was `origin/main`. The Spec gate ratified K14 for Taube Codex. The owner subsequently extended this permission to every target reachable through Taube (K15). The selection below records the actual review of #70.
 
 The change rating is **high**. The interactive catalog and the drift page consume the same story contract, and route decoding must produce valid complete props for the registry. Constitution rule 16 therefore requires a plan competition if work proceeds beyond the Spec gate.
 
@@ -80,3 +80,7 @@ Taube confirmed the requested and effective pair, `gpt-6.2-astra` at `high`. Ini
 ## Approval
 
 Lorenz Hilpert approved the catalog behavior, execution agreement and permanent section 7 amendment on 2026-12-01. The version presented in [draft PR 72](https://github.com/lorenzh/pulk/pull/72) was commit `2afa36d4d9332a07593bc43263fc89cd2c5646bc`, Spec blob `bc7188a9b4f36f1b2c6fbdb8c1838fadc0d966de`.
+
+## Execution decisions
+
+On 2026-12-01, after Spec approval, Lorenz Hilpert permanently authorized all current and future dispatch targets reachable through Taube. Amendment K15 extends K14 to all such targets. For each run, discover available targets and record the selected route. This decision concerns execution policy. The approved catalog behavior and the recorded review results still apply.
