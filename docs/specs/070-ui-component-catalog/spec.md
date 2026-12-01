@@ -79,4 +79,4 @@ Taube confirmed the requested and effective pair, `gpt-6.2-astra` at `high`. Ini
 
 ## Approval
 
-Pending draft publication and approval by the repository owner. The gate covers the behavior, execution agreement and section 7 amendment.
+Lorenz Hilpert approved the catalog behavior, execution agreement and permanent section 7 amendment on 2026-12-01. The version presented in [draft PR 72](https://github.com/lorenzh/pulk/pull/72) was commit `2afa36d4d9332a07593bc43263fc89cd2c5646bc`, Spec blob `bc7188a9b4f36f1b2c6fbdb8c1838fadc0d966de`.
