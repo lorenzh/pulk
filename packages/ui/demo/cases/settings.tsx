@@ -40,10 +40,8 @@ const parts = {
 
 const preset = (view: SettingsArgs["view"]) => ({
 	args: { navigationLabel: "Settings", view },
-	controlDevices: {
-		navigationLabel: ["desktop", "tablet"],
-		view: ["mobile"],
-	} as const,
+	controlDevices: { view: ["mobile"] } as const,
+	editorDevices: { navigationLabel: ["desktop", "tablet"] } as const,
 	parts,
 });
 const source = navigationSource("settings");

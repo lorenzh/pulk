@@ -79,8 +79,12 @@ export type Preset<P, A> = {
 	parts?: Record<string, string>;
 	/** The controls that apply; without it, all. A composed preset fixes the rest. */
 	controls?: readonly (keyof A & string)[];
-	/** Device restrictions for applicable controls. */
+	/** Devices where the argument can override the preset. */
 	controlDevices?: Readonly<
+		Partial<Record<keyof A & string, readonly Device[]>>
+	>;
+	/** Devices that show the editor for an argument that the route can still retain. */
+	editorDevices?: Readonly<
 		Partial<Record<keyof A & string, readonly Device[]>>
 	>;
 	/** The props of a composed preset, with its fixed content. */
@@ -146,6 +150,7 @@ export type StoryPreset = {
 	/** The applicable controls in declaration order. */
 	controls: readonly string[];
 	controlDevices?: Readonly<Partial<Record<string, readonly Device[]>>>;
+	editorDevices?: Readonly<Partial<Record<string, readonly Device[]>>>;
 };
 
 export type StoryConstraint = {
@@ -224,8 +229,8 @@ export function presetOf(story: Story, name: string | undefined): StoryPreset {
 	return story.presets.find((preset) => preset.name === name) ?? story.fallback;
 }
 
-/** The declared controls that apply to this preset on the current device. */
-export function controlsFor(
+/** Arguments that a route may store for this preset and device. */
+export function routeControlsFor(
 	preset: StoryPreset,
 	device: Device,
 ): readonly string[] {
@@ -234,6 +239,18 @@ export function controlsFor(
 	return controls.filter(
 		(key) => controlDevices[key]?.includes(device) ?? true,
 	);
+}
+
+/** Editors available on this device. A hidden editor can still have a saved value. */
+export function controlsFor(
+	preset: StoryPreset,
+	device: Device,
+): readonly string[] {
+	const keys = routeControlsFor(preset, device);
+	const { editorDevices } = preset;
+	return editorDevices
+		? keys.filter((key) => editorDevices[key]?.includes(device) ?? true)
+		: keys;
 }
 
 // Puts the fields of every failed constraint back to the preset, pass by pass, until the args
@@ -268,7 +285,7 @@ export function resolve(
 ): Selection {
 	const base = presetOf(story, preset);
 	const args: Record<string, ArgValue> = { ...base.args };
-	for (const key of controlsFor(base, device)) {
+	for (const key of routeControlsFor(base, device)) {
 		const control = story.controls[key];
 		const raw = overrides[key];
 		const value =
@@ -374,7 +391,7 @@ function checkedPreset(
 	name: string,
 	preset: Pick<
 		Preset<unknown, Args>,
-		"args" | "parts" | "controls" | "controlDevices"
+		"args" | "parts" | "controls" | "controlDevices" | "editorDevices"
 	>,
 	controls: Readonly<Record<string, Control>>,
 	constraints: readonly StoryConstraint[],
@@ -393,6 +410,7 @@ function checkedPreset(
 		parts: preset.parts,
 		controls: keys.filter((key) => applicable.includes(key)),
 		...(preset.controlDevices && { controlDevices: preset.controlDevices }),
+		...(preset.editorDevices && { editorDevices: preset.editorDevices }),
 	};
 }
 

@@ -9,7 +9,7 @@ import { PageExample, type PageExampleProps } from "./page-example.tsx";
 type PageArgs = { sectionTitle: string; note: string };
 const withFooter = {
 	controls: ["sectionTitle", "note"],
-	controlDevices: { note: ["desktop", "tablet"] },
+	editorDevices: { note: ["desktop", "tablet"] },
 } as const;
 const onlyTitle = ["sectionTitle"] as const;
 const selectors = {

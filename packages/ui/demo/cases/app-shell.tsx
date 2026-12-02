@@ -92,7 +92,7 @@ ${jsx}
 		rail: { ...common, args: args("rail") },
 		panel: {
 			parts,
-			controlDevices: { width: ["desktop", "tablet"] },
+			editorDevices: { width: ["desktop", "tablet"] },
 			args: args(),
 			render: (p) => <ShellExample {...p} startPanel />,
 		},

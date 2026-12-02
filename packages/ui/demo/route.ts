@@ -1,9 +1,9 @@
 import { type Device, type Theme, themes } from "./matrix.ts";
 import {
-	controlsFor,
 	formatArg,
 	presetOf,
 	resolve,
+	routeControlsFor,
 	type Selection,
 	type Story,
 } from "./story.ts";
@@ -82,7 +82,7 @@ export function formatRoute(route: Route): string {
 		if (preset.name !== route.story.fallback.name) {
 			query.set("preset", preset.name);
 		}
-		for (const key of controlsFor(preset, deviceMarker(route.device))) {
+		for (const key of routeControlsFor(preset, deviceMarker(route.device))) {
 			const value = route.selection.args[key];
 			if (value !== undefined && value !== preset.args[key]) {
 				query.set(key, formatArg(value));

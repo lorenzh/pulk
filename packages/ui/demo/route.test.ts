@@ -222,7 +222,7 @@ describe("formatting", () => {
 	});
 });
 
-test("catalog edits apply to visible panels, footer notes and section navigation", () => {
+test("device switches hide editors and preserve their edited values through reload", () => {
 	for (const [slug, preset, key, value] of [
 		["app-shell", "panel", "width", "520"],
 		["page", "default", "note", "Changed"],
@@ -231,18 +231,19 @@ test("catalog edits apply to visible panels, footer notes and section navigation
 		["settings", "appearance", "navigationLabel", "Changed"],
 		["settings", "security", "navigationLabel", "Changed"],
 	] as const) {
-		for (const device of ["phone", "tablet", "desktop"] as const) {
-			const hash = `#/${slug}?preset=${preset}&${key}=${value}&device=${device}`;
-			const route = parse(hash);
+		let route = parse(`#/${slug}?preset=${preset}&${key}=${value}`);
+		for (const device of ["phone", "tablet", "phone", "desktop"] as const) {
+			const hash = formatRoute({ ...route, device });
+			route = parse(hash);
 			if (!route.story) throw new Error(`Missing story for ${hash}`);
 			const controls = controlsFor(
 				presetOf(route.story, preset),
 				deviceMarker(device),
 			);
 			expect(controls.includes(key)).toBe(device !== "phone");
-			expect(formatRoute(route).includes(`${key}=${value}`)).toBe(
-				device !== "phone",
-			);
+			expect(new URLSearchParams(hash.split("?")[1]).get(key)).toBe(value);
+			expect(String(route.selection?.args[key])).toBe(value);
+			expect(formatRoute(route)).toBe(hash);
 		}
 	}
 });

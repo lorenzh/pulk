@@ -391,7 +391,9 @@ stop with the dev server: after Ctrl+C, `pgrep -af "tailwindcss -i src/styles.cs
   ```
 
   An edit replaces the history entry and writes the address at once, so reload and a pasted link
-  restore the same state. An unknown preset gives the story's named default preset, or else the
+  restore the same state. Phone hides the panel width, footer note and Settings navigation label
+  editors. The link keeps their values through a reload or a switch back to desktop or tablet.
+  An unknown preset gives the story's named default preset, or else the
   first declared one. Independent valid settings survive: a bad value reverts only its own
   control, and theme and device are read separately. Arguments that fail a joint constraint
   revert together to the preset's values. For example, a `Button` with `icon` and no accessible
