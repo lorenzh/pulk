@@ -95,6 +95,11 @@ export interface HubConfiguration {
 }
 
 export interface Hub {
+	/** Dispatch an ownerless internal event in a registered publisher's namespace. */
+	readonly emitInternal: (
+		publisher: string,
+		event: HubEvent,
+	) => ReturnType<ModuleContext["emit"]>;
 	readonly connectBrowser: (
 		request: Request,
 		write: (update: HubEvent) => Result<void>,

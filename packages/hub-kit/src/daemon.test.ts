@@ -307,7 +307,7 @@ test("02c a route sends only in its module and authenticated owner context", asy
 				outgoingMessages: ["bots.stop"],
 				routes: [
 					{
-						method: "GET",
+						method: "POST",
 						path: "/command",
 						public: true,
 						async fetch(_request, context) {
@@ -318,14 +318,16 @@ test("02c a route sends only in its module and authenticated owner context", asy
 				],
 			},
 		],
-		{ publicRoutes: [{ method: "GET", path: "/api/bots/command" }] },
+		{ publicRoutes: [{ method: "POST", path: "/api/bots/command" }] },
 	);
 	const write = mock((_message: DaemonMessage) => {});
 	await connect(hub, "target", write);
 	const url = "https://hub.test/api/bots/command";
-	await hub.fetch(new Request(url));
+	await hub.fetch(new Request(url, { method: "POST" }));
 	expect(write).toHaveBeenCalledTimes(0);
-	await hub.fetch(new Request(url, { headers: { authorization: "session" } }));
+	await hub.fetch(
+		new Request(url, { method: "POST", headers: { authorization: "session" } }),
+	);
 	expect(results).toEqual([false, true]);
 	expect(write.mock.calls).toEqual([[stop]]);
 });

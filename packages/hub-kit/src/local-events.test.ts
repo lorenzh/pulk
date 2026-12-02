@@ -12,13 +12,20 @@ const payload = { ownerId: "B" };
 const event = { type: "jobs.updated", payload };
 const update = { type: "bots.changed", payload };
 const command = { type: "bots.run", payload };
-const publicRoute = { method: "GET", path: "/api/jobs/event" };
+const publicRoute = { method: "POST", path: "/api/jobs/event" };
 
-function request(token: string) {
-	const req = new Request("https://hub.test/api/jobs/event", {
+function eventRequest(token: string) {
+	return new Request("https://hub.test/api/jobs/event", {
+		method: "POST",
 		headers: { authorization: token },
 	});
-	req.headers.set("origin", origin);
+}
+
+function upgradeRequest(token: string, channel: "browser" | "daemon") {
+	const req = new Request(`https://hub.test/${channel}`, {
+		headers: { authorization: token },
+	});
+	if (channel === "browser") req.headers.set("origin", origin);
 	return req;
 }
 
@@ -52,7 +59,7 @@ test("03c local listeners inherit the event owner and send with their own declar
 				outgoingMessages: ["jobs.run"],
 				routes: [
 					{
-						method: "GET",
+						method: "POST",
 						path: "/event",
 						public: true,
 						async fetch(_request, context) {
@@ -105,14 +112,17 @@ test("03c local listeners inherit the event owner and send with their own declar
 	);
 	const browserA = mock((_value: HubEvent) => {});
 	const browserB = mock((_value: HubEvent) => {});
-	await hub.connectBrowser(request("A"), browserA);
-	await hub.connectBrowser(request("B"), browserB);
+	await hub.connectBrowser(upgradeRequest("A", "browser"), browserA);
+	await hub.connectBrowser(upgradeRequest("B", "browser"), browserB);
 	const machineA = mock((_value: DaemonMessage) => {});
 	const machineB = mock((_value: DaemonMessage) => {});
 	const unknown = mock((_value: DaemonMessage) => {});
-	const source = await hub.connectDaemon(request("machine-a"), machineA);
-	await hub.connectDaemon(request("machine-b"), machineB);
-	await hub.connectDaemon(request("unknown"), unknown);
+	const source = await hub.connectDaemon(
+		upgradeRequest("machine-a", "daemon"),
+		machineA,
+	);
+	await hub.connectDaemon(upgradeRequest("machine-b", "daemon"), machineB);
+	await hub.connectDaemon(upgradeRequest("unknown", "daemon"), unknown);
 
 	expect(await source?.receive({ type: "jobs.changed", payload })).toBe(true);
 	expect(listener).toHaveBeenCalledTimes(1);
@@ -122,7 +132,7 @@ test("03c local listeners inherit the event owner and send with their own declar
 	expect(machineB).toHaveBeenCalledTimes(0);
 	expect(unknown).toHaveBeenCalledTimes(0);
 
-	await hub.fetch(request("anonymous"));
+	await hub.fetch(eventRequest("anonymous"));
 	expect(listener).toHaveBeenCalledTimes(2);
 	expect(browserA).toHaveBeenCalledTimes(1);
 	expect(machineA).toHaveBeenCalledTimes(1);
@@ -130,11 +140,21 @@ test("03c local listeners inherit the event owner and send with their own declar
 	expect(machineB).toHaveBeenCalledTimes(0);
 	expect(unknown).toHaveBeenCalledTimes(0);
 
-	await hub.fetch(request("B"));
-	expect(owners).toEqual(["A", null, "B"]);
-	expect(writes).toEqual([1, 0, 1]);
+	const settled = await hub.emitInternal("jobs", event);
+	expect(settled).toEqual([{ status: "fulfilled", value: undefined }]);
+	expect(listener).toHaveBeenCalledTimes(3);
+	expect(browserA).toHaveBeenCalledTimes(1);
+	expect(machineA).toHaveBeenCalledTimes(1);
+	expect(browserB).toHaveBeenCalledTimes(0);
+	expect(machineB).toHaveBeenCalledTimes(0);
+	expect(unknown).toHaveBeenCalledTimes(0);
+
+	await hub.fetch(eventRequest("B"));
+	expect(owners).toEqual(["A", null, null, "B"]);
+	expect(writes).toEqual([1, 0, 0, 1]);
 	expect(sends).toEqual([
 		[true, false, false, false],
+		[false, false, false, false],
 		[false, false, false, false],
 		[false, true, false, false],
 	]);
@@ -158,7 +178,7 @@ test("03c emission requires the publisher's domain prefix before invoking a list
 				},
 				routes: [
 					{
-						method: "GET",
+						method: "POST",
 						path: "/emit",
 						async fetch(_request, context) {
 							await context.emit(event);
@@ -172,7 +192,7 @@ test("03c emission requires the publisher's domain prefix before invoking a list
 		{ publicRoutes: [], checkCsrf: () => true, checkRateLimit: () => true },
 	);
 	await expect(
-		hub.fetch(new Request("https://hub.test/api/job/emit")),
+		hub.fetch(new Request("https://hub.test/api/job/emit", { method: "POST" })),
 	).rejects.toThrow(/domain/i);
 	expect(listener).toHaveBeenCalledTimes(0);
 });
@@ -190,7 +210,7 @@ test("a failed local listener leaves the publisher's response and other listener
 				},
 				routes: [
 					{
-						method: "GET",
+						method: "POST",
 						path: "/event",
 						async fetch(_request, context) {
 							const results = await context.emit(event);
@@ -218,6 +238,23 @@ test("a failed local listener leaves the publisher's response and other listener
 		],
 		{ publicRoutes: [], checkCsrf: () => true, checkRateLimit: () => true },
 	);
-	expect(await (await hub.fetch(request("A"))).text()).toBe("published");
+	expect(await (await hub.fetch(eventRequest("A"))).text()).toBe("published");
 	expect(observe).toHaveBeenCalledTimes(1);
+});
+
+test("internal events require a registered publisher and its own event namespace", async () => {
+	const observe = mock(() => {});
+	const hub = composeHub(
+		[
+			{
+				name: "bots",
+				authenticators: { browser: () => null, daemon: () => null },
+				listeners: [{ type: event.type, handle: observe }],
+			},
+		],
+		{ publicRoutes: [], checkCsrf: () => true, checkRateLimit: () => true },
+	);
+	await expect(hub.emitInternal("jobs", event)).rejects.toThrow(/publisher/i);
+	await expect(hub.emitInternal("bots", event)).rejects.toThrow(/domain/i);
+	expect(observe).toHaveBeenCalledTimes(0);
 });

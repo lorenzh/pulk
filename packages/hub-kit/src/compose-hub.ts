@@ -73,16 +73,16 @@ function registerRoutes(
 ) {
 	const allowed = new Set(publicRoutes.map(registrationKey));
 	const routes = new Map<string, RegisteredRoute>();
-	const names = new Set<string>();
+	const moduleNames = new Set<string>();
 	for (const { name, routes: declarations } of modules) {
-		if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || names.has(name)) {
+		if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(name) || moduleNames.has(name)) {
 			throw new TypeError(`Invalid or duplicate module name: ${name}`);
 		}
-		names.add(name);
+		moduleNames.add(name);
 		for (const route of declarations ?? [])
 			registerRoute(routes, allowed, name, route);
 	}
-	return routes;
+	return { routes, moduleNames };
 }
 
 export function composeHub(
@@ -91,7 +91,10 @@ export function composeHub(
 ): Hub {
 	const browser = authenticator(modules, "browser");
 	const daemon = authenticator(modules, "daemon");
-	const routes = registerRoutes(modules, configuration.publicRoutes);
+	const { routes, moduleNames } = registerRoutes(
+		modules,
+		configuration.publicRoutes,
+	);
 	const { checkCsrf, checkRateLimit } = configuration;
 	if (typeof checkCsrf !== "function" || typeof checkRateLimit !== "function") {
 		throw new TypeError("Missing browser security policy");
@@ -121,6 +124,11 @@ export function composeHub(
 	}
 
 	return {
+		async emitInternal(publisher, event) {
+			if (!moduleNames.has(publisher))
+				throw new TypeError("Unknown event publisher");
+			return emit(publisher, null, event);
+		},
 		connectBrowser,
 		connectDaemon,
 		fetch: createHttpHandler(
