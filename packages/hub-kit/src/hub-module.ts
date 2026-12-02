@@ -50,6 +50,7 @@ export interface BrowserConnection {
 }
 
 export interface Authenticators {
+	/** Read any HTTP body from request.clone() to preserve it for the route. */
 	readonly browser?: (request: Request) => Result<BrowserIdentity | null>;
 	readonly daemon?: (request: Request) => Result<DaemonIdentity | null>;
 }
@@ -85,9 +86,9 @@ export interface HubConfiguration {
 	readonly lookupMachineOwner?: (machineId: string) => Result<string | null>;
 	/** Exact method and full mounted pathname for each allowed public route. */
 	readonly publicRoutes: readonly RouteAddress[];
-	/** Called with the original request before authentication on each matched route. */
+	/** Called with the original request before authentication on each matched route. Read the body from a clone. */
 	readonly checkRateLimit: (request: Request) => Result<boolean | null>;
-	/** Called on state-changing requests, including anonymous public requests. */
+	/** Called on state-changing requests, including anonymous public requests. Read the body from a clone. */
 	readonly checkCsrf: (
 		request: Request,
 		context: HubContext,

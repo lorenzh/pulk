@@ -10,7 +10,7 @@ function fixture(csrf: boolean | null, rate: boolean) {
 	const handler = mock(
 		async (request: Request) => new Response(await request.text()),
 	);
-	const checkCsrf = mock((_request: Request) => csrf);
+	const checkCsrf = mock(async (_request: Request) => csrf);
 	const checkRateLimit = mock((_request: Request) => rate);
 	const hub = composeHub(
 		[
@@ -94,4 +94,21 @@ test("a failed CSRF check stops dispatch", async () => {
 		),
 	).rejects.toThrow("CSRF policy unavailable");
 	expect(handler).toHaveBeenCalledTimes(0);
+});
+
+test("a CSRF policy can inspect the form and preserve it for the route", async () => {
+	const { hub, checkCsrf } = fixture(true, true);
+	checkCsrf.mockImplementation(async (request) => {
+		const form = await request.clone().formData();
+		return form.get("csrf") === "fixture";
+	});
+	const fields = new URLSearchParams({ csrf: "fixture", name: "example" });
+	const response = await hub.fetch(
+		new Request("https://hub.test/api/auth/sign-in", {
+			method: "POST",
+			body: fields,
+		}),
+	);
+	expect(response.status).toBe(200);
+	expect(await response.text()).toBe(fields.toString());
 });
