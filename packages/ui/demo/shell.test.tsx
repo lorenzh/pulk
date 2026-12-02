@@ -14,7 +14,13 @@ import type { Connect, FrameMessage, ShellMessage } from "./bridge.ts";
 import { stories } from "./cases.ts";
 import { Catalog } from "./shell.tsx";
 import { Meter } from "./story.fixture.tsx";
-import { type Control, docsUrl, type Story, story } from "./story.ts";
+import {
+	type Control,
+	controlsFor,
+	docsUrl,
+	type Story,
+	story,
+} from "./story.ts";
 import { phoneWidth, tabletWidth } from "./viewport.ts";
 
 // The browser's address of the shell: a history of hashes, Back and Forward, and a link opened
@@ -258,7 +264,7 @@ describe("a component page", () => {
 					.getByRole("link", { name: "Design system" })
 					.getAttribute("href"),
 			).toBe(docsUrl(entry.anchor));
-			for (const key of fallback.controls) {
+			for (const key of controlsFor(fallback, "desktop")) {
 				const control = entry.controls[key];
 				if (!control) throw new Error(`No control ${key}`);
 				expect(

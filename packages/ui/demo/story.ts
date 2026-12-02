@@ -79,6 +79,10 @@ export type Preset<P, A> = {
 	parts?: Record<string, string>;
 	/** The controls that apply; without it, all. A composed preset fixes the rest. */
 	controls?: readonly (keyof A & string)[];
+	/** Device restrictions for applicable controls. */
+	controlDevices?: Readonly<
+		Partial<Record<keyof A & string, readonly Device[]>>
+	>;
 	/** The props of a composed preset, with its fixed content. */
 	props?: PropsBuilder<P, A>;
 	/** The layout of a composed preset around the component, or another view of its group. */
@@ -141,6 +145,7 @@ export type StoryPreset = {
 	parts: Record<string, string> | undefined;
 	/** The applicable controls in declaration order. */
 	controls: readonly string[];
+	controlDevices?: Readonly<Partial<Record<string, readonly Device[]>>>;
 };
 
 export type StoryConstraint = {
@@ -219,6 +224,18 @@ export function presetOf(story: Story, name: string | undefined): StoryPreset {
 	return story.presets.find((preset) => preset.name === name) ?? story.fallback;
 }
 
+/** The declared controls that apply to this preset on the current device. */
+export function controlsFor(
+	preset: StoryPreset,
+	device: Device,
+): readonly string[] {
+	const { controls, controlDevices } = preset;
+	if (!controlDevices) return controls;
+	return controls.filter(
+		(key) => controlDevices[key]?.includes(device) ?? true,
+	);
+}
+
 // Puts the fields of every failed constraint back to the preset, pass by pass, until the args
 // are valid. A registered preset is valid, so each pass removes at least one override.
 function restore(story: Story, base: Args, args: Args): Args {
@@ -247,10 +264,11 @@ export function resolve(
 	story: Story,
 	preset: string | undefined,
 	overrides: Readonly<Record<string, string | undefined>>,
+	device: Device = "desktop",
 ): Selection {
 	const base = presetOf(story, preset);
 	const args: Record<string, ArgValue> = { ...base.args };
-	for (const key of base.controls) {
+	for (const key of controlsFor(base, device)) {
 		const control = story.controls[key];
 		const raw = overrides[key];
 		const value =
@@ -354,7 +372,10 @@ function typedArgs<A extends Args>(
 function checkedPreset(
 	slug: string,
 	name: string,
-	preset: Pick<Preset<unknown, Args>, "args" | "parts" | "controls">,
+	preset: Pick<
+		Preset<unknown, Args>,
+		"args" | "parts" | "controls" | "controlDevices"
+	>,
 	controls: Readonly<Record<string, Control>>,
 	constraints: readonly StoryConstraint[],
 ): StoryPreset {
@@ -371,6 +392,7 @@ function checkedPreset(
 		args: preset.args,
 		parts: preset.parts,
 		controls: keys.filter((key) => applicable.includes(key)),
+		...(preset.controlDevices && { controlDevices: preset.controlDevices }),
 	};
 }
 
@@ -419,15 +441,15 @@ export function story<P>(component: (props: P) => ReactNode) {
 
 /** Defines a story whose scalar controls belong to the example composition. */
 export function compositionStory<P>(component: (props: P) => ReactNode) {
-	return function define<A extends CompositionArgs>(
-		definition: CompositionDefinition<P, A>,
+	return function define<A extends CompositionArgs, ExampleProps = P>(
+		definition: CompositionDefinition<ExampleProps, A>,
 	): Story {
 		return defineStory(component, definition);
 	};
 }
 
 function defineStory<P, A extends Args>(
-	component: (props: P) => ReactNode,
+	component: (props: never) => ReactNode,
 	definition: Definition<P, A>,
 ): Story {
 	const { slug } = definition;

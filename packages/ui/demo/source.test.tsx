@@ -18,11 +18,13 @@ import { logoStory } from "./cases/logo.tsx";
 import { optionCardStory } from "./cases/option-card.tsx";
 import { stories } from "./cases.ts";
 import { edit, startEdit } from "./edit.ts";
+import { devices } from "./matrix.ts";
 import { toJsx, toModule } from "./source.ts";
 import { Meter, meterStory } from "./story.fixture.tsx";
 import {
 	type ArgValue,
 	type Control,
+	controlsFor,
 	resolve,
 	type Story,
 	story,
@@ -161,6 +163,7 @@ describe("the JSX of a selection", () => {
 		const ownTarget: Record<string, string> = {
 			"app-shell": "container={drawer}",
 			"auth-card": "container={menuHost}",
+			settings: "container={menuHost}",
 		};
 		for (const entry of [...stories, meterStory]) {
 			for (const preset of entry.presets) {
@@ -177,30 +180,33 @@ describe("the JSX of a selection", () => {
 		}
 	});
 
-	test("every applicable control changes the code of every preset", () => {
-		for (const entry of stories) {
-			for (const preset of entry.presets) {
-				const start = startEdit(resolve(entry, preset.name, {}));
-				const before = entry.code(start.preset, start.args);
-				for (const key of preset.controls) {
-					const control = entry.controls[key];
-					if (!control) throw new Error(`${entry.slug}: no control ${key}`);
-					const edited = alternatives(control, start.args[key])
-						.map((raw) => edit(entry, start, key, raw))
-						.find(
-							(next) =>
-								next.drafts[key] === undefined &&
-								next.args[key] !== start.args[key],
-						);
-					const where = `${entry.slug}/${preset.name}/${key}`;
-					const changed =
-						edited !== undefined &&
-						entry.code(edited.preset, edited.args) !== before;
-					expect({ where, changed }).toEqual({ where, changed: true });
+	test.each(devices)(
+		"every applicable control changes the code of every preset on %s",
+		(device) => {
+			for (const entry of stories) {
+				for (const preset of entry.presets) {
+					const start = startEdit(resolve(entry, preset.name, {}, device));
+					const before = entry.code(start.preset, start.args, device);
+					for (const key of controlsFor(preset, device)) {
+						const control = entry.controls[key];
+						if (!control) throw new Error(`${entry.slug}: no control ${key}`);
+						const edited = alternatives(control, start.args[key])
+							.map((raw) => edit(entry, start, key, raw, device))
+							.find(
+								(next) =>
+									next.drafts[key] === undefined &&
+									next.args[key] !== start.args[key],
+							);
+						const where = `${entry.slug}/${preset.name}/${device}/${key}`;
+						const changed =
+							edited !== undefined &&
+							entry.code(edited.preset, edited.args, device) !== before;
+						expect({ where, changed }).toEqual({ where, changed: true });
+					}
 				}
 			}
-		}
-	});
+		},
+	);
 });
 
 describe("the stateful OptionCard example", () => {

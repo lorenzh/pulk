@@ -260,6 +260,13 @@ export {
 	type SelectWidth,
 } from "./components/select.tsx";
 export {
+	Settings,
+	type SettingsContent,
+	type SettingsProps,
+	type SettingsSection,
+	type SettingsView,
+} from "./components/settings.tsx";
+export {
 	SidebarItem,
 	type SidebarItemCount,
 	type SidebarItemMedia,

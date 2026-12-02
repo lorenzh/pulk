@@ -314,3 +314,49 @@ test("all 60 Page and ItemList cases have the required parts on each side", () =
 		).toHaveLength(0);
 	}
 });
+
+test("all 24 Settings cases have the required parts on each side", () => {
+	const required = ["layout", "head", "title", "scroll"];
+	const detail = ["body", "section", "fields"];
+	const profile = ["footer", "save", "name"];
+	const expected = ["profile", "appearance", "security", "overview"].flatMap(
+		(preset) =>
+			matrix("settings", preset).map((id) => {
+				const mobile = id.endsWith("/mobile");
+				const parts = mobile
+					? ["back"]
+					: ["nav", "section-link", "current-link"];
+				if (mobile && preset === "overview")
+					return {
+						id,
+						parts: [...required, "overview", "overview-row", "summary"],
+					};
+				const mode =
+					preset === "appearance"
+						? ["notice", "notice-mark"]
+						: preset === "security"
+							? ["point-action", "compact-row"]
+							: profile;
+				return { id, parts: [...required, ...parts, ...detail, ...mode] };
+			}),
+	);
+	expect(expected).toHaveLength(24);
+	expect(
+		entries
+			.filter(({ key }) => key.startsWith("settings/"))
+			.map(({ id }) => id),
+	).toEqual(expected.map(({ id }) => id));
+	const reference = referenceInventory();
+	expect(reference.querySelectorAll('[data-case^="settings/"]')).toHaveLength(
+		24,
+	);
+	const live = render(
+		expected.map(({ id }) => (
+			<AllCases key={id} route={{ kind: "case", id }} />
+		)),
+	);
+	for (const { id, parts } of expected) {
+		checkParts(reference, id, parts);
+		checkParts(live.container, id, parts);
+	}
+});

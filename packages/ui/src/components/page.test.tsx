@@ -104,3 +104,8 @@ test("a caller can supply a free-form empty or error body without sections or fo
 	).toBeTruthy();
 	expect(view.queryByRole("contentinfo")).toBeNull();
 });
+
+export function settingsLayoutOnPublicPage() {
+	// @ts-expect-error The public Page has no Settings layout hook.
+	return <Page layout={{ wrapColumn: () => null }} />;
+}

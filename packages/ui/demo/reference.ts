@@ -29,6 +29,7 @@ import { optionCardReference } from "./reference/option-card.ts";
 import { pageReference } from "./reference/page.ts";
 import { segmentedControlReference } from "./reference/segmented-control.ts";
 import { selectReference } from "./reference/select.ts";
+import { settingsReference } from "./reference/settings.ts";
 import { sidebarItemReference } from "./reference/sidebar-item.ts";
 import { stateMarkReference } from "./reference/state-mark.ts";
 import { switchReference } from "./reference/switch.ts";
@@ -79,6 +80,7 @@ export const reference: Record<string, Record<string, ReferenceMarkup>> = {
 	"auth-card": authCardReference,
 	page: pageReference,
 	"item-list": itemListReference,
+	settings: settingsReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

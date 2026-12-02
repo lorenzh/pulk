@@ -19,6 +19,12 @@ export type PageFooter = {
 	actions: ReactNode;
 };
 
+type PageLayout = {
+	wrapColumn: (column: ReactNode) => ReactNode;
+	columnClassName?: string;
+	footerColumnClassName?: string;
+};
+
 export type PageProps = Omit<ComponentProps<"div">, "children"> & {
 	/** Defaults to the device inherited from AppShell. */
 	device?: Device;
@@ -107,23 +113,57 @@ function Skeletons({ label }: { label: string }) {
 }
 
 /** A scrolling column and persistent footer for a bounded AppShell or other flex layout. */
-export function Page({
-	device,
-	width = "default",
-	spacing = "default",
-	sections,
+export function Page({ children, ...props }: PageProps) {
+	return <PageFrame page={props}>{children}</PageFrame>;
+}
+
+/** Shared by Page and Settings to keep the column, sections and fixed footer in sync. */
+export function PageFrame({
+	page: {
+		device,
+		width = "default",
+		spacing = "default",
+		sections,
+		loading,
+		footer,
+		className,
+		...props
+	},
 	children,
-	loading,
-	footer,
-	className,
-	...props
-}: PageProps) {
+	layout,
+}: {
+	page: Omit<PageProps, "children">;
+	children?: ReactNode;
+	layout?: PageLayout;
+}) {
 	const cap =
 		spacing === "needs"
 			? "max-w-[760px]"
 			: width === "wide"
 				? "max-w-[944px]"
 				: "max-w-[704px]";
+	const column = (
+		<div
+			data-slot="page-column"
+			className={cn(
+				gutters,
+				cap,
+				"border-none pb-10 mobile:pb-8",
+				columnPadding[spacing],
+				touchLinks,
+				layout?.columnClassName,
+			)}
+		>
+			{children}
+			{loading ? (
+				<Skeletons label={loading.label} />
+			) : (
+				sections?.map(({ key, ...section }) => (
+					<Section key={key} {...section} />
+				))
+			)}
+		</div>
+	);
 	return (
 		<div
 			{...props}
@@ -134,25 +174,7 @@ export function Page({
 				data-slot="page-scroll"
 				className="min-h-0 flex-auto overflow-auto border-none"
 			>
-				<div
-					data-slot="page-column"
-					className={cn(
-						gutters,
-						cap,
-						"border-none pb-10 mobile:pb-8",
-						columnPadding[spacing],
-						touchLinks,
-					)}
-				>
-					{children}
-					{loading ? (
-						<Skeletons label={loading.label} />
-					) : (
-						sections?.map(({ key, ...section }) => (
-							<Section key={key} {...section} />
-						))
-					)}
-				</div>
+				{layout ? layout.wrapColumn(column) : column}
 			</div>
 			{footer && (
 				<footer
@@ -164,6 +186,7 @@ export function Page({
 							gutters,
 							cap,
 							"flex items-center justify-end gap-2 border-none py-3 mobile:[&>button]:h-auto mobile:[&>button]:min-h-11 mobile:[&>button]:min-w-0 mobile:grid mobile:auto-cols-fr mobile:grid-flow-col mobile:items-stretch mobile:[&>button]:whitespace-normal mobile:[&>button]:[overflow-wrap:anywhere]",
+							layout?.footerColumnClassName,
 						)}
 					>
 						{footer.note != null && (

@@ -38,6 +38,7 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `Logo` ([Signs → Logo](../../docs/design-system.md#logo))                                                                                                     | `hx-logo`                                                                                                                                                                                                                                                                                                            |                     |
 | `AuthCard`, `AuthCardAlert`, `AuthCardDivider` ([AuthCard](../../docs/design-system.md#authcard))                                                             | `hx-auth`, `hx-auth-tools`, `hx-auth-brand`, `hx-auth-card`, `hx-auth-error`, `hx-or`                                                                                                                                                                                                                                |                     |
 | `Page` ([Page](../../docs/design-system.md#page))                                                                                                             | `hx-page-scroll`, `hx-page-col` with `--wide`, `--list`, `--needs` and `--index`, `hx-page-section`, `hx-fields`, `hx-fields--tight`, `hx-page-foot`, `hx-skel-section`                                                                                                                                              |                     |
+| `Settings` ([Settings](../../docs/design-system.md#settings))                                                                                                 | `hx-settings`, `hx-settings-nav`, `hx-settings-body`, `hx-settings-now`, `hx-page-col--index`, `hx-page-foot--settings`                                                                                                                                                                                              |                     |
 | `ItemList` ([ItemList](../../docs/design-system.md#itemlist))                                                                                                 | `hx-list`, `hx-list-item`, `hx-items`, `hx-item`, `hx-item--wrap`, `hx-item--compact`, `hx-item--link`                                                                                                                                                                                                               |                     |
 | `BotAvatar`                                                                                                                                                   | `hx-avatar` and its variants (figure, photo, human); not `hx-avatar-stack`, `hx-team-tile`                                                                                                                                                                                                                           |                     |
 | `Card`                                                                                                                                                        | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`; not `hx-section`, `hx-section-title`, `hx-kv`                                                                                                                                                                                                         |                     |
@@ -149,6 +150,28 @@ Open [default](http://localhost:3000/#/page?preset=default),
 [index](http://localhost:3000/#/page?preset=index&device=phone) or
 [loading](http://localhost:3000/#/page?preset=loading) in the catalog.
 Copy a preset for a runnable shell and page.
+
+### Settings
+
+Pass the current `device`, the section navigation label, and the AppShell props in `shell`.
+Give each section a unique, stable key, title, trusted destination, and optional phone summary.
+Set `view` to an overview or a detail keyed to a section. Use section links with your router.
+Handle `onBack` by updating the view when the user can leave the phone detail.
+Keep edits in the caller so they survive a return to the overview.
+
+Bind the Page sections in `content` to the same section keys. Use `mode="footer"` for Save,
+`mode="notice"` for a message about immediate changes, or `mode="point-action"` for in-section actions.
+Put Settings inside your form when you need a native submit button in the footer.
+
+Open [Profile](http://localhost:3000/#/settings?preset=profile),
+[Appearance](http://localhost:3000/#/settings?preset=appearance),
+[Security](http://localhost:3000/#/settings?preset=security), or
+[phone overview](http://localhost:3000/#/settings?preset=overview&device=phone) in the catalog.
+Copy a preset for a runnable example with local Back and Save behavior.
+
+```sh
+bun packages/ui/drift/settings.ts http://localhost:3000/
+```
 
 ### ItemList
 

@@ -28,6 +28,7 @@ import { optionCardStory } from "./cases/option-card.tsx";
 import { pageStory } from "./cases/page.tsx";
 import { segmentedControlStory } from "./cases/segmented-control.tsx";
 import { selectStory } from "./cases/select.tsx";
+import { settingsStory } from "./cases/settings.tsx";
 import { sidebarItemStory } from "./cases/sidebar-item.tsx";
 import { stateMarkStory } from "./cases/state-mark.tsx";
 import { switchStory } from "./cases/switch.tsx";
@@ -90,6 +91,7 @@ export const stories: readonly Story[] = registerStories([
 	authCardStory,
 	pageStory,
 	itemListStory,
+	settingsStory,
 ]);
 
 /** The catalog of the drift check: component name to its cases, each case by preset name. */
