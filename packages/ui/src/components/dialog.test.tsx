@@ -97,17 +97,33 @@ describe("Dialog", () => {
 		expect(container.querySelector("[role=dialog]")).not.toBeNull();
 		container.remove();
 	});
+
+	test("without a description it shows no description line and is not described", async () => {
+		const user = userEvent.setup();
+		render(
+			<Dialog
+				trigger={<Button>Keyboard shortcuts</Button>}
+				title="Keyboard shortcuts"
+				closeLabel="Close"
+			>
+				Search
+			</Dialog>,
+		);
+		await user.click(
+			screen.getByRole("button", { name: "Keyboard shortcuts" }),
+		);
+		const dialog = screen.getByRole("dialog", { name: "Keyboard shortcuts" });
+		expect(dialog.hasAttribute("aria-describedby")).toBe(false);
+		expect(dialog.querySelector("p")).toBeNull();
+	});
 });
 
-// AC4: a dialog without its title, description or close label does not typecheck.
+// AC4: a dialog without its title or close label does not typecheck (the description is
+// optional since change 060, task 09).
 export function missingTexts() {
 	return [
 		// @ts-expect-error a dialog needs a title
 		<Dialog key="title" description="Why" closeLabel="Close">
-			Body
-		</Dialog>,
-		// @ts-expect-error a dialog needs a description
-		<Dialog key="description" title="What" closeLabel="Close">
 			Body
 		</Dialog>,
 		// @ts-expect-error a dialog needs a close label

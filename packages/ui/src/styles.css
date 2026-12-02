@@ -16,6 +16,23 @@
 @custom-variant mobile (
 	&:where([data-device="mobile"], [data-device="mobile"] *)
 );
+/* The navigation as a rail: an ancestor with data-nav="rail", which AppShell sets
+   (docs/design-system.md, AppShell and SidebarItem). `not-rail:` is the open navigation. */
+@custom-variant rail (&:where([data-nav="rail"] *));
+
+@utility touch-link-target {
+	position: relative;
+
+	&::before {
+		content: "";
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: max(100%, 44px);
+		height: max(100%, 44px);
+		transform: translate(-50%, -50%);
+	}
+}
 
 /* Tokens: every token of docs/design/tokens.json with its value per theme, copied from
    docs/design/tokens.css, which is generated from tokens.json; tokens.json wins

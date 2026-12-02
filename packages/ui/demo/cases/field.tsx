@@ -1,5 +1,10 @@
+import type { ComponentProps, ReactElement } from "react";
 import { Field, Input, Textarea } from "../../src/index.ts";
-import type { Case } from "../cases.ts";
+import { type StoryContext, story } from "../story.ts";
+
+type FieldProps = ComponentProps<typeof Field>;
+
+type FieldArgs = { label: string; hint: string; error: string };
 
 // The label is the first span of the field, the hint or the error the last one.
 const withHint = {
@@ -12,98 +17,110 @@ const withError = {
 };
 const labelOnly = { "label > span:first-child": "label" };
 
+// A field around the fixed control of its preset; a blank hint or error is left out.
+const field =
+	(control: (context: StoryContext) => ReactElement) =>
+	(args: FieldArgs, context: StoryContext): FieldProps => ({
+		...context.mark("field"),
+		label: args.label,
+		...(args.hint !== "" && { hint: args.hint }),
+		...(args.error !== "" && { error: args.error }),
+		children: control(context),
+	});
+
+const input = field(({ mark }) => (
+	<Input {...mark("input")} defaultValue="Triage" />
+));
+
+const none = { hint: "", error: "" };
+
 /**
- * Field, Input and Textarea cases: the examples of docs/design-system.md, sections Input and
- * Textarea, with fixed sample text.
+ * The Field story with Input and Textarea: the examples of docs/design-system.md, sections
+ * Input and Textarea, as its presets. It has no `default` preset; the first one stands in.
  */
-export const fieldCases: Record<string, Case> = {
-	input: {
-		parts: withHint,
-		render: () => (
-			<Field
-				data-part="field"
-				label="Name"
-				hint="How the bot appears in chats."
-			>
-				<Input data-part="input" defaultValue="Triage" />
-			</Field>
-		),
+export const fieldStory = story(Field)<FieldArgs>({
+	slug: "field",
+	title: "Field",
+	hx: ["hx-field", "hx-input", "hx-textarea"],
+	anchor: "input",
+	components: { Field, Input, Textarea },
+	controls: {
+		label: { type: "text", required: true },
+		hint: { type: "text" },
+		error: { type: "text" },
 	},
-	"input-mono": {
-		parts: labelOnly,
-		render: () => (
-			<Field data-part="field" label="Workspace">
-				<Input data-part="input" mono placeholder="~/bots/triage" />
-			</Field>
-		),
-	},
-	"input-invalid": {
-		parts: withError,
-		render: () => (
-			<Field
-				data-part="field"
-				label="Password"
-				error="5 more characters. The password needs at least 12."
-			>
-				<Input data-part="input" type="password" />
-			</Field>
-		),
-	},
-	"input-disabled": {
-		parts: labelOnly,
-		render: () => (
-			<Field data-part="field" label="Name">
-				<Input data-part="input" defaultValue="Triage" disabled />
-			</Field>
-		),
-	},
-	textarea: {
-		parts: withHint,
-		render: () => (
-			<Field
-				data-part="field"
-				label="Role"
-				hint='Written into AGENTS.md as the section "Role".'
-			>
+	props: input,
+	render: (props) => <Field {...props} />,
+	presets: {
+		input: {
+			parts: withHint,
+			args: { ...none, label: "Name", hint: "How the bot appears in chats." },
+		},
+		"input-mono": {
+			parts: labelOnly,
+			args: { ...none, label: "Workspace" },
+			props: field(({ mark }) => (
+				<Input {...mark("input")} mono placeholder="~/bots/triage" />
+			)),
+		},
+		"input-invalid": {
+			parts: withError,
+			args: {
+				...none,
+				label: "Password",
+				error: "5 more characters. The password needs at least 12.",
+			},
+			props: field(({ mark }) => <Input {...mark("input")} type="password" />),
+		},
+		"input-disabled": {
+			parts: labelOnly,
+			args: { ...none, label: "Name" },
+			props: field(({ mark }) => (
+				<Input {...mark("input")} defaultValue="Triage" disabled />
+			)),
+		},
+		textarea: {
+			parts: withHint,
+			args: {
+				...none,
+				label: "Role",
+				hint: 'Written into AGENTS.md as the section "Role".',
+			},
+			props: field(({ mark }) => (
 				<Textarea
-					data-part="textarea"
+					{...mark("textarea")}
 					rows={3}
 					defaultValue="You look after the repository pulk. Keep changes small and ask for approval before every push."
 				/>
-			</Field>
-		),
-	},
-	"textarea-mono": {
-		parts: labelOnly,
-		render: () => (
-			<Field data-part="field" label="AGENTS.md">
-				<Textarea data-part="textarea" mono rows={3} defaultValue="# Role" />
-			</Field>
-		),
-	},
-	"textarea-invalid": {
-		parts: withError,
-		render: () => (
-			<Field
-				data-part="field"
-				label="Role"
-				error="Write at least one sentence. The bot needs a role."
-			>
-				<Textarea data-part="textarea" rows={3} />
-			</Field>
-		),
-	},
-	"textarea-disabled": {
-		parts: labelOnly,
-		render: () => (
-			<Field data-part="field" label="Role">
+			)),
+		},
+		"textarea-mono": {
+			parts: labelOnly,
+			args: { ...none, label: "AGENTS.md" },
+			props: field(({ mark }) => (
+				<Textarea {...mark("textarea")} mono rows={3} defaultValue="# Role" />
+			)),
+		},
+		"textarea-invalid": {
+			parts: withError,
+			args: {
+				...none,
+				label: "Role",
+				error: "Write at least one sentence. The bot needs a role.",
+			},
+			props: field(({ mark }) => <Textarea {...mark("textarea")} rows={3} />),
+		},
+		"textarea-disabled": {
+			parts: labelOnly,
+			args: { ...none, label: "Role" },
+			props: field(({ mark }) => (
 				<Textarea
-					data-part="textarea"
+					{...mark("textarea")}
 					rows={3}
 					defaultValue="You look after the repository pulk."
 					disabled
 				/>
-			</Field>
-		),
+			)),
+		},
 	},
-};
+});

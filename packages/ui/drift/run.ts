@@ -283,7 +283,15 @@ async function readFocus(page: Page): Promise<Sample[]> {
 // focuses in the open Radix menu. The static reference menu has no key handling; there the row
 // is focused by script after the keyboard sweep, which Chromium shows as `:focus-visible` as
 // well. A row that does not show `:focus-visible` is an error, so the read cannot pass empty.
-const menuRow = '[role=menu] [role^="menuitem"]';
+//
+// A case with an open submenu (`account-language`) has two menus; the row is read in the root
+// menu. Radix renders the submenu (`data-slot="submenu"`) into the case wrapper before the menu,
+// the reference shows it after the menu (`data-part="submenu"`); both are left out here. The
+// listbox cases (`hx-menu--list`, `hx-menu--mention`) are inline, no overlays, and are not read
+// here; the field and the foot are no rows, and every menu case keeps a row before them.
+const rootMenu =
+	"[role=menu]:not([data-slot=submenu]):not([data-part=submenu])";
+const menuRow = `${rootMenu} [role^="menuitem"]`;
 
 const isMenuCase = (id: string) => id.startsWith("menu/");
 
@@ -316,7 +324,7 @@ async function focusCatalogMenuRow(
 ): Promise<Sample[]> {
 	// An open menu already holds the focus on the catalog page. Focusing it again is a guard that
 	// makes ArrowDown start from the menu even if that changes; ArrowDown then moves to the first row.
-	await page.focus(`[data-case="${id}"] [role=menu]`);
+	await page.focus(`[data-case="${id}"] ${rootMenu}`);
 	await page.keyboard.press("ArrowDown");
 	return readFocused(page, id, errors);
 }
@@ -462,7 +470,7 @@ async function main(): Promise<number> {
 			browser,
 			new URL("/reference", server.url).href,
 		);
-		const catalog = await open(browser, new URL("/", server.url).href);
+		const catalog = await open(browser, new URL("/#/all", server.url).href);
 		const expected = await readParts(reference.page);
 		const actual = await readParts(catalog.page);
 		// Overlay cases are left out of the full catalog page; each is read from its own page.
@@ -470,7 +478,8 @@ async function main(): Promise<number> {
 		const overlayErrors: string[] = [];
 		const actualMenuFocus: Sample[] = [];
 		for (const id of overlayIds) {
-			const url = new URL(`/?case=${encodeURIComponent(id)}`, server.url).href;
+			const url = new URL(`/?case=${encodeURIComponent(id)}#/all`, server.url)
+				.href;
 			const overlay = await open(browser, url);
 			await overlay.page.evaluate(blurFocusRing);
 			actual.push(...(await readParts(overlay.page)));
