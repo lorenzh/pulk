@@ -119,24 +119,30 @@ Run `bun run fix` on the new Markdown file before committing.
    `packages/design-export/src/class-map.ts` and the digest in its test `class-map.test.ts`, then
    run `bun test packages/design-export`.
 6. Sync the three design files linked by the Screens artboards.
-   - List the Screens artifact (`action: "list"`, `scope: "files"`, Screens `url`), then read
-     it (`action: "read"`, same `url`). Confirm that it uses an artifact type. On this type,
-     `file_path` serves a project data file. On a plain page it would replace the page, so stop
-     if the type is different or unknown.
+   - Inspect the Screens artifact with the surface available in your session.
+     With the Artifact tool, use `list` (scope `files`) and `read` with the Screens URL.
+     With the Claude Artifacts connector in interactive Claude Code, use `get_artifact`,
+     confirm `made_from_type`, then use `list_files` and `read_file` to read the type’s
+     `SKILL.md` and the three files below. Confirm the type before continuing. On a
+     typed artifact, `file_path` serves project data. On a plain page it replaces the page.
    - Save the version, file listing and project contents in scratch. Check that the listing
      contains all three exact destinations in the table. If a path is missing or spelled
      differently, stop before publishing and report the paths you found.
 
-     | Repository source        | Destination in the artifact                |
-     | ------------------------ | ------------------------------------------ |
-     | `docs/design/tokens.json` | `project/ds/pulk/tokens.json`              |
-     | `docs/design/tokens.css`  | `project/ds/pulk/tokens.css`               |
-     | `docs/design/bundle.css`  | `project/ds/pulk/components/bundle.css`    |
+     | Repository source         | Destination in the artifact             |
+     | ------------------------- | --------------------------------------- |
+     | `docs/design/tokens.json` | `project/ds/pulk/tokens.json`           |
+     | `docs/design/tokens.css`  | `project/ds/pulk/tokens.css`            |
+     | `docs/design/bundle.css`  | `project/ds/pulk/components/bundle.css` |
 
-   - Stage those three sources under their destination paths in a separate scratch folder.
+   - With the built-in Artifact tool, stage those three sources under their destination paths in a separate scratch folder.
      Publish to the same Screens `url` with that folder as `root`. Set `file_path` to the
      staged `project/ds/pulk/tokens.json`. In `files`, map each of the three exact destination
      paths to its staged file.
+   - With the connector, use `publish_files` in patch mode with the version you read as
+     `base_version`. For each changed file set `as` to the exact destination above and
+     supply its local source. Leave the removal list empty. If the version has changed,
+     list the files again and reread each affected file before reconciling changes.
    - List the published version and read its project files into a fresh folder. Compare the
      two listings for added or removed paths. Compare every project file with its earlier
      copy. The path sets must match, every difference must fall within the three destinations,

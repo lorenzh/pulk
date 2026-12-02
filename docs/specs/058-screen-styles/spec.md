@@ -19,6 +19,8 @@ For the two local rules, the proposed reference is the repository bundle. Check 
 
 The export instructions must identify the Screens artifact type, describe the verified rooted publish form, stop on missing or ambiguous target paths, and compare the file inventory and contents before and after publishing. Only the two token files and component bundle may change during that sync.
 
-## Remaining evidence
+## Execution decisions
 
-The classification, current artifact measurements, owner decisions on shared classes, and independent specification review are pending. Screen copy, states, transitions and React component implementation are outside scope.
+The maintainer approved both shared class families on 2026-12-02 after seeing the new inventory. Use `hx-meta` for muted metadata and `hx-identifier` for technical identifiers. Use narrowly scoped modifiers for mono metadata, block presentation, name typography and truncation. Preserve the surrounding font size for plain technical identifiers. Screen copy, states, transitions and React component implementation are outside scope.
+
+The two verified source projects are Screens `1796091092-8b90` (356 project files, 352 artboards) and Design System `1795973506-2e88` (81 project files). Their shared bundle and the repository reference have identical bytes. The current unclassed inventory contains 2,459 occurrences in 91 patterns. The classification is recorded in [the pattern inventory](classification.md).

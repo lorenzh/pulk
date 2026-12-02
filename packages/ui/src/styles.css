@@ -299,3 +299,29 @@
 		outline-offset: 2px;
 	}
 }
+
+/* Shared typography for screen metadata and technical identifiers. */
+.hx-meta {
+	font: 400 12px / 16px var(--font-sans);
+	color: var(--muted-foreground);
+}
+.hx-meta--block {
+	display: block;
+}
+.hx-meta.hx-meta--mono {
+	font-family: var(--font-mono);
+}
+.hx-identifier {
+	font-family: var(--font-mono);
+}
+.hx-identifier.hx-identifier--name {
+	font: 500 13px / 20px var(--font-mono);
+}
+.hx-identifier--block {
+	display: block;
+}
+.hx-identifier--truncate {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
