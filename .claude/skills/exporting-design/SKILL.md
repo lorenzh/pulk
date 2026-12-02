@@ -118,19 +118,28 @@ Run `bun run fix` on the new Markdown file before committing.
 5. If the artifact renamed or added a promoted class, update the class map in
    `packages/design-export/src/class-map.ts` and the digest in its test `class-map.test.ts`, then
    run `bun test packages/design-export`.
-6. Copy the design system's files into the Screens artifact. Its artboards link the design
-   system's own files under `ds/pulk/`, so every sync replaces them there too:
-   - List the Screens artifact's files first (`action: "list"`, `scope: "files"`, `url` of the
-     Screens artifact) and check that `project/ds/pulk/tokens.json`, `project/ds/pulk/tokens.css`
-     and `project/ds/pulk/components/bundle.css` exist. Use the paths as the listing spells them.
-     Then read it (`action: "read"`, same `url`): the tool refuses a publish to an artifact the
-     session has not read.
-   - Publish to that `url` only these three files, with a `files` map from each published path to
-     its repository file: `project/ds/pulk/tokens.json` → `docs/design/tokens.json`,
-     `project/ds/pulk/components/bundle.css` → `docs/design/bundle.css` (the byte copies of
-     step 2) and `project/ds/pulk/tokens.css` → `docs/design/tokens.css` (generated with
-     `tokens-css` in step 3). The tool needs a `file_path` on every publish: pass
-     `docs/design/tokens.json`, which is also in the `files` map, so no fourth file is served.
-     Never publish an artboard or any other file.
-   - Note the new Screens version that the tool reports.
+6. Sync the three design files linked by the Screens artboards.
+   - List the Screens artifact (`action: "list"`, `scope: "files"`, Screens `url`), then read
+     it (`action: "read"`, same `url`). Confirm that it uses an artifact type. On this type,
+     `file_path` serves a project data file. On a plain page it would replace the page, so stop
+     if the type is different or unknown.
+   - Save the version, file listing and project contents in scratch. Check that the listing
+     contains all three exact destinations in the table. If a path is missing or spelled
+     differently, stop before publishing and report the paths you found.
+
+     | Repository source        | Destination in the artifact                |
+     | ------------------------ | ------------------------------------------ |
+     | `docs/design/tokens.json` | `project/ds/pulk/tokens.json`              |
+     | `docs/design/tokens.css`  | `project/ds/pulk/tokens.css`               |
+     | `docs/design/bundle.css`  | `project/ds/pulk/components/bundle.css`    |
+
+   - Stage those three sources under their destination paths in a separate scratch folder.
+     Publish to the same Screens `url` with that folder as `root`. Set `file_path` to the
+     staged `project/ds/pulk/tokens.json`. In `files`, map each of the three exact destination
+     paths to its staged file.
+   - List the published version and read its project files into a fresh folder. Compare the
+     two listings for added or removed paths. Compare every project file with its earlier
+     copy. The path sets must match, every difference must fall within the three destinations,
+     and each destination must match its repository source byte for byte. Record the verified
+     version, or report the version and the unexpected differences if a check fails.
 7. Name the Design System version and the new Screens version in the commit message.
