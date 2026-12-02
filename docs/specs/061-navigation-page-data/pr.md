@@ -21,6 +21,8 @@ All six packets passed independent verification. Branch review found a breadcrum
 
 The [feedback delta](https://github.com/lorenzh/pulk/compare/e23068e...3a1fb54) addresses all six review findings, including the phone controls, consent sizing and reduced motion. An independent re-review cleared the corrections. [Feedback verification](https://github.com/lorenzh/pulk/blob/061-navigation-page-data/docs/specs/061-navigation-page-data/review.md#pr-feedback-on-e23068e)
 
+The [second review](https://github.com/lorenzh/pulk/pull/73#pullrequestreview-6149970933) confirmed the first six fixes and reported that visiting Phone discarded desktop edits. The [round-trip fix](https://github.com/lorenzh/pulk/commit/d7725e9) preserves the edited URL values. The reviewer’s Chromium reproduction passed for panel width, footer note and title.
+
 624 tests passed. Chromium compared 1,296 cases with zero differences or errors and detected the injected deviation. Lint, typecheck, workspace boundaries, coverage and dependency audit passed. [Baseline](https://github.com/lorenzh/pulk/blob/061-navigation-page-data/docs/specs/061-navigation-page-data/baseline.md)
 
 The implementation shares layout internally between Page and Settings, composes the auth example from package parts, and runs catalog assertions per story. [Agent decisions after approval](https://github.com/lorenzh/pulk/blob/061-navigation-page-data/docs/specs/061-navigation-page-data/spec.md#agent-decisions-after-approval)

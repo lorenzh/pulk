@@ -42,3 +42,9 @@ The [change request](https://github.com/lorenzh/pulk/pull/73#pullrequestreview-6
 Claude Opus reviewed the delta. Its focused recheck accepted the existing Checkbox minimum height after inspecting the public Checkbox implementation and Chromium measurements for one and two lines. Final verdict was clean.
 
 At the corrected product head, 624 tests passed. Lint, typecheck, workspace boundaries and audit passed. Chromium compared 1,296 cases and 10,384 parts with zero differences or errors, detected the injected deviation, and passed all six focused browser scripts. These browser checks run locally as branch gates.
+
+## Device round-trip feedback
+
+The [re-review of `f79f388`](https://github.com/lorenzh/pulk/pull/73#pullrequestreview-6149970933) confirmed the six earlier fixes and reported one regression. Visiting Phone removed desktop edits from the catalog URL. Commit `d7725e9` separates editor visibility from the arguments a preset can store on a device. Panel width, footer note and Settings navigation label survive reloading on Phone. The phone-only Settings view and GridList summary retain their existing route restrictions.
+
+The new route test failed on the reviewed commit because the first switch dropped width 520. It now passes across Phone, Tablet, Phone and Desktop. The reviewer's Chromium script measures width 520, footer text “Edited note”, and title “Edited title” before and after the round trip. All 624 tests passed. Chromium compared 1,296 catalog cases with zero differences or errors, and an independent Claude Opus delta review returned clean.
