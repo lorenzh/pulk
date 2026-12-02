@@ -1816,4 +1816,4 @@ The design is changed in the Design System artifact ("pulk Design System") first
 4. Copy the same files into the Screens artifact ("pulk Web UI – Screens"). Its artboards link the design system's own files under `ds/pulk/` (`ds/pulk/tokens.css` and `ds/pulk/components/bundle.css`, next to `ds/pulk/tokens.json`), so a sync replaces those files in the Screens artifact too: `tokens.json` and `components/bundle.css` byte for byte, and `tokens.css` generated from `tokens.json`.
 5. Name the Design System version and the new Screens version in the commit message.
 
-This document follows artifact version `1795973506-2e88` (version 31). Biome does not check `docs/design/`, so that the copies stay comparable with the artifact.
+This document follows artifact version `1796231773-a830`. Biome does not check `docs/design/`, so that the copies stay comparable with the artifact.

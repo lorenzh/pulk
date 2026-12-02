@@ -6,3 +6,7 @@
 - Die Sync-Anleitung erklärt beide Werkzeuge und prüft nach dem Veröffentlichen alle Projektdateien.
 
 The [classification](classification.md) covers the original and current inventories. The [verification record](review.md) includes the CSS comparison and browser checks. Run `bun run check`, `bun run typecheck`, `bun test` and `bun run drift` from the repository root.
+
+## Published versions
+
+Design System `1796231773-a830` contains 81 project files. Screens `1796231964-1325` contains 356 project files, including 352 artboards. The final path sets and SHA-256 hashes of all 437 files match the tested projects.

@@ -9,3 +9,7 @@
 | Preserve source and exporter behaviour          | Source-tree comparison covered 231,532 nodes including conditional markup. Script bytes, original classes, text, canvas and project paths match. Exported copy tables matched on all 352 boards, with the same 78 pre-existing warnings.                                                                                                                |
 | Make sync reproducible                          | The instructions cover artifact type, both publish forms, exact path handling, version conflicts and a full project comparison. The connector requires the type instructions and affected files to be read before a patch.                                                                                                                              |
 | Ship the same classes through the UI stylesheet | The Tailwind build test compares the compiled declarations against the canonical bundle for both text families and their modifiers. The exporter reads canonical classes directly from that bundle.                                                                                                                                                     |
+
+## Published versions
+
+Design System `1796231773-a830` contains 81 project files. Screens `1796231964-1325` contains 356 project files, including 352 artboards. The final path sets and SHA-256 hashes of all 437 files match the tested projects.
