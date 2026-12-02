@@ -26,6 +26,8 @@ Base classes of `bundle.css` that every page can use:
 
 - `hx-root`: the root element with `background`, `foreground`, the sans font at 14/20; the focus ring (2px solid `ring`, 2px offset) applies inside it and inside `body`.
 - `hx-mono`: Geist Mono at 12px. `hx-muted`: text in `muted-foreground`.
+- `hx-meta` sets secondary text in muted 12/16 sans. Add `hx-meta--mono` for monospaced metadata or `hx-meta--block` for a separate line.
+- `hx-identifier` sets technical identifiers in mono and inherits the surrounding size. Add `hx-identifier--name` for a medium-weight 13/20 name, `hx-identifier--block` for a separate line, or `hx-identifier--truncate` for a single line with an ellipsis when its width is constrained.
 - `hx-row`: a wrapping flex row with an 8px gap. `hx-stack`: a flex column with an 8px gap. `hx-grow`: takes the remaining width. `hx-pad`: 20px padding. `hx-sep`: a 1px line in `border`.
 - `<b>` and `<strong>` inside `hx-root` are 500. `svg.hx-logo`: the logo, does not shrink, the outline may extend past its edge. `span.hx-icon`: the slot for a 14–16px icon in `muted-foreground`, centred, does not shrink. `hx-sr-only`: visually hidden, for screen readers only. `hx-grid-2`: two equally wide columns with a 12px gap on every device.
 
@@ -1814,4 +1816,4 @@ The design is changed in the Design System artifact ("pulk Design System") first
 4. Copy the same files into the Screens artifact ("pulk Web UI – Screens"). Its artboards link the design system's own files under `ds/pulk/` (`ds/pulk/tokens.css` and `ds/pulk/components/bundle.css`, next to `ds/pulk/tokens.json`), so a sync replaces those files in the Screens artifact too: `tokens.json` and `components/bundle.css` byte for byte, and `tokens.css` generated from `tokens.json`.
 5. Name the Design System version and the new Screens version in the commit message.
 
-This document follows artifact version `1795973506-2e88` (version 31). Biome does not check `docs/design/`, so that the copies stay comparable with the artifact.
+This document follows artifact version `1796231773-a830`. Biome does not check `docs/design/`, so that the copies stay comparable with the artifact.

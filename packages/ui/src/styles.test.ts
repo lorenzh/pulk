@@ -205,6 +205,25 @@ describe("styles.css for Tailwind", () => {
 		);
 	});
 
+	test("ships the screen metadata and identifier rules from the design bundle", async () => {
+		const reference = await readFile(
+			resolve(srcDir, "../../../docs/design/bundle.css"),
+			"utf8",
+		);
+		const { css } = await build([]);
+		const published = topLevelBlocks(css);
+		const expected = topLevelBlocks(reference).filter(({ selector }) =>
+			/^\.hx-(meta|identifier)\b/.test(selector),
+		);
+		expect(expected.length).toBeGreaterThan(0);
+		for (const { selector, body } of expected) {
+			const shipped = published.find((rule) => rule.selector === selector);
+			expect(shipped?.body.replace(/\s+/g, "")).toEqual(
+				body.replace(/\s+/g, ""),
+			);
+		}
+	});
+
 	test("has theme and device variants on data attributes", async () => {
 		const { css } = await build([
 			"dark:p-1",
