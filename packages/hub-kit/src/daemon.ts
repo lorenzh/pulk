@@ -8,17 +8,14 @@ import type {
 	Hub,
 	HubConfiguration,
 	HubModule,
+	ModuleContext,
 } from "./hub-module.ts";
+
+import { requireDomain } from "./require-domain.ts";
 
 interface Destination {
 	readonly ownerId: string;
 	readonly write: (message: DaemonMessage) => void | Promise<void>;
-}
-
-function requireDomain(name: string, type: string) {
-	if (!type.startsWith(`${name}.`) || type.length === name.length + 1) {
-		throw new TypeError(`Message type outside module domain: ${type}`);
-	}
 }
 
 function registerMessages(modules: readonly HubModule[]) {
@@ -45,6 +42,7 @@ export function createDaemons(
 	modules: readonly HubModule[],
 	authenticate: NonNullable<Authenticators["daemon"]>,
 	lookupMachineOwner: HubConfiguration["lookupMachineOwner"],
+	contextFor: (moduleName: string, ownerId: string | null) => ModuleContext,
 ) {
 	const { handlers, outgoing } = registerMessages(modules);
 	const destinations = new Map<string, Destination>();
@@ -87,8 +85,8 @@ export function createDaemons(
 				if (!handler) return false;
 				const handle = handler.parse(payload);
 				if (!handle) return false;
-				const send = sendFor(handler.moduleName, ownerId);
-				await handle(Object.freeze({ machineId, ownerId, send }));
+				const context = contextFor(handler.moduleName, ownerId);
+				await handle(Object.freeze({ ...context, machineId, ownerId }));
 				return true;
 			},
 			close() {

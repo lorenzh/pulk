@@ -16,12 +16,37 @@ export interface DaemonIdentity extends BrowserIdentity {
 }
 
 export interface HubContext {
-	/** A public route can receive an anonymous request. */
+	/** An ownerless invocation carries no delivery authority. */
 	readonly ownerId: string | null;
 }
 
-export interface RouteContext extends HubContext {
+export interface HubEvent {
+	readonly type: string;
+	readonly payload: unknown;
+}
+
+export interface ModuleContext extends HubContext {
+	/** Deliver only to this owner. An optional domain lookup must confirm that owner. */
+	readonly publish: (
+		update: HubEvent,
+		lookupOwner?: () => Result<string | null>,
+	) => Promise<number>;
+	/** Dispatch within the module's namespace. Each listener reports its own outcome. */
+	readonly emit: (
+		event: HubEvent,
+	) => Promise<readonly PromiseSettledResult<void>[]>;
 	readonly send: DaemonSend;
+}
+
+export type RouteContext = ModuleContext;
+
+export interface HubListener {
+	readonly type: string;
+	readonly handle: (payload: unknown, context: ModuleContext) => Result<void>;
+}
+
+export interface BrowserConnection {
+	readonly close: () => void;
 }
 
 export interface Authenticators {
@@ -48,11 +73,14 @@ export interface HubModule {
 	readonly name: string;
 	readonly authenticators?: Authenticators;
 	readonly routes?: readonly HubRoute[];
+	readonly listeners?: readonly HubListener[];
 	readonly messages?: readonly DaemonHandler[];
 	readonly outgoingMessages?: readonly string[];
 }
 
 export interface HubConfiguration {
+	/** Exact browser origins permitted for live upgrades. Omission denies admission. */
+	readonly allowedBrowserOrigins?: readonly string[];
 	/** When supplied, this evidence must agree with the authenticated destination. */
 	readonly lookupMachineOwner?: (machineId: string) => Result<string | null>;
 	/** Exact method and full mounted pathname for each allowed public route. */
@@ -67,6 +95,10 @@ export interface HubConfiguration {
 }
 
 export interface Hub {
+	readonly connectBrowser: (
+		request: Request,
+		write: (update: HubEvent) => Result<void>,
+	) => Promise<BrowserConnection | null>;
 	readonly connectDaemon: (
 		request: Request,
 		write: (message: DaemonMessage) => Result<void>,

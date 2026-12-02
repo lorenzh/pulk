@@ -1,13 +1,18 @@
+import { createBrowserLive } from "./browser-live.ts";
 import { createDaemons } from "./daemon.ts";
 import { createHttpHandler, type RegisteredRoute, routeKey } from "./http.ts";
 import type {
 	Authenticators,
 	Hub,
 	HubConfiguration,
+	HubEvent,
 	HubModule,
 	HubRoute,
+	ModuleContext,
 	RouteAddress,
 } from "./hub-module.ts";
+
+import { createLocalEvents } from "./local-events.ts";
 
 function authenticator<K extends keyof Authenticators>(
 	modules: readonly HubModule[],
@@ -95,15 +100,35 @@ export function composeHub(
 		modules,
 		daemon,
 		configuration.lookupMachineOwner,
+		contextFor,
 	);
+	const { connectBrowser, publishFor } = createBrowserLive(
+		browser,
+		configuration.allowedBrowserOrigins,
+	);
+	const emit = createLocalEvents(modules, contextFor);
+
+	function contextFor(
+		moduleName: string,
+		ownerId: string | null,
+	): ModuleContext {
+		return Object.freeze({
+			ownerId,
+			send: sendFor(moduleName, ownerId),
+			publish: publishFor(ownerId),
+			emit: (event: HubEvent) => emit(moduleName, ownerId, event),
+		});
+	}
+
 	return {
+		connectBrowser,
 		connectDaemon,
 		fetch: createHttpHandler(
 			routes,
 			browser,
 			checkCsrf,
 			checkRateLimit,
-			sendFor,
+			contextFor,
 		),
 	};
 }

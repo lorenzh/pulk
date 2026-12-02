@@ -1,4 +1,4 @@
-import type { DaemonIdentity } from "./hub-module.ts";
+import type { ModuleContext } from "./hub-module.ts";
 
 export interface DaemonMessage {
 	readonly type: string;
@@ -10,8 +10,9 @@ export type DaemonSend = (
 	message: DaemonMessage,
 ) => Promise<boolean>;
 
-export interface DaemonContext extends DaemonIdentity {
-	readonly send: DaemonSend;
+export interface DaemonContext extends ModuleContext {
+	readonly machineId: string;
+	readonly ownerId: string;
 }
 
 type ParsedHandler = (context: DaemonContext) => void | Promise<void>;
