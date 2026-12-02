@@ -316,6 +316,29 @@ async function copies(page: Page) {
 		await page.getByRole("combobox", { name: "view", exact: true }).count(),
 		0,
 	);
+	const [other] = await Promise.all([
+		page.context().waitForEvent("page", { timeout: 5000 }),
+		link(desktop, "Appearance").click({ modifiers: ["ControlOrMeta"] }),
+	]);
+	try {
+		await canvas(other)
+			.locator('a[aria-current="page"]')
+			.filter({ hasText: "Appearance" })
+			.waitFor();
+		assert.equal(new URL(other.url()).searchParams.has("frame"), false);
+		assert.equal(
+			await link(desktop, "Profile").getAttribute("aria-current"),
+			"page",
+		);
+	} finally {
+		await other.close();
+	}
+	const labelControl = page.getByRole("textbox", {
+		name: "navigationLabel",
+		exact: true,
+	});
+	await labelControl.fill("Account settings");
+	await desktop.getByRole("navigation", { name: "Account settings" }).waitFor();
 	const cases = [
 		["profile", "overview"],
 		["appearance", "security"],
@@ -324,15 +347,12 @@ async function copies(page: Page) {
 	] as const;
 	for (const [preset, view] of cases) {
 		const live = await example(page, preset, "phone");
-		const label = `Edited <${preset}> & "settings"`;
-		await page
-			.getByRole("textbox", { name: "navigationLabel", exact: true })
-			.fill(label);
+		assert.equal(await labelControl.count(), 0);
 		await page.getByRole("combobox", { name: "view", exact: true }).click();
 		await page.getByRole("option", { name: view, exact: true }).click();
 		await page.reload();
 		const query = new URLSearchParams(new URL(page.url()).hash.split("?")[1]);
-		assert.equal(query.get("navigationLabel"), label);
+		assert.equal(query.has("navigationLabel"), false);
 		assert.equal(query.get("view"), view);
 		await heading(live).waitFor();
 		const title = await heading(live).textContent();
@@ -350,12 +370,12 @@ async function copies(page: Page) {
 			assert.equal(await heading(root).textContent(), title);
 			await exerciseCopy(root, view);
 			await root
-				.getByRole("navigation", { name: label, exact: true })
+				.getByRole("navigation", { name: "Settings", exact: true })
 				.waitFor();
 			await page.bringToFront();
 			await exerciseCopy(live, view);
 			await live
-				.getByRole("navigation", { name: label, exact: true })
+				.getByRole("navigation", { name: "Settings", exact: true })
 				.waitFor();
 			assert.equal(new URL(page.url()).hash.split("?")[0], "#/settings");
 		} finally {

@@ -98,7 +98,7 @@ function Example(){
 		<Settings device={device} shell={{title:"Settings",navigationLabel:"Main",className:"h-[390px]"}} navigationLabel="Settings sections" view={{kind:"detail",key:"machines"}}
 			sections={[{key:"machines",title:"Machines",href:"#machines"}]} backLabel="Back" onBack={()=>{}}
 			content={[{key:"machines",mode:"point-action",sections:[{key:"list",title:"Computers",children:
-				<GridList device={device} nameLabel="Machine" columns={[{key:"harnesses",label:"Harnesses"},{key:"bots",label:"Bots"},{key:"version",label:"pulkd"}]} tabletColumn={column} onActivate={activate}
+				<GridList device={device} nameLabel="Machine" columns={[{key:"harnesses",label:"Harnesses"},{key:"bots",label:"Bots"},{key:"version",label:"Installed version",width:"72px"}]} tabletColumn={column} onActivate={activate}
 					rows={[{key:"studio",name,subline:"Online",phoneSummary:"Online · 2 bots",cells:{harnesses:{text:"Codex"},bots:{text:"Builder, Reviewer"},version:{text:"0.4.2"}}}]}/>}]}]}/>
 		<DataTable columns={[{key:"name",label:"Run"}]} selectedKey={chosen} onActivate={key=>{setChosen(key);activate()}}
 			rows={[{key:"run",interactive:true,cells:{name:"Build"}},{key:"extra",cells:{name:<><button type="button" onClick={()=>setActions(n=>n+1)}>Details</button> <a href="#run-log">Run log</a></>}}]}/>
@@ -116,9 +116,18 @@ function Example(){
 			"Machine",
 			"Harnesses",
 			"Bots",
-			"pulkd",
+			"Installed version",
 		]);
 		assert.equal((await header.boundingBox())?.height, 36);
+		assert(
+			await header
+				.getByText("Installed version", { exact: true })
+				.evaluate(
+					(el) =>
+						el.scrollWidth > el.clientWidth &&
+						getComputedStyle(el).textOverflow === "ellipsis",
+				),
+		);
 		assert.equal((await machine.boundingBox())?.height, 64);
 		assert.equal(
 			await scope.getByRole("listitem").getByRole("button").count(),

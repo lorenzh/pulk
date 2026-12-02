@@ -83,7 +83,8 @@ export function AuthCard({
 					"tablet:max-w-[460px] tablet:gap-5 tablet:p-9 mobile:max-w-none mobile:gap-5 mobile:[border:0] mobile:bg-transparent mobile:p-0",
 					"[&>form]:flex [&>form]:flex-col [&>form]:gap-[inherit]",
 					"[&_button[aria-busy=true]]:gap-2 [&_button[aria-busy=true]_[role=status]]:gap-2 [&_button[aria-busy=true]_[role=status]]:[font:inherit]",
-					"tablet:[&_button]:h-11 tablet:[&_button]:text-[15px] mobile:[&_button]:h-12 mobile:[&_button]:text-[16px]",
+					"tablet:[&_button:not([role=checkbox])]:h-11 tablet:[&_button:not([role=checkbox])]:text-[15px] mobile:[&_button:not([role=checkbox])]:h-12 mobile:[&_button:not([role=checkbox])]:text-[16px]",
+					"tablet:[&_button[role=checkbox]]:py-2.5 mobile:[&_button[role=checkbox]]:py-2.5",
 					"tablet:[&_input:not([type=checkbox],[type=radio],[type=hidden])]:h-11 tablet:[&_input:not([type=checkbox],[type=radio],[type=hidden])]:text-[15px]",
 					"mobile:[&_input:not([type=checkbox],[type=radio],[type=hidden])]:h-12 mobile:[&_input:not([type=checkbox],[type=radio],[type=hidden])]:text-[16px]",
 				)}

@@ -153,10 +153,7 @@ async function tryForm(scope: Locator) {
 		.waitFor();
 }
 
-async function mountCopy(page: Page) {
-	await page.getByRole("button", { name: "Copy", exact: true }).click();
-	await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
-	const source = await page.evaluate(() => navigator.clipboard.readText());
+async function mountExample(page: Page, source: string) {
 	const dir = await mkdtemp(join(import.meta.dir, ".auth-copy-"));
 	try {
 		const path = join(dir, "copy.tsx");
@@ -186,6 +183,53 @@ createRoot(host).render(<Example />);
 		return other;
 	} finally {
 		await rm(dir, { recursive: true, force: true });
+	}
+}
+
+async function verifyConsent(page: Page) {
+	const other = await mountExample(
+		page,
+		`
+import { AuthCard, Checkbox } from "@pulk/ui";
+function Example() {
+	return (["desktop", "tablet", "mobile"] as const).map(device => (
+		<AuthCard key={device} device={device} heading="Create account" brand="pulk">
+			<form>
+				<Checkbox>Accept</Checkbox>
+				<Checkbox>I accept the terms<br />and privacy policy.</Checkbox>
+			</form>
+		</AuthCard>
+	));
+}
+`,
+	);
+	try {
+		for (const device of devices) {
+			const frame = other.locator(`#auth-copy [data-device="${device}"]`);
+			const short = frame.getByRole("checkbox", {
+				name: "Accept",
+				exact: true,
+			});
+			assert.deepEqual(await css(short, ["height"]), [
+				device === "desktop" ? "20px" : "44px",
+			]);
+			const checkbox = frame.getByRole("checkbox", {
+				name: /I accept the terms/,
+			});
+			// hx-check has two 20px lines and 10px block padding in a touch auth frame.
+			const padding = device === "desktop" ? "0px" : "10px";
+			assert.deepEqual(
+				await css(checkbox, [
+					"font-size",
+					"height",
+					"padding-top",
+					"padding-bottom",
+				]),
+				["13px", device === "desktop" ? "40px" : "60px", padding, padding],
+			);
+		}
+	} finally {
+		await other.close();
 	}
 }
 
@@ -253,7 +297,10 @@ async function verifyPreview(page: Page) {
 	const german = canvas.getByRole("menuitemradio", { name: "Deutsch" });
 	await german.waitFor({ state: "visible" });
 	assert.equal(await german.getAttribute("aria-checked"), "true");
-	const other = await mountCopy(page);
+	await page.getByRole("button", { name: "Copy", exact: true }).click();
+	await page.getByRole("button", { name: "Copied", exact: true }).waitFor();
+	const source = await page.evaluate(() => navigator.clipboard.readText());
+	const other = await mountExample(page, source);
 	try {
 		const root = other.locator("#auth-copy");
 		const copiedGerman = root.getByRole("menuitemradio", { name: "Deutsch" });
@@ -313,6 +360,7 @@ try {
 		permissions: ["clipboard-read", "clipboard-write"],
 	});
 	const page = await context.newPage();
+	await verifyConsent(page);
 	await verifyIsolated(page);
 	await page.setViewportSize({ width: 1700, height: 900 });
 	await verifyPreview(page);

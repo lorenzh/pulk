@@ -254,6 +254,20 @@ async function run(page: Page) {
 	});
 	const root = canvas(page).locator("[data-nav]");
 	await root.waitFor();
+	const navigation = slot(root, "navigation");
+	for (const [preference, property, duration] of [
+		["reduce", "none", "0s"],
+		["no-preference", "width", "0.15s"],
+	] as const) {
+		await page.emulateMedia({ reducedMotion: preference });
+		assert.deepEqual(
+			await navigation.evaluate((el) => {
+				const style = getComputedStyle(el);
+				return [style.transitionProperty, style.transitionDuration];
+			}),
+			[property, duration],
+		);
+	}
 	const mounted = await root.elementHandle();
 	assert.equal(await root.getAttribute("data-nav"), "rail");
 	assert.equal((await box(slot(root, "navigation"))).width, 56);

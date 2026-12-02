@@ -7,7 +7,10 @@ import { navigationSource } from "./navigation-source.ts" with {
 import { PageExample, type PageExampleProps } from "./page-example.tsx";
 
 type PageArgs = { sectionTitle: string; note: string };
-const withFooter = ["sectionTitle", "note"] as const;
+const withFooter = {
+	controls: ["sectionTitle", "note"],
+	controlDevices: { note: ["desktop", "tablet"] },
+} as const;
 const onlyTitle = ["sectionTitle"] as const;
 const selectors = {
 	'[data-slot="head"]': "head",
@@ -34,7 +37,7 @@ const args: PageArgs = {
 	note: "Der Bot startet direkt nach dem Erstellen.",
 };
 const presets = {
-	default: { parts: selectors, args, controls: withFooter },
+	default: { parts: selectors, args, ...withFooter },
 	"wide-list": {
 		parts: selectors,
 		args: { ...args, sectionTitle: "Verbundene Maschinen" },
@@ -50,7 +53,7 @@ const presets = {
 		args: { ...args, sectionTitle: "Übersicht" },
 		controls: onlyTitle,
 	},
-	loading: { parts: selectors, args, controls: withFooter },
+	loading: { parts: selectors, args, ...withFooter },
 };
 const props = (
 	{ sectionTitle, note }: PageArgs,

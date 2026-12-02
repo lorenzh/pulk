@@ -200,7 +200,7 @@ export function AppShell({
 					{...drawerBindings}
 					data-slot="navigation"
 					className={cn(
-						"flex min-h-0 flex-none flex-col border-none [border-right:1px_solid_var(--sidebar-border)] bg-sidebar text-sidebar-foreground transition-[width] duration-150 ease-[cubic-bezier(0.2,0,0,1)]",
+						"flex min-h-0 flex-none flex-col border-none [border-right:1px_solid_var(--sidebar-border)] bg-sidebar text-sidebar-foreground transition-[width] duration-150 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:[transition:none]",
 						mode === "rail" ? "w-14" : "w-[280px]",
 						(tabletOpen || device === "mobile") &&
 							"absolute inset-y-0 left-0 z-45 [box-shadow:var(--shadow-dialog)]",

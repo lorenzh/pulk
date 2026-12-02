@@ -460,9 +460,10 @@ async function editControls(page: Page, story: string, preset: string) {
 	const edited = `Edited <${preset}> & "title"`;
 	await page.getByRole("textbox", { name: control, exact: true }).fill(edited);
 	if (story === "page" && (preset === "default" || preset === "loading"))
-		await page
-			.getByRole("textbox", { name: "note", exact: true })
-			.fill("Edited footer note");
+		assert.equal(
+			await page.getByRole("textbox", { name: "note", exact: true }).count(),
+			0,
+		);
 	if (preset === "plain") {
 		await page.getByRole("combobox", { name: "selected" }).click();
 		await page.getByRole("option", { name: "deploy", exact: true }).click();
@@ -479,10 +480,6 @@ async function verifyCopiedInteraction(
 	edited: string,
 ) {
 	if (preset === "default" || preset === "loading") {
-		assert.equal(
-			await slot(copy, "page-note").textContent(),
-			"Edited footer note",
-		);
 		assert.equal(await slot(copy, "page-note").isVisible(), false);
 		await copy
 			.getByRole("button", { name: "Neuen Bot jetzt erstellen" })

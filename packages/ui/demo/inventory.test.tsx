@@ -266,7 +266,7 @@ const pagePresets = {
 	],
 };
 const itemListPresets = {
-	plain: ["selected-row", "mark", "subline", "meta"],
+	plain: ["selected-row", "mark", "subline", "builder-subline", "meta"],
 	bordered: ["mark", "subline", "action", "offline"],
 	wrap: ["mark", "action", "detail"],
 	compact: ["checked-row", "checkbox"],

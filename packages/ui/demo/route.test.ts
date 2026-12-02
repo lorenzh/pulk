@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { stories } from "./cases.ts";
 import { deviceMarker, formatRoute, parseRoute } from "./route.ts";
 import { meterStory } from "./story.fixture.tsx";
+import { controlsFor, presetOf } from "./story.ts";
 
 const all = [...stories, meterStory];
 const parse = (hash: string) => parseRoute(hash, all);
@@ -219,4 +220,29 @@ describe("formatting", () => {
 		expect(args(hash)?.label).toBe(label);
 		expect(args(`${hash}&theme=dark`)?.label).toBe(label);
 	});
+});
+
+test("catalog edits apply to visible panels, footer notes and section navigation", () => {
+	for (const [slug, preset, key, value] of [
+		["app-shell", "panel", "width", "520"],
+		["page", "default", "note", "Changed"],
+		["page", "loading", "note", "Changed"],
+		["settings", "profile", "navigationLabel", "Changed"],
+		["settings", "appearance", "navigationLabel", "Changed"],
+		["settings", "security", "navigationLabel", "Changed"],
+	] as const) {
+		for (const device of ["phone", "tablet", "desktop"] as const) {
+			const hash = `#/${slug}?preset=${preset}&${key}=${value}&device=${device}`;
+			const route = parse(hash);
+			if (!route.story) throw new Error(`Missing story for ${hash}`);
+			const controls = controlsFor(
+				presetOf(route.story, preset),
+				deviceMarker(device),
+			);
+			expect(controls.includes(key)).toBe(device !== "phone");
+			expect(formatRoute(route).includes(`${key}=${value}`)).toBe(
+				device !== "phone",
+			);
+		}
+	}
 });

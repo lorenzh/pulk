@@ -183,9 +183,11 @@ export function GridList({
 							)}
 							style={{ gridTemplateColumns: track }}
 						>
-							<span>{nameLabel}</span>
+							<span className="truncate">{nameLabel}</span>
 							{columns.map((c) => (
-								<span key={c.key}>{c.label}</span>
+								<span key={c.key} className="truncate">
+									{c.label}
+								</span>
 							))}
 						</div>
 					)}

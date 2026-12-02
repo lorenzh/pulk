@@ -28,22 +28,19 @@ const sections = [
 	{
 		key: "profile",
 		title: "Profile",
-		href: "#profile",
 		summary: "Name, handle, avatar, email",
 	},
 	{
 		key: "appearance",
 		title: "Appearance",
-		href: "#appearance",
 		summary: "Theme and language",
 	},
 	{
 		key: "security",
 		title: "Security",
-		href: "#security",
 		summary: "Password, two-factor, sessions",
 	},
-] as const satisfies readonly SettingsSection[];
+] as const satisfies readonly Omit<SettingsSection, "href">[];
 const initialProfile = {
 	name: "Sam Example",
 	handle: "sam",
@@ -284,6 +281,7 @@ export function SettingsExample({
 				navigationLabel={navigationLabel}
 				sections={sections.map((section) => ({
 					...section,
+					href: `?#/settings?preset=${section.key}&device=${device === "mobile" ? "phone" : device}`,
 					onClick: (event) => {
 						if (
 							event.button !== 0 ||
