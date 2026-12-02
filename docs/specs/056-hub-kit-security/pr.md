@@ -9,17 +9,17 @@
 
 ## Status
 
-Draft for Spec approval. Spec blob `07563c2afdbe1263a2cac47e783f395b593c82ad`. See the [behaviour contract and execution agreement](https://github.com/lorenzh/pulk/blob/056-hub-kit-security/docs/specs/056-hub-kit-security/spec.md).
+Implementation in progress. Approved Spec blob `07563c2afdbe1263a2cac47e783f395b593c82ad`. See the [behaviour contract and execution agreement](https://github.com/lorenzh/pulk/blob/056-hub-kit-security/docs/specs/056-hub-kit-security/spec.md).
 
 Closes #56
 
 ## Tasks
 
-Implementation begins after Spec approval and technical Plan review.
+The specification and technical plan passed review. Module composition, authenticator cardinality, public routes, CSRF, and rate limiting passed task verification. Daemon messaging, browser live updates, documentation, and final security review are pending.
 
 ## Execution decisions
 
-None.
+The remaining implementation tasks each have one implementer and an independent verifier. Competitions are restricted to planning for the resumed work.
 
 ## Review
 

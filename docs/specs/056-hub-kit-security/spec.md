@@ -105,4 +105,4 @@ The engineering reviewer receives a snapshot of the draft and repository referen
 
 ## Execution decisions
 
-None.
+On resumption, the maintainer restricted competitions to planning. The completed Plan and task 01 evidence are preserved. Each remaining task uses one implementer and an independent verifier. The maintainer authorized GitHub updates to this PR and Taube dispatch for this session.
