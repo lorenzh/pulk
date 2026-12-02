@@ -61,8 +61,11 @@ test("selection follows interactive keys through reorder and activation stays ca
 	expect(screen.getAllByRole("row")[2]).toBe(row);
 	for (let i = 0; i < 2; i++) {
 		fireEvent.click(row);
-		fireEvent.keyDown(row, { key: "Enter" });
-		expect(fireEvent.keyDown(row, { key: " " })).toBe(false);
+		for (const key of ["Enter", " "]) {
+			expect(fireEvent.keyDown(row, { key })).toBe(false);
+			expect(fireEvent.keyDown(row, { key, repeat: true })).toBe(false);
+			fireEvent.keyUp(row, { key });
+		}
 	}
 	fireEvent.keyDown(row, { key: "a" });
 	expect(activate.mock.calls).toEqual(Array(6).fill(["b"]));

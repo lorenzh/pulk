@@ -49,7 +49,7 @@ const divider =
 	"border-none [border-top:1px_solid_var(--border)] first:[border-top:0]";
 const sectionText = "border-none font-[family-name:var(--font-sans)] leading-5";
 const touchLinks =
-	"tablet:[&_a:not([data-slot=item-row])]:relative mobile:[&_a:not([data-slot=item-row])]:relative tablet:[&_a:not([data-slot=item-row])]:before:absolute mobile:[&_a:not([data-slot=item-row])]:before:absolute tablet:[&_a:not([data-slot=item-row])]:before:top-1/2 mobile:[&_a:not([data-slot=item-row])]:before:top-1/2 tablet:[&_a:not([data-slot=item-row])]:before:left-1/2 mobile:[&_a:not([data-slot=item-row])]:before:left-1/2 tablet:[&_a:not([data-slot=item-row])]:before:h-[max(100%,44px)] mobile:[&_a:not([data-slot=item-row])]:before:h-[max(100%,44px)] tablet:[&_a:not([data-slot=item-row])]:before:w-[max(100%,44px)] mobile:[&_a:not([data-slot=item-row])]:before:w-[max(100%,44px)] tablet:[&_a:not([data-slot=item-row])]:before:[transform:translate(-50%,-50%)] mobile:[&_a:not([data-slot=item-row])]:before:[transform:translate(-50%,-50%)]";
+	"tablet:[&_a:not([data-slot=item-row])]:touch-link-target mobile:[&_a:not([data-slot=item-row])]:touch-link-target";
 
 function Section({ title, description, tight, children }: PageSection) {
 	const titleId = useId();

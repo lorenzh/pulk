@@ -76,7 +76,7 @@ export const itemListStory = compositionStory<ExampleProps>(ItemList)<ListArgs>(
 				{
 					key: "deploy",
 					title: rowTitle,
-					mark: <StateMark state="blocked">blockiert</StateMark>,
+					mark: <StateMark state="blocked">blocked</StateMark>,
 					subline: "Deploy wartet auf Freigabe",
 					meta: "12:04",
 				},

@@ -52,11 +52,11 @@ async function example(
 	return scope;
 }
 
-async function touchTarget(link: Locator) {
+async function touchTarget(link: Locator, expanded = true) {
 	await link.scrollIntoViewIfNeeded();
-	await link.evaluate((node) => {
+	await link.evaluate((node, expected) => {
 		const { x, y, width, height } = node.getBoundingClientRect();
-		const half = 21;
+		const half = 21.75;
 		const centerX = x + width / 2;
 		const centerY = y + height / 2;
 		for (const offsetX of [-half, half]) {
@@ -65,13 +65,13 @@ async function touchTarget(link: Locator) {
 					centerX + offsetX,
 					centerY + offsetY,
 				);
-				if (!node.contains(hit))
+				if (node.contains(hit) !== expected)
 					throw new Error(
-						`Page link misses its 44px touch target: ${node.textContent}`,
+						`Expected ${expected ? "a hit" : "no hit"} near the edge of a 44px target for ${node.textContent}`,
 					);
 			}
 		}
-	});
+	}, expanded);
 }
 
 async function verifyPagePreset(root: Locator, preset: string) {
@@ -336,7 +336,9 @@ async function verifyList(page: Page) {
 			.getAttribute("aria-pressed"),
 		"false",
 	);
-	assert(await deploy.getByText("blockiert").isVisible());
+	const blocked = deploy.getByText("blocked", { exact: true });
+	assert(await blocked.isVisible());
+	assert.equal(await blocked.getAttribute("data-state"), "blocked");
 	assert.equal(
 		await deploy.evaluate((row) => {
 			const probe = document.createElement("span");
@@ -417,6 +419,37 @@ function Example() {
 		await visibleFocus(link);
 		await link.press("Enter");
 		assert.equal(new URL(other.url()).hash, "#native-destination");
+	} finally {
+		await other.close();
+	}
+}
+
+async function verifyBareBreadcrumb(page: Page) {
+	const other = await mountModule(
+		page,
+		`
+import { AppShell } from "@pulk/ui";
+function Example() {
+	return (["desktop", "tablet", "mobile"] as const).map((device) => (
+		<AppShell key={device} device={device} title="Detail" navigationLabel="Navigation"
+			breadcrumbs={<a href="#parent">Up</a>}>
+			<p>Body</p>
+		</AppShell>
+	));
+}
+`,
+	);
+	try {
+		for (const device of ["desktop", "tablet", "mobile"]) {
+			const shell = other.locator(`#navigation-copy [data-device="${device}"]`);
+			const head = slot(shell, "head");
+			const link = head.getByRole("link", { name: "Up" });
+			assert.deepEqual(
+				await css(head, "height", "column-gap", "padding-inline-start"),
+				["56px", "10px", device === "mobile" ? "16px" : "24px"],
+			);
+			await touchTarget(link, device !== "desktop");
+		}
 	} finally {
 		await other.close();
 	}
@@ -526,6 +559,7 @@ try {
 	});
 	const page = await context.newPage();
 	page.setDefaultTimeout(5000);
+	await verifyBareBreadcrumb(page);
 	await verifyPageGeometry(page);
 	await verifyFocus(page);
 	await verifyList(page);

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, within } from "@testing-library/react";
 import { Button, ItemList, type ItemListRow, StateMark } from "../index.ts";
 
 afterEach(cleanup);
@@ -9,7 +9,7 @@ const deploy = {
 	title: "Deploy",
 	subline: "Linux",
 	meta: "12:04",
-	mark: <StateMark state="blocked">blockiert</StateMark>,
+	mark: <StateMark state="blocked">blocked</StateMark>,
 };
 const review = { key: "review", title: "Review" };
 
@@ -34,7 +34,11 @@ test("plain rows request changes by stable key and keep their visible title as t
 	const view = render(example([deploy, review], "review"));
 	const button = view.getByRole("button", { name: "Deploy" });
 	expect(button.getAttribute("aria-pressed")).toBe("false");
-	expect(button.textContent).toContain("blockiert");
+	expect(
+		within(button)
+			.getByText("blocked", { exact: true })
+			.getAttribute("data-state"),
+	).toBe("blocked");
 	expect(button.textContent).toContain("Linux12:04");
 	button.focus();
 	fireEvent.click(button);

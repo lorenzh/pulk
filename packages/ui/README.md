@@ -161,6 +161,10 @@ Set `view` to an overview or a detail keyed to a section. Use section links with
 Handle `onBack` by updating the view when the user can leave the phone detail.
 Keep edits in the caller so they survive a return to the overview.
 
+If Settings removes a focused element, focus can fall back to the document body.
+If the document still has focus and the body is active, Settings focuses the shell heading
+without scrolling. The heading has `tabIndex={-1}` by default.
+
 Bind the Page sections in `content` to the same section keys. Use `mode="footer"` for Save,
 `mode="notice"` for a message about immediate changes, or `mode="point-action"` for in-section actions.
 Put Settings inside your form when you need a native submit button in the footer.
@@ -214,7 +218,8 @@ Pass ordered `columns` and `rows` with unique, stable keys. Set `numeric` on a c
 right-align its values in mono. Key each row's cells by column. Pass a status as
 `{ state, label }` to display the state mark and its localized text.
 For a row with `interactive: true`, use text, numbers or statuses as cell values.
-Set `selectedKey` in response to `onActivate`. The table calls it on each click, Enter or Space.
+Set `selectedKey` in response to `onActivate`. The table calls it once per click or Enter or Space press.
+Holding Enter or Space generates no extra calls.
 Put independent links and buttons in static rows. Use an empty array to keep only the column headers.
 Place the table in a Page section to replace it with Page loading content.
 

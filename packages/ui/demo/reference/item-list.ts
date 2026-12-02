@@ -15,7 +15,7 @@ const borderedText = (
 
 const plain = `<div class="hx-list" data-part="list">
 	<button type="button" class="hx-list-item" aria-labelledby="item-deploy" aria-pressed="false" data-part="row">
-		${mark(state("blocked", "blockiert"))}
+		${mark(state("blocked", "blocked"))}
 		<span class="hx-list-item-text"><span id="item-deploy" class="hx-list-item-title" data-part="row-title">Deploy</span><span class="hx-list-item-sub" data-part="subline">Deploy wartet auf Freigabe</span></span>
 		<span class="hx-list-item-meta" data-part="meta" style="text-align:right">12:04</span>
 	</button>

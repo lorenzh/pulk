@@ -81,7 +81,7 @@ export function DataTable({
 							onKeyDown: (event) => {
 								if (event.key === "Enter" || event.key === " ") {
 									event.preventDefault();
-									onActivate?.(row.key);
+									if (!event.repeat) onActivate?.(row.key);
 								}
 							},
 						})}

@@ -46,8 +46,6 @@ export function PageExample({
 			event.preventDefault();
 			setResult(`${label} geöffnet`);
 		};
-	const crumbArea =
-		"border-none text-muted-foreground no-underline font-normal tablet:relative mobile:relative tablet:before:absolute mobile:before:absolute tablet:before:top-1/2 mobile:before:top-1/2 tablet:before:left-1/2 mobile:before:left-1/2 tablet:before:h-[max(100%,44px)] mobile:before:h-[max(100%,44px)] tablet:before:w-[max(100%,44px)] mobile:before:w-[max(100%,44px)] tablet:before:[transform:translate(-50%,-50%)] mobile:before:[transform:translate(-50%,-50%)]";
 	const fields = (
 		<>
 			<Field label="Name">
@@ -118,7 +116,11 @@ export function PageExample({
 					form && (
 						<div className="flex items-center gap-1.5 border-none text-[15px] leading-5">
 							{/* biome-ignore lint/a11y/useValidAnchor: the catalog handles this navigation locally. */}
-							<a className={crumbArea} href="#bots" onClick={openLocal("Bots")}>
+							<a
+								className="border-none font-normal text-muted-foreground no-underline"
+								href="#bots"
+								onClick={openLocal("Bots")}
+							>
 								Bots
 							</a>
 							<Icon

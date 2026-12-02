@@ -32,7 +32,7 @@ export type AppShellProps = Omit<
 	account?: ReactNode;
 	/** Leading control in the page head, typically the phone menu or Back button. */
 	opener?: ReactNode;
-	/** Breadcrumb links before the page heading. */
+	/** Breadcrumb links before the heading, with 44px touch targets on tablet and mobile. */
 	breadcrumbs?: ReactNode;
 	actions?: ReactNode;
 	status?: ReactNode;
@@ -246,7 +246,14 @@ export function AppShell({
 					className={cn(head, device === "mobile" ? "px-4" : "px-6")}
 				>
 					{opener}
-					{breadcrumbs}
+					<div
+						className={cn(
+							"contents",
+							device !== "desktop" && "[&_a[href]]:touch-link-target",
+						)}
+					>
+						{breadcrumbs}
+					</div>
 					<div className="flex min-w-0 flex-1 flex-col">
 						<h1 {...headingBindings} className={heading}>
 							{title}
