@@ -1,0 +1,14 @@
+# Coverage
+
+| Source requirement                                 | Task criteria                                                                                                                                                                                                          |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Owner-scoped live updates                          | 03a, 03b, 03c                                                                                                                                                                                                          |
+| Public route approval and browser security rules   | 01b, 01c, 03a                                                                                                                                                                                                          |
+| Authenticator cardinality and fail-closed startup  | 01a                                                                                                                                                                                                                    |
+| Message registration, schema and send ownership    | 02a, 02c, 03c                                                                                                                                                                                                          |
+| Daemon and listener contexts, ownership checks     | 02b, 02c, 03b, 03c                                                                                                                                                                                                     |
+| Future remote-binding trust boundary               | 04b                                                                                                                                                                                                                    |
+| Constitution package docs and current architecture | 04a, 04b                                                                                                                                                                                                               |
+| Execution agreement and Constitution               | Test-first task evidence and independent verification in each packet. High-task competition routing and raw evidence; verify security before branch review. Branch-head checks and delivery are scheduled in the plan. |
+
+Every task criterion maps to an approved behavior or its applicable project rule. The security review records the public route inventory from 01c and verifies both trust boundaries and tenant isolation after task 04.
