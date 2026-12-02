@@ -16,3 +16,5 @@
 - Packet 05 accepted on attempt 2/3 by independent Opus verification and task review. 549 pass; drift: 1266 cases, 10224 parts, 8168 parts with reduced motion, 990 focused parts, 42 focused menu rows; 0 differences, 0 errors. See [packet](tasks/05.md).
 
 - Packet 06 accepted on attempt 1/3 by independent Opus verification and task review. 623 pass; drift: 1296 cases, 10384 parts, 8328 parts with reduced motion, 990 focused parts, 42 focused menu rows; 0 differences, 0 errors. See [packet](tasks/06.md).
+
+- All six packets have passing independent verification and task review. The sixth packet completes the product at `d12e3ff`. The current spec records the original approval and post-approval technical decisions. Next: branch comprehension and correctness checks.

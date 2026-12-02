@@ -142,11 +142,11 @@ Record route, role, requested and effective model, and supported effort. For col
 
 ## 5. Review and approval
 
-**Integrated draft. Cross-family verification and delegated approval are pending.** The [synthesis report](spec-review.md) records the review of the input draft against `062ac9e`. A cold verifier from another model family must check this integrated revision. The requester delegated spec approval to the coordinator after that verification. Record the verifier, exact reviewed revision, verdict, draft publication and delegated sign-off in the log. Record any human sign-off independently. Publish the exact reviewed spec on the draft PR before passing the Spec gate. At sign-off, the coordinator confirms the final auth, bots, machines, settings and shell screen exports, including their copy, are present on main or committed at the approved spec revision and records their commit in the log.
+**Approved under delegated authority on 2026-12-01.** The coordinator approved the [published specification](https://github.com/lorenzh/pulk/blob/fae911f40715b77691eec4261ec6938bd340e2e5/docs/specs/061-navigation-page-data/spec.md) after Opus independently verified the integrated revision and returned READY. The final screen exports and copy were confirmed at `062ac9e`. See the [review](spec-review.md) and [approval log](log.md) for the exact revision and draft publication.
 
 ## 6. Execution decisions
 
-The numbered decisions below are part of the integrated draft. The coordinator's sign-off after cross-family verification covers the proposed decisions.
+D01–D11 belong to the approved behavior contract. The original published revision preserves their wording.
 
 | ID  | Decision and reason                                                                                                                                                                                                               | Applied in             |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
@@ -161,3 +161,9 @@ The numbered decisions below are part of the integrated draft. The coordinator's
 | D09 | Use the Machines responsive layout and repair GridList list semantics while preserving its reference geometry.                                                                                                                    | §3.7, §3.9             |
 | D10 | Preserve baseline addresses and exports. Check a fixed story inventory, executable source, source parity and branch-head evidence.                                                                                                | §3.9, §4               |
 | D11 | Apply the requester's planning-only competition exception and model bindings for this session. Keep coordinator approval pending until cross-family verification.                                                                 | §4–5                   |
+
+### Agent decisions after approval
+
+- **Catalog tests.** As groups accumulated, a single test covering every catalog page exceeded Bun's five-second deadline under concurrent browser load. Task 06 runs those assertions once per story with the same deadline. It also indexes reference cases by ID while retaining checks for duplicate IDs and required parts. The affected checks are the catalog metadata and reference inventory tests. [Task 06](tasks/06.md)
+- **Settings composition.** Page and Settings share an internal layout component. Keeping the wrapper and column customization internal preserves the public Page props. A negative type test covers that boundary. [Task 05](tasks/05.md)
+- **Auth examples.** The catalog composes the package's auth-specific alert and divider parts so copied forms reproduce the same error and spacing behavior. Tests cover local validation and copied examples. [Task 03](tasks/03.md)
