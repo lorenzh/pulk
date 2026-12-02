@@ -1,3 +1,10 @@
+import type {
+	DaemonConnection,
+	DaemonHandler,
+	DaemonMessage,
+	DaemonSend,
+} from "./daemon-message.ts";
+
 type Result<T> = T | Promise<T>;
 
 export interface BrowserIdentity {
@@ -11,6 +18,10 @@ export interface DaemonIdentity extends BrowserIdentity {
 export interface HubContext {
 	/** A public route can receive an anonymous request. */
 	readonly ownerId: string | null;
+}
+
+export interface RouteContext extends HubContext {
+	readonly send: DaemonSend;
 }
 
 export interface Authenticators {
@@ -30,16 +41,20 @@ export interface RouteAddress {
 /** The route path is relative to /api/<module> and starts with a slash. */
 export interface HubRoute extends RouteAddress {
 	readonly public?: boolean;
-	readonly fetch: (request: Request, context: HubContext) => Result<Response>;
+	readonly fetch: (request: Request, context: RouteContext) => Result<Response>;
 }
 
 export interface HubModule {
 	readonly name: string;
 	readonly authenticators?: Authenticators;
 	readonly routes?: readonly HubRoute[];
+	readonly messages?: readonly DaemonHandler[];
+	readonly outgoingMessages?: readonly string[];
 }
 
 export interface HubConfiguration {
+	/** When supplied, this evidence must agree with the authenticated destination. */
+	readonly lookupMachineOwner?: (machineId: string) => Result<string | null>;
 	/** Exact method and full mounted pathname for each allowed public route. */
 	readonly publicRoutes: readonly RouteAddress[];
 	/** Called with the original request before authentication on each matched route. */
@@ -52,5 +67,9 @@ export interface HubConfiguration {
 }
 
 export interface Hub {
+	readonly connectDaemon: (
+		request: Request,
+		write: (message: DaemonMessage) => Result<void>,
+	) => Promise<DaemonConnection | null>;
 	readonly fetch: (request: Request) => Promise<Response>;
 }

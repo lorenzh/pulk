@@ -1,3 +1,4 @@
+import type { DaemonSend } from "./daemon-message.ts";
 import type {
 	Authenticators,
 	Hub,
@@ -6,6 +7,7 @@ import type {
 } from "./hub-module.ts";
 
 export interface RegisteredRoute {
+	readonly moduleName: string;
 	readonly relativePath: string;
 	readonly isPublic: boolean;
 	readonly fetch: HubRoute["fetch"];
@@ -22,6 +24,7 @@ export function createHttpHandler(
 	authenticate: NonNullable<Authenticators["browser"]>,
 	checkCsrf: HubConfiguration["checkCsrf"],
 	checkRateLimit: HubConfiguration["checkRateLimit"],
+	sendFor: (moduleName: string, ownerId: string | null) => DaemonSend,
 ): Hub["fetch"] {
 	return async (request) => {
 		const url = new URL(request.url);
@@ -47,6 +50,10 @@ export function createHttpHandler(
 
 		const { relativePath, fetch } = route;
 		url.pathname = relativePath;
-		return fetch(new Request(url, request), context);
+		const send = sendFor(route.moduleName, context.ownerId);
+		return fetch(
+			new Request(url, request),
+			Object.freeze({ ...context, send }),
+		);
 	};
 }

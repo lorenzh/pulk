@@ -1,3 +1,4 @@
+import { createDaemons } from "./daemon.ts";
 import { createHttpHandler, type RegisteredRoute, routeKey } from "./http.ts";
 import type {
 	Authenticators,
@@ -58,7 +59,7 @@ function registerRoute(
 	}
 	if (typeof fetch !== "function")
 		throw new TypeError(`Missing route adapter: ${key}`);
-	routes.set(key, { relativePath: path, isPublic, fetch });
+	routes.set(key, { moduleName, relativePath: path, isPublic, fetch });
 }
 
 function registerRoutes(
@@ -84,13 +85,25 @@ export function composeHub(
 	configuration: HubConfiguration,
 ): Hub {
 	const browser = authenticator(modules, "browser");
-	authenticator(modules, "daemon");
+	const daemon = authenticator(modules, "daemon");
 	const routes = registerRoutes(modules, configuration.publicRoutes);
 	const { checkCsrf, checkRateLimit } = configuration;
 	if (typeof checkCsrf !== "function" || typeof checkRateLimit !== "function") {
 		throw new TypeError("Missing browser security policy");
 	}
+	const { connectDaemon, sendFor } = createDaemons(
+		modules,
+		daemon,
+		configuration.lookupMachineOwner,
+	);
 	return {
-		fetch: createHttpHandler(routes, browser, checkCsrf, checkRateLimit),
+		connectDaemon,
+		fetch: createHttpHandler(
+			routes,
+			browser,
+			checkCsrf,
+			checkRateLimit,
+			sendFor,
+		),
 	};
 }
