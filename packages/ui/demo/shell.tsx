@@ -22,6 +22,7 @@ import {
 import { choices, type Draft, edit, fieldValue } from "./edit.ts";
 import { type Theme, themes } from "./matrix.ts";
 import {
+	deviceMarker,
 	formatRoute,
 	type PublicDevice,
 	parseRoute,
@@ -31,6 +32,7 @@ import {
 import {
 	type Args,
 	type Control,
+	controlsFor,
 	docsUrl,
 	presetOf,
 	resolve,
@@ -183,6 +185,7 @@ function ControlField({
 }
 
 type PanelProps = {
+	device: PublicDevice;
 	story: Story;
 	preset: StoryPreset;
 	args: Args;
@@ -192,24 +195,34 @@ type PanelProps = {
 };
 
 // The controls of the selected preset and the JSX of its example, in the preset's tab panel.
-function Panel({ story, preset, args, drafts, container, onEdit }: PanelProps) {
+function Panel({
+	story,
+	preset,
+	args,
+	drafts,
+	container,
+	device,
+	onEdit,
+}: PanelProps) {
 	const state = { preset: preset.name, args, drafts };
-	const code = story.code(preset.name, args);
+	const marker = deviceMarker(device);
+	const controls = controlsFor(preset, marker);
+	const code = story.code(preset.name, args, marker);
 	return (
 		<div className="grid gap-6 pt-4 xl:grid-cols-2">
 			<section aria-label="Props" className="flex flex-col gap-4">
-				{preset.controls.length === 0 && (
+				{controls.length === 0 && (
 					<p className="m-0 text-muted-foreground text-sm">
 						This preset has fixed content and no editable props.
 					</p>
 				)}
-				{preset.controls.map((key) => {
+				{controls.map((key) => {
 					const declared = story.controls[key];
 					if (!declared || args[key] === undefined) return null;
 					// A select offers only the values an edit of this selection accepts.
 					const control: Control =
 						declared.type === "select"
-							? { ...declared, options: choices(story, state, key) }
+							? { ...declared, options: choices(story, state, key, marker) }
 							: declared;
 					return (
 						<div key={key} data-control={key}>
@@ -302,7 +315,7 @@ export function Catalog({ stories, address, connect }: CatalogProps) {
 	// one; a preset without controls has its tab.
 	const focusControl = () => {
 		if (!story || !preset) return;
-		const keys = preset.controls;
+		const keys = controlsFor(preset, deviceMarker(route.device));
 		const key =
 			[story.focus, lastControl.current].find(
 				(candidate): candidate is string =>
@@ -369,7 +382,7 @@ export function Catalog({ stories, address, connect }: CatalogProps) {
 			...route,
 			slug: target.slug,
 			story: target,
-			selection: resolve(target, undefined, {}),
+			selection: resolve(target, undefined, {}, deviceMarker(route.device)),
 		});
 		if (next === hash) return;
 		address.push(next);
@@ -381,14 +394,23 @@ export function Catalog({ stories, address, connect }: CatalogProps) {
 	const choosePreset = (name: string) => {
 		if (!story) return;
 		setDrafts({});
-		commit({ ...route, selection: resolve(story, name, {}) });
+		commit({
+			...route,
+			selection: resolve(story, name, {}, deviceMarker(route.device)),
+		});
 	};
 
 	// A valid input commits on its own, whatever the other fields hold; an invalid one stays a
 	// draft with its error, and preview, code and link keep the last valid example (edit.ts).
 	const editField = (key: string, raw: string) => {
 		if (!story || !selection) return;
-		const next = edit(story, { ...selection, drafts }, key, raw);
+		const next = edit(
+			story,
+			{ ...selection, drafts },
+			key,
+			raw,
+			deviceMarker(route.device),
+		);
 		setDrafts(next.drafts);
 		if (next.args !== selection.args) {
 			commit({
@@ -546,6 +568,7 @@ export function Catalog({ stories, address, connect }: CatalogProps) {
 											preset={preset}
 											args={selection.args}
 											drafts={drafts}
+											device={route.device}
 											container={root}
 											onEdit={editField}
 										/>

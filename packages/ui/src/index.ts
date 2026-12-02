@@ -1,9 +1,21 @@
 export {
+	AppShell,
+	type AppShellPanel,
+	type AppShellProps,
+	type ShellNav,
+} from "./components/app-shell.tsx";
+export {
 	ApprovalCard,
 	type ApprovalCardProps,
 	type ApprovalDecision,
 	type ApprovalLabels,
 } from "./components/approval-card.tsx";
+export {
+	AuthCard,
+	AuthCardAlert,
+	AuthCardDivider,
+	type AuthCardProps,
+} from "./components/auth-card.tsx";
 export {
 	Badge,
 	type BadgeProps,
@@ -135,6 +147,13 @@ export type {
 	ComposerTrigger,
 } from "./components/composer-query.ts";
 export {
+	DataTable,
+	type DataTableColumn,
+	type DataTableProps,
+	type DataTableRow,
+	type DataTableStatus,
+} from "./components/data-table.tsx";
+export {
 	Dialog,
 	type DialogBody,
 	type DialogProps,
@@ -147,12 +166,27 @@ export {
 } from "./components/empty-state.tsx";
 export { Field, type FieldProps } from "./components/field.tsx";
 export {
+	GridList,
+	type GridListCell,
+	type GridListColumn,
+	type GridListProps,
+	type GridListRow,
+} from "./components/grid-list.tsx";
+export {
 	Icon,
 	type IconName,
 	type IconProps,
 	type IconSize,
 } from "./components/icon.tsx";
 export { Input, type InputProps } from "./components/input.tsx";
+export {
+	ItemList,
+	type ItemListCheckRow,
+	type ItemListLinkRow,
+	type ItemListProps,
+	type ItemListRow,
+	type ItemListStaticRow,
+} from "./components/item-list.tsx";
 export {
 	type KeyboardShortcut,
 	type KeyboardShortcutGroup,
@@ -165,6 +199,7 @@ export {
 	type LoaderProps,
 	type LoaderSize,
 } from "./components/loader.tsx";
+export { Logo, type LogoProps } from "./components/logo.tsx";
 export {
 	type MemoryDecision,
 	MemoryEntry,
@@ -218,6 +253,14 @@ export {
 	type OptionCardProps,
 } from "./components/option-card.tsx";
 export {
+	Page,
+	type PageFooter,
+	type PageProps,
+	type PageSection,
+	type PageSpacing,
+	type PageWidth,
+} from "./components/page.tsx";
+export {
 	SegmentedControl,
 	type SegmentedControlName,
 	type SegmentedControlOption,
@@ -230,6 +273,13 @@ export {
 	type SelectProps,
 	type SelectWidth,
 } from "./components/select.tsx";
+export {
+	Settings,
+	type SettingsContent,
+	type SettingsProps,
+	type SettingsSection,
+	type SettingsView,
+} from "./components/settings.tsx";
 export {
 	SidebarItem,
 	type SidebarItemCount,
@@ -258,4 +308,5 @@ export {
 	type ToolCallProps,
 	type ToolCallState,
 } from "./components/tool-call.tsx";
+export type { Device } from "./device.ts";
 export { type ClassValue, cn } from "./lib/cn.ts";

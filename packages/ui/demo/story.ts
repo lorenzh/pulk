@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import type { Case, CaseRender } from "./cases.ts";
+import type { Device } from "./matrix.ts";
 import { type ExampleModule, toJsx, toModule } from "./source.ts";
 
 /** The keys of the route: no story uses one as its slug or as a control. */
@@ -54,6 +55,8 @@ export type StoryMode = "drift" | "preview" | "code";
 
 export type StoryContext = {
 	mode: StoryMode;
+	/** The device selected by the catalog route or case matrix. */
+	device: Device;
 	/** The portal target of an overlay; `null` in code mode. */
 	container: HTMLElement | null;
 	/** The `data-part` marker of the drift check; empty in the other modes. */
@@ -76,6 +79,14 @@ export type Preset<P, A> = {
 	parts?: Record<string, string>;
 	/** The controls that apply; without it, all. A composed preset fixes the rest. */
 	controls?: readonly (keyof A & string)[];
+	/** Devices where the argument can override the preset. */
+	controlDevices?: Readonly<
+		Partial<Record<keyof A & string, readonly Device[]>>
+	>;
+	/** Devices that show the editor for an argument that the route can still retain. */
+	editorDevices?: Readonly<
+		Partial<Record<keyof A & string, readonly Device[]>>
+	>;
 	/** The props of a composed preset, with its fixed content. */
 	props?: PropsBuilder<P, A>;
 	/** The layout of a composed preset around the component, or another view of its group. */
@@ -85,7 +96,7 @@ export type Preset<P, A> = {
 /** Renders the example from its complete props. */
 export type StoryRender<P> = (props: P, context: StoryContext) => ReactElement;
 
-export type StoryDefinition<P, A extends Args & ArgsFor<P, A>> = {
+type Definition<P, A extends Args> = {
 	slug: string;
 	title: string;
 	/** The `hx-` classes of docs/design/bundle.css that the component implements. */
@@ -111,10 +122,26 @@ export type StoryDefinition<P, A extends Args & ArgsFor<P, A>> = {
 	 * A stateful example: the copied code is a module with `function Example`, its state and the
 	 * handlers the page passes, printed from the same tree as the preview (source.ts).
 	 */
-	example?: (args: A, preset: string) => ExampleModule | undefined;
+	example?: (
+		args: A,
+		preset: string,
+		context: StoryContext,
+	) => ExampleModule | undefined;
 	/** The JSX of an example the printer cannot reproduce (state, handlers). */
-	source?: (args: A, preset: string) => string;
+	source?: (args: A, preset: string, context: StoryContext) => string;
 };
+
+export type StoryDefinition<P, A extends Args & ArgsFor<P, A>> = Definition<
+	P,
+	A
+>;
+
+/** Scalar controls for a composition can describe nested content or a choice of props. */
+type CompositionArgs = Args & { [K in ReservedKey]?: never };
+export type CompositionDefinition<P, A extends CompositionArgs> = Definition<
+	P,
+	A
+>;
 
 export type StoryPreset = {
 	name: string;
@@ -122,6 +149,8 @@ export type StoryPreset = {
 	parts: Record<string, string> | undefined;
 	/** The applicable controls in declaration order. */
 	controls: readonly string[];
+	controlDevices?: Readonly<Partial<Record<string, readonly Device[]>>>;
+	editorDevices?: Readonly<Partial<Record<string, readonly Device[]>>>;
 };
 
 export type StoryConstraint = {
@@ -147,7 +176,7 @@ export type Story = {
 	focus?: string | undefined;
 	seed: (args: Args, changed: string) => Args;
 	render: (preset: string, args: Args, context: StoryContext) => ReactElement;
-	code: (preset: string, args: Args) => string;
+	code: (preset: string, args: Args, device?: Device) => string;
 };
 
 export type Selection = { preset: string; args: Args };
@@ -200,6 +229,30 @@ export function presetOf(story: Story, name: string | undefined): StoryPreset {
 	return story.presets.find((preset) => preset.name === name) ?? story.fallback;
 }
 
+/** Arguments that a route may store for this preset and device. */
+export function routeControlsFor(
+	preset: StoryPreset,
+	device: Device,
+): readonly string[] {
+	const { controls, controlDevices } = preset;
+	if (!controlDevices) return controls;
+	return controls.filter(
+		(key) => controlDevices[key]?.includes(device) ?? true,
+	);
+}
+
+/** Editors available on this device. A hidden editor can still have a saved value. */
+export function controlsFor(
+	preset: StoryPreset,
+	device: Device,
+): readonly string[] {
+	const keys = routeControlsFor(preset, device);
+	const { editorDevices } = preset;
+	return editorDevices
+		? keys.filter((key) => editorDevices[key]?.includes(device) ?? true)
+		: keys;
+}
+
 // Puts the fields of every failed constraint back to the preset, pass by pass, until the args
 // are valid. A registered preset is valid, so each pass removes at least one override.
 function restore(story: Story, base: Args, args: Args): Args {
@@ -228,10 +281,11 @@ export function resolve(
 	story: Story,
 	preset: string | undefined,
 	overrides: Readonly<Record<string, string | undefined>>,
+	device: Device = "desktop",
 ): Selection {
 	const base = presetOf(story, preset);
 	const args: Record<string, ArgValue> = { ...base.args };
-	for (const key of base.controls) {
+	for (const key of routeControlsFor(base, device)) {
 		const control = story.controls[key];
 		const raw = overrides[key];
 		const value =
@@ -262,7 +316,7 @@ function isControl(value: unknown): value is Control {
 	);
 }
 
-const codeContext: StoryContext = {
+const codeContext: Omit<StoryContext, "device"> = {
 	mode: "code",
 	container: null,
 	mark: () => ({}),
@@ -335,7 +389,10 @@ function typedArgs<A extends Args>(
 function checkedPreset(
 	slug: string,
 	name: string,
-	preset: Pick<Preset<unknown, Args>, "args" | "parts" | "controls">,
+	preset: Pick<
+		Preset<unknown, Args>,
+		"args" | "parts" | "controls" | "controlDevices" | "editorDevices"
+	>,
 	controls: Readonly<Record<string, Control>>,
 	constraints: readonly StoryConstraint[],
 ): StoryPreset {
@@ -352,6 +409,8 @@ function checkedPreset(
 		args: preset.args,
 		parts: preset.parts,
 		controls: keys.filter((key) => applicable.includes(key)),
+		...(preset.controlDevices && { controlDevices: preset.controlDevices }),
+		...(preset.editorDevices && { editorDevices: preset.editorDevices }),
 	};
 }
 
@@ -394,63 +453,81 @@ export function story<P>(component: (props: P) => ReactNode) {
 	return function define<A extends Args & ArgsFor<P, A>>(
 		definition: StoryDefinition<P, A>,
 	): Story {
-		const { slug } = definition;
-		const { hx, anchor } = checkedMetadata(definition);
-		const names = publicNames(slug, component, definition.components);
+		return defineStory(component, definition);
+	};
+}
 
-		const declared: [string, unknown][] = Object.entries(definition.controls);
-		const controls = checkedControls(slug, declared);
+/** Defines a story whose scalar controls belong to the example composition. */
+export function compositionStory<P>(component: (props: P) => ReactNode) {
+	return function define<A extends CompositionArgs, ExampleProps = P>(
+		definition: CompositionDefinition<ExampleProps, A>,
+	): Story {
+		return defineStory(component, definition);
+	};
+}
 
-		const typed = typedArgs<A>(slug, controls);
+function defineStory<P, A extends Args>(
+	component: (props: never) => ReactNode,
+	definition: Definition<P, A>,
+): Story {
+	const { slug } = definition;
+	const { hx, anchor } = checkedMetadata(definition);
+	const names = publicNames(slug, component, definition.components);
 
-		const constraints: StoryConstraint[] = (definition.constraints ?? []).map(
-			(constraint) => ({
-				fields: constraint.fields,
-				message: constraint.message,
-				valid: (args) => constraint.valid(typed(args)),
-			}),
-		);
+	const declared: [string, unknown][] = Object.entries(definition.controls);
+	const controls = checkedControls(slug, declared);
 
-		const declaredPresets = new Map(Object.entries(definition.presets));
-		const presets: StoryPreset[] = [];
-		const presetArgs: Record<string, A> = {};
-		for (const [name, preset] of declaredPresets) {
-			presets.push(checkedPreset(slug, name, preset, controls, constraints));
-			presetArgs[name] = preset.args;
-		}
-		const fallback = fallbackOf(slug, presets);
+	const typed = typedArgs<A>(slug, controls);
 
-		const render: Story["render"] = (preset, args, context) => {
-			const declared = declaredPresets.get(preset);
-			const build = declared?.props ?? definition.props;
-			const view = declared?.render ?? definition.render;
-			return view(build(typed(args), context), context);
-		};
+	const constraints: StoryConstraint[] = (definition.constraints ?? []).map(
+		(constraint) => ({
+			fields: constraint.fields,
+			message: constraint.message,
+			valid: (args) => constraint.valid(typed(args)),
+		}),
+	);
 
-		const code: Story["code"] = (preset, args) => {
-			if (definition.source) return definition.source(typed(args), preset);
-			const element = render(preset, args, codeContext);
-			const module = definition.example?.(typed(args), preset);
-			return module ? toModule(element, names, module) : toJsx(element, names);
-		};
+	const declaredPresets = new Map(Object.entries(definition.presets));
+	const presets: StoryPreset[] = [];
+	const presetArgs: Record<string, A> = {};
+	for (const [name, preset] of declaredPresets) {
+		presets.push(checkedPreset(slug, name, preset, controls, constraints));
+		presetArgs[name] = preset.args;
+	}
+	const fallback = fallbackOf(slug, presets);
 
-		return {
-			slug,
-			title: definition.title,
-			hx,
-			anchor,
-			controls,
-			presets,
-			fallback,
-			constraints,
-			focus: definition.focus,
-			seed: (args, changed) =>
-				definition.seed
-					? definition.seed(typed(args), changed, presetArgs)
-					: args,
-			render,
-			code,
-		};
+	const render: Story["render"] = (preset, args, context) => {
+		const declared = declaredPresets.get(preset);
+		const build = declared?.props ?? definition.props;
+		const view = declared?.render ?? definition.render;
+		return view(build(typed(args), context), context);
+	};
+
+	const code: Story["code"] = (preset, args, device = "desktop") => {
+		const context: StoryContext = { ...codeContext, device };
+		if (definition.source)
+			return definition.source(typed(args), preset, context);
+		const element = render(preset, args, context);
+		const module = definition.example?.(typed(args), preset, context);
+		return module ? toModule(element, names, module) : toJsx(element, names);
+	};
+
+	return {
+		slug,
+		title: definition.title,
+		hx,
+		anchor,
+		controls,
+		presets,
+		fallback,
+		constraints,
+		focus: definition.focus,
+		seed: (args, changed) =>
+			definition.seed
+				? definition.seed(typed(args), changed, presetArgs)
+				: args,
+		render,
+		code,
 	};
 }
 
@@ -481,9 +558,10 @@ const driftMark: StoryContext["mark"] = (part) => ({ "data-part": part });
 export function storyCases(story: Story): Record<string, Case> {
 	return Object.fromEntries(
 		story.presets.map((preset): [string, Case] => {
-			const render: CaseRender = ({ container }) =>
+			const render: CaseRender = ({ container, device }) =>
 				story.render(preset.name, preset.args, {
 					mode: "drift",
+					device,
 					container,
 					mark: driftMark,
 				});

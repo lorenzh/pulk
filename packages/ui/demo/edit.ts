@@ -1,6 +1,8 @@
+import type { Device } from "./matrix.ts";
 import {
 	type ArgValue,
 	type Control,
+	controlsFor,
 	decode,
 	formatArg,
 	presetOf,
@@ -17,12 +19,19 @@ export function choices(
 	story: Story,
 	selection: Selection,
 	key: string,
+	device: Device = "desktop",
 ): readonly string[] {
 	const control = story.controls[key];
-	if (control?.type !== "select") return [];
+	if (
+		control?.type !== "select" ||
+		!controlsFor(presetOf(story, selection.preset), device).includes(key)
+	) {
+		return [];
+	}
 	const state = startEdit(selection);
 	return control.options.filter(
-		(option) => edit(story, state, key, option).drafts[key] === undefined,
+		(option) =>
+			edit(story, state, key, option, device).drafts[key] === undefined,
 	);
 }
 
@@ -94,9 +103,13 @@ export function edit(
 	state: EditState,
 	key: string,
 	raw: string,
+	device: Device = "desktop",
 ): EditState {
 	const control = story.controls[key];
-	if (!control || !presetOf(story, state.preset).controls.includes(key)) {
+	if (
+		!control ||
+		!controlsFor(presetOf(story, state.preset), device).includes(key)
+	) {
 		return state;
 	}
 	const reject = (error: string): EditState => ({
@@ -120,7 +133,7 @@ export function edit(
 			(next, [name, draft]) =>
 				draft.error === ""
 					? keepSpelling(story, next, name, draft)
-					: edit(story, next, name, draft.value),
+					: edit(story, next, name, draft.value, device),
 			{ preset: state.preset, args, drafts: spelled },
 		);
 }

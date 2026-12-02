@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { join } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
 	type ComponentType,
@@ -12,14 +14,17 @@ import { buttonStory } from "./cases/button.tsx";
 import { composerStory } from "./cases/composer.tsx";
 import { dialogStory } from "./cases/dialog.tsx";
 import { fieldStory } from "./cases/field.tsx";
+import { logoStory } from "./cases/logo.tsx";
 import { optionCardStory } from "./cases/option-card.tsx";
 import { stories } from "./cases.ts";
 import { edit, startEdit } from "./edit.ts";
+import { devices } from "./matrix.ts";
 import { toJsx, toModule } from "./source.ts";
 import { Meter, meterStory } from "./story.fixture.tsx";
 import {
 	type ArgValue,
 	type Control,
+	controlsFor,
 	resolve,
 	type Story,
 	story,
@@ -154,10 +159,18 @@ describe("the JSX of a selection", () => {
 
 	test("every preset gives parseable TSX without drift or portal plumbing", () => {
 		const transpiler = new Bun.Transpiler({ loader: "tsx" });
+		// The standalone compositions own their local menu targets.
+		const ownTarget: Record<string, string> = {
+			"app-shell": "container={drawer}",
+			"auth-card": "container={menuHost}",
+			settings: "container={menuHost}",
+		};
 		for (const entry of [...stories, meterStory]) {
 			for (const preset of entry.presets) {
 				const jsx = entry.code(preset.name, preset.args);
-				expect(jsx).not.toMatch(/data-part|data-case|container/);
+				const target = ownTarget[entry.slug];
+				const checked = target ? jsx.replace(target, "") : jsx;
+				expect(checked).not.toMatch(/data-part|data-case|container/);
 				expect(() =>
 					transpiler.transformSync(
 						isExample(jsx) ? jsx : `export default (${jsx});`,
@@ -167,30 +180,33 @@ describe("the JSX of a selection", () => {
 		}
 	});
 
-	test("every applicable control changes the code of every preset", () => {
-		for (const entry of stories) {
-			for (const preset of entry.presets) {
-				const start = startEdit(resolve(entry, preset.name, {}));
-				const before = entry.code(start.preset, start.args);
-				for (const key of preset.controls) {
-					const control = entry.controls[key];
-					if (!control) throw new Error(`${entry.slug}: no control ${key}`);
-					const edited = alternatives(control, start.args[key])
-						.map((raw) => edit(entry, start, key, raw))
-						.find(
-							(next) =>
-								next.drafts[key] === undefined &&
-								next.args[key] !== start.args[key],
-						);
-					const where = `${entry.slug}/${preset.name}/${key}`;
-					const changed =
-						edited !== undefined &&
-						entry.code(edited.preset, edited.args) !== before;
-					expect({ where, changed }).toEqual({ where, changed: true });
+	test.each(devices)(
+		"every applicable control changes the code of every preset on %s",
+		(device) => {
+			for (const entry of stories) {
+				for (const preset of entry.presets) {
+					const start = startEdit(resolve(entry, preset.name, {}, device));
+					const before = entry.code(start.preset, start.args, device);
+					for (const key of controlsFor(preset, device)) {
+						const control = entry.controls[key];
+						if (!control) throw new Error(`${entry.slug}: no control ${key}`);
+						const edited = alternatives(control, start.args[key])
+							.map((raw) => edit(entry, start, key, raw, device))
+							.find(
+								(next) =>
+									next.drafts[key] === undefined &&
+									next.args[key] !== start.args[key],
+							);
+						const where = `${entry.slug}/${preset.name}/${device}/${key}`;
+						const changed =
+							edited !== undefined &&
+							entry.code(edited.preset, edited.args, device) !== before;
+						expect({ where, changed }).toEqual({ where, changed: true });
+					}
 				}
 			}
-		}
-	});
+		},
+	);
 });
 
 describe("the stateful OptionCard example", () => {
@@ -356,4 +372,28 @@ describe("what the printer cannot reproduce", () => {
 			"default: <Meter label=y />",
 		);
 	});
+});
+
+test("an edited Logo copy compiles and mounts with the real public import", async () => {
+	const name = 'Pulk & "friends"';
+	const selection = resolve(logoStory, "auth", {});
+	const edited = edit(logoStory, startEdit(selection), "name", name);
+	const jsx = logoStory.code(edited.preset, edited.args, "tablet");
+	const folder = await mkdtemp(join(import.meta.dir, ".logo-copy-"));
+	try {
+		const path = join(folder, "copy.tsx");
+		await Bun.write(
+			path,
+			`import { Logo } from "@pulk/ui";
+export const Example = () => (${jsx});
+`,
+		);
+		const { Example } = await import(path);
+		render(<Example />);
+		const svg = screen.getByRole("img", { name });
+		expect(svg.getAttribute("width")).toBe("64");
+		expect(svg.hasAttribute("data-part")).toBe(false);
+	} finally {
+		await rm(folder, { recursive: true, force: true });
+	}
 });

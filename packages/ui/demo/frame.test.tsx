@@ -63,6 +63,19 @@ describe("the frame", () => {
 		expect(sent).toContainEqual({ kind: "ready" });
 	});
 
+	test("a device and name edit reach the mounted auth Logo", async () => {
+		const { emit, canvas } = openFrame("#/logo?preset=auth&device=tablet");
+		const svg = screen.getByRole("img", { name: "pulk" });
+		expect(svg.getAttribute("width")).toBe("64");
+		await emit({
+			kind: "select",
+			hash: "#/logo?preset=auth&device=phone&name=Pulk+%26+friends",
+		});
+		expect(screen.getByRole("img", { name: "Pulk & friends" })).toBe(svg);
+		expect(canvas.dataset.device).toBe("mobile");
+		expect(svg.getAttribute("width")).toBe("56");
+	});
+
 	test("the Dialog opens into the canvas and keeps the selected theme", () => {
 		const { canvas } = openFrame("#/dialog?theme=dark");
 		expect(canvas.contains(dialog("Connect a machine"))).toBe(true);

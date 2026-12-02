@@ -1,6 +1,8 @@
 import { join } from "node:path";
-import { caseId, type Device, devices, themes } from "./matrix.ts";
+import { caseId, type Device, devices, type Theme, themes } from "./matrix.ts";
+import { appShellReference } from "./reference/app-shell.ts";
 import { approvalCardReference } from "./reference/approval-card.ts";
+import { authCardReference } from "./reference/auth-card.ts";
 import { badgeReference } from "./reference/badge.ts";
 import { botAvatarReference } from "./reference/bot-avatar.ts";
 import { buttonReference } from "./reference/button.ts";
@@ -11,19 +13,25 @@ import { checkboxReference } from "./reference/checkbox.ts";
 import { codeBlockReference } from "./reference/code-block.ts";
 import { commandMenuReference } from "./reference/command-menu.ts";
 import { composerReference } from "./reference/composer.ts";
+import { dataTableReference } from "./reference/data-table.ts";
 import { dialogReference } from "./reference/dialog.ts";
 import { emptyStateReference } from "./reference/empty-state.ts";
 import { fieldReference } from "./reference/field.ts";
+import { gridListReference } from "./reference/grid-list.ts";
 import { iconReference } from "./reference/icon.ts";
+import { itemListReference } from "./reference/item-list.ts";
 import { keyboardShortcutsReference } from "./reference/keyboard-shortcuts.ts";
 import { keysReference } from "./reference/keys.ts";
 import { loaderReference } from "./reference/loader.ts";
+import { logoReference } from "./reference/logo.ts";
 import { memoryEntryReference } from "./reference/memory-entry.ts";
 import { menuReference } from "./reference/menu.ts";
 import { needCardReference } from "./reference/need-card.ts";
 import { optionCardReference } from "./reference/option-card.ts";
+import { pageReference } from "./reference/page.ts";
 import { segmentedControlReference } from "./reference/segmented-control.ts";
 import { selectReference } from "./reference/select.ts";
+import { settingsReference } from "./reference/settings.ts";
 import { sidebarItemReference } from "./reference/sidebar-item.ts";
 import { stateMarkReference } from "./reference/state-mark.ts";
 import { switchReference } from "./reference/switch.ts";
@@ -34,7 +42,9 @@ import { toolCallReference } from "./reference/tool-call.ts";
  * The markup of one case: the same on every device, or per device where the markup itself depends
  * on it (the command menu, whose phone rules bundle.css scopes to `.hx-shell[data-device]`).
  */
-export type ReferenceMarkup = string | ((device: Device) => string);
+export type ReferenceMarkup =
+	| string
+	| ((device: Device, theme: Theme) => string);
 
 /** The reference page: component name to its reference markup, each case by variant name. */
 export const reference: Record<string, Record<string, ReferenceMarkup>> = {
@@ -67,6 +77,14 @@ export const reference: Record<string, Record<string, ReferenceMarkup>> = {
 	composer: composerReference,
 	"command-menu": commandMenuReference,
 	"keyboard-shortcuts": keyboardShortcutsReference,
+	logo: logoReference,
+	"app-shell": appShellReference,
+	"auth-card": authCardReference,
+	page: pageReference,
+	"item-list": itemListReference,
+	settings: settingsReference,
+	"grid-list": gridListReference,
+	"data-table": dataTableReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).
@@ -98,7 +116,7 @@ export function renderReference(): string {
 			themes.flatMap((theme) =>
 				devices.map(
 					(device) =>
-						`<div data-case="${caseId(component, variant, theme, device)}" data-theme="${theme}" data-device="${device}">${typeof html === "function" ? html(device) : html}</div>`,
+						`<div data-case="${caseId(component, variant, theme, device)}" data-theme="${theme}" data-device="${device}">${typeof html === "function" ? html(device, theme) : html}</div>`,
 				),
 			),
 		),

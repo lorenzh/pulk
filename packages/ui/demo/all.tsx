@@ -96,7 +96,7 @@ function CaseView({ entry }: { entry: Entry }) {
 			data-theme={entry.theme}
 			data-device={entry.device}
 		>
-			{wrapper && render({ container: wrapper })}
+			{wrapper && render({ container: wrapper, device: entry.device })}
 		</div>
 	);
 }

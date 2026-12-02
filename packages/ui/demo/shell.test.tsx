@@ -14,7 +14,13 @@ import type { Connect, FrameMessage, ShellMessage } from "./bridge.ts";
 import { stories } from "./cases.ts";
 import { Catalog } from "./shell.tsx";
 import { Meter } from "./story.fixture.tsx";
-import { type Control, docsUrl, type Story, story } from "./story.ts";
+import {
+	type Control,
+	controlsFor,
+	docsUrl,
+	type Story,
+	story,
+} from "./story.ts";
 import { phoneWidth, tabletWidth } from "./viewport.ts";
 
 // The browser's address of the shell: a history of hashes, Back and Forward, and a link opened
@@ -247,8 +253,9 @@ describe("the sidebar", () => {
 });
 
 describe("a component page", () => {
-	test("every group names its component, hx classes, docs section, controls and JSX", () => {
-		for (const entry of stories) {
+	test.each(stories)(
+		"$slug names its component, hx classes, docs section, controls and JSX",
+		(entry) => {
 			const { location, frame } = open(`#/${entry.slug}`);
 			const { fallback } = entry;
 			expect(title()).toBe(entry.title);
@@ -258,7 +265,7 @@ describe("a component page", () => {
 					.getByRole("link", { name: "Design system" })
 					.getAttribute("href"),
 			).toBe(docsUrl(entry.anchor));
-			for (const key of fallback.controls) {
+			for (const key of controlsFor(fallback, "desktop")) {
 				const control = entry.controls[key];
 				if (!control) throw new Error(`No control ${key}`);
 				expect(
@@ -268,9 +275,8 @@ describe("a component page", () => {
 			expect(jsx()).toBe(entry.code(fallback.name, fallback.args));
 			expect(location.address.hash()).toBe(`#/${entry.slug}`);
 			expect(frame.opened[0]?.hash).toBe(`#/${entry.slug}`);
-			cleanup();
-		}
-	});
+		},
+	);
 
 	test("a shared link restores preset, controls, code, theme and device", () => {
 		const hash =
@@ -689,4 +695,25 @@ describe("F6", () => {
 			screen.getByRole("tab", { name: "only" }),
 		);
 	});
+});
+
+test("the Logo source follows name edits, reloads and the selected device", async () => {
+	const { location } = open("#/logo?preset=auth&device=tablet");
+	expect(jsx()).toContain('device="tablet"');
+	fireEvent.change(textbox("name"), { target: { value: 'Pulk & "friends"' } });
+	const hash = location.address.hash();
+	expect(hash).toBe(
+		"#/logo?preset=auth&name=Pulk+%26+%22friends%22&device=tablet",
+	);
+	expect(jsx()).toContain(String.raw`name={"Pulk & \"friends\""}`);
+	cleanup();
+
+	const reloaded = open(hash);
+	expect(textbox("name").value).toBe('Pulk & "friends"');
+	await reloaded.user.click(screen.getByRole("radio", { name: "Phone" }));
+	expect(jsx()).toContain('device="mobile"');
+	await reloaded.location.open("#/logo?preset=unknown&name=ignored");
+	expect(screen.queryByRole("textbox", { name: "name" })).toBeNull();
+	expect(jsx()).toContain('size="sidebar"');
+	expect(jsx()).not.toContain("ignored");
 });

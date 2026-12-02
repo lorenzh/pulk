@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
 	Button,
@@ -56,6 +56,39 @@ function focused() {
 }
 
 describe("Menu", () => {
+	test("the portalled language menu switches from its standard layout to the phone auth layout", async () => {
+		const trigger = <Button>Language</Button>;
+		const entries: MenuEntry[] = [
+			{
+				type: "radio",
+				label: "Language",
+				value: "en",
+				onValueChange: mock(),
+				options: [{ value: "en", label: "English" }],
+			},
+		];
+		const props = {
+			trigger,
+			entries,
+			defaultOpen: true,
+			variant: "language" as const,
+		};
+		const view = render(<Menu {...props} />);
+		const row = screen.getByRole("menuitemradio", { name: "English" });
+		const menu = screen.getByRole("menu");
+		expect(view.container.contains(menu)).toBe(false);
+		expect(menu.getAttribute("data-align")).toBe("start");
+		expect(menu.classList.contains("min-w-[200px]")).toBe(true);
+		expect(row.classList.contains("mobile:h-11")).toBe(true);
+		expect(row.classList.contains("mobile:text-[15px]")).toBe(true);
+
+		view.rerender(<Menu {...props} authDevice="mobile" />);
+		await waitFor(() => expect(menu.getAttribute("data-align")).toBe("end"));
+		expect(menu.classList.contains("min-w-[184px]")).toBe(true);
+		expect(row.classList.contains("h-12")).toBe(true);
+		expect(row.classList.contains("text-[16px]")).toBe(true);
+		expect(row.classList.contains("mobile:h-11")).toBe(false);
+	});
 	test("opens with Enter, names its items by their labels and is named by its trigger", async () => {
 		const user = userEvent.setup();
 		const trigger = account();

@@ -15,9 +15,6 @@ the design system ([`docs/design-system.md`](../../docs/design-system.md)) and o
 the same style. It holds no data access and no app state. Only this package sets the look with
 Tailwind classes. It imports no workspace.
 
-The components listed below are the first slice (change 034) plus the composed and chat components
-(change 060). The other components of the design system, such as the app shell, are future work.
-
 ## Public entries
 
 | Entry                 | File             | Content                                                                    |
@@ -37,6 +34,14 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `Badge`                                                                                                                                                       | `hx-badge` and its variants, `hx-badge--mono`; not `hx-count`                                                                                                                                                                                                                                                        |                     |
 | `StateMark`                                                                                                                                                   | `hx-state` with `hx-mark` (seven bot states and `loading`); not `hx-state--soft`, `hx-state--end`                                                                                                                                                                                                                    |                     |
 | `Loader`                                                                                                                                                      | `hx-loader` with `hx-loader--md` and `--lg`; not `hx-btn--busy`, `hx-skel`, `hx-skel-section`                                                                                                                                                                                                                        |                     |
+| `AppShell` ([AppShell](../../docs/design-system.md#appshell))                                                                                                 | `hx-shell`, `hx-shell-side`, `hx-shell-main`, `hx-shell-head`, `hx-shell-panel`, `hx-sidebar-header`, `hx-sidebar-foot`, `hx-scrim`, `hx-grip`                                                                                                                                                                       |                     |
+| `Logo` ([Signs → Logo](../../docs/design-system.md#logo))                                                                                                     | `hx-logo`                                                                                                                                                                                                                                                                                                            |                     |
+| `AuthCard`, `AuthCardAlert`, `AuthCardDivider` ([AuthCard](../../docs/design-system.md#authcard))                                                             | `hx-auth`, `hx-auth-tools`, `hx-auth-brand`, `hx-auth-card`, `hx-auth-error`, `hx-or`                                                                                                                                                                                                                                |                     |
+| `Page` ([Page](../../docs/design-system.md#page))                                                                                                             | `hx-page-scroll`, `hx-page-col` with `--wide`, `--list`, `--needs` and `--index`, `hx-page-section`, `hx-fields`, `hx-fields--tight`, `hx-page-foot`, `hx-skel-section`                                                                                                                                              |                     |
+| `Settings` ([Settings](../../docs/design-system.md#settings))                                                                                                 | `hx-settings`, `hx-settings-nav`, `hx-settings-body`, `hx-settings-now`, `hx-page-col--index`, `hx-page-foot--settings`                                                                                                                                                                                              |                     |
+| `ItemList` ([ItemList](../../docs/design-system.md#itemlist))                                                                                                 | `hx-list`, `hx-list-item`, `hx-items`, `hx-item`, `hx-item--wrap`, `hx-item--compact`, `hx-item--link`                                                                                                                                                                                                               |                     |
+| `GridList` ([GridList](../../docs/design-system.md#gridlist))                                                                                                 | `hx-grid-list`, `hx-grid-row`, `hx-grid-row--head`, `hx-grid-row--loading`                                                                                                                                                                                                                                           |                     |
+| `DataTable` ([DataTable](../../docs/design-system.md#datatable))                                                                                              | `hx-table`, `hx-state`, `num` on numeric columns                                                                                                                                                                                                                                                                     |                     |
 | `BotAvatar`                                                                                                                                                   | `hx-avatar` and its variants (figure, photo, human); not `hx-avatar-stack`, `hx-team-tile`                                                                                                                                                                                                                           |                     |
 | `Card`                                                                                                                                                        | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`; not `hx-section`, `hx-section-title`, `hx-kv`                                                                                                                                                                                                         |                     |
 | `Callout`                                                                                                                                                     | `hx-callout` with `--info`, `--ok`, `--warn`; not `hx-alert`, `hx-danger`                                                                                                                                                                                                                                            |                     |
@@ -69,6 +74,164 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `KeyboardShortcuts`                                                                                                                                           | `hx-shortcuts`, `hx-shortcut-group`, `hx-shortcut-title`, `hx-shortcut`; section KeyboardShortcuts                                                                                                                                                                                                                   | Dialog              |
 
 The package also exports `cn` and the prop types of every component.
+
+### AppShell
+
+Pass the current `device`, a page `title`, and a `navigationLabel`. Supply the brand, navigation,
+account, head controls, status and page body as React nodes. Give every navigation button an
+accessible name that still identifies it when the rail hides its text. Omit `nav` for the
+device default, or pass `open`, `rail` or `closed` to control it.
+
+Supply `panel` to display a titled side panel with a Close action and a named resize grip.
+`onPanelWidthChange` requests a new width. Pass it back as `panelWidth` to accept the request.
+The phone panel fills the frame. Use `drawerBindings`, `mainBindings`, `headingBindings`,
+`scrimBindings`, and the panel’s `bindings` and `gripRef` for events, focus and inert regions.
+Pass refs directly to caller-owned buttons. The example contains the phone focus cycle and
+restoration, account menu and keyboard shortcuts.
+
+Open the [default](http://localhost:3000/#/app-shell?preset=default),
+[open drawer](http://localhost:3000/#/app-shell?preset=open&device=phone),
+[rail](http://localhost:3000/#/app-shell?preset=rail),
+[resizable panel](http://localhost:3000/#/app-shell?preset=panel),
+[loading](http://localhost:3000/#/app-shell?preset=loading) and
+[offline](http://localhost:3000/#/app-shell?preset=offline) examples in the local catalog.
+
+With the catalog running, exercise the shell layout, focus, pointer resizing and copied examples
+in Chromium:
+
+```sh
+bun packages/ui/drift/app-shell.ts http://localhost:3000/
+```
+
+### Logo
+
+Set `size="sidebar"` for a 16px figure. Set `size="auth"` for a 56px figure or 64px on tablet.
+Pass `desktop`, `tablet` or `mobile` as `device`. Use `decorative` beside a visible word mark.
+When the figure stands alone, give it a `name`.
+
+Open the [sidebar](http://localhost:3000/#/logo?preset=sidebar) and
+[auth](http://localhost:3000/#/logo?preset=auth&device=tablet) presets in the local catalog.
+
+### AuthCard
+
+Pass `device`, `brand` and `heading` to `AuthCard`. Use `tools` for language and theme controls.
+For the brand, pass a decorative `Logo` beside a direct `span` containing the word mark.
+Pass a native form as children. Use `AuthCardDivider` between sign-in methods.
+Use a `Field` error below an invalid input. Place an `AuthCardAlert` above submit for a form error.
+The caller owns menu state, theme, validation and submission.
+
+For an AuthCard language menu, pass `variant="language"` and the same device as `authDevice`.
+Pass a portal target in the active theme to keep the menu styled.
+
+Open [default](http://localhost:3000/#/auth-card?preset=default),
+[error](http://localhost:3000/#/auth-card?preset=error),
+[busy](http://localhost:3000/#/auth-card?preset=busy) or
+[language menu](http://localhost:3000/#/auth-card?preset=language-menu&device=phone)
+in the local catalog. Copy any preset to get a runnable form with the same controls.
+
+```sh
+bun packages/ui/drift/auth-card.ts http://localhost:3000/
+```
+
+### Page
+
+Place `Page` inside a bounded `AppShell`. The shell owns the head and breadcrumbs.
+Pass a unique, stable key and a title for each section. Set `tight` on closely related fields.
+Use `width="wide"` for a 944px column. Set one `spacing` value for lists, needs or an index.
+The needs mode caps the column at 760px.
+
+Pass free-form content as children. Use those children for filters or empty and error states.
+Pass a named `loading` state to replace the sections with skeletons.
+Use `footer.actions` for direct buttons and `footer.note` for an optional note.
+The footer stays visible while the body scrolls. Phone actions share the space equally.
+The note appears on desktop and tablet.
+
+Open [default](http://localhost:3000/#/page?preset=default),
+[wide list](http://localhost:3000/#/page?preset=wide-list),
+[needs](http://localhost:3000/#/page?preset=needs),
+[index](http://localhost:3000/#/page?preset=index&device=phone) or
+[loading](http://localhost:3000/#/page?preset=loading) in the catalog.
+Copy a preset for a runnable shell and page.
+
+### Settings
+
+Pass the current `device`, the section navigation label, and the AppShell props in `shell`.
+Give each section a unique, stable key, title, trusted destination, and optional phone summary.
+Set `view` to an overview or a detail keyed to a section. Use section links with your router.
+Handle `onBack` by updating the view when the user can leave the phone detail.
+Keep edits in the caller so they survive a return to the overview.
+
+If Settings removes a focused element, focus can fall back to the document body.
+If the document still has focus and the body is active, Settings focuses the shell heading
+without scrolling. The heading has `tabIndex={-1}` by default.
+
+Bind the Page sections in `content` to the same section keys. Use `mode="footer"` for Save,
+`mode="notice"` for a message about immediate changes, or `mode="point-action"` for in-section actions.
+Put Settings inside your form when you need a native submit button in the footer.
+
+Open [Profile](http://localhost:3000/#/settings?preset=profile),
+[Appearance](http://localhost:3000/#/settings?preset=appearance),
+[Security](http://localhost:3000/#/settings?preset=security), or
+[phone overview](http://localhost:3000/#/settings?preset=overview&device=phone) in the catalog.
+Copy a preset for a runnable example with local Back and Save behavior.
+
+```sh
+bun packages/ui/drift/settings.ts http://localhost:3000/
+```
+
+### ItemList
+
+Give each row a title and a unique, stable key. The list keeps the supplied order.
+For `plain` rows, pass `openKey` and update it in response to `onActivate`.
+For `compact` rows, set each row's `checked` value and handle `onCheckedChange`.
+Use `actions` for buttons in `bordered` or `wrap` rows.
+Use trusted `href` values for native `link` rows.
+Put empty, loading and error content in the caller's page.
+
+Open [plain](http://localhost:3000/#/item-list?preset=plain),
+[bordered](http://localhost:3000/#/item-list?preset=bordered),
+[wrap](http://localhost:3000/#/item-list?preset=wrap),
+[compact](http://localhost:3000/#/item-list?preset=compact) or
+[link](http://localhost:3000/#/item-list?preset=link&device=phone) in the catalog.
+Copy a preset for a runnable example with the same rows and interactions.
+
+```sh
+bun packages/ui/drift/page-item-list.ts http://localhost:3000/
+```
+
+### GridList
+
+Pass the same `device` to the shell and the list. Supply `nameLabel`, ordered columns and rows,
+and the key of the comparison column to retain on tablet in `tabletColumn`.
+Give each row a name, status subline and localized `phoneSummary`. Key its `cells` by column.
+Each cell has a text value and can also have display content, such as a labelled avatar stack.
+Handle `onActivate` to open the entry. Pass `loading={{ label }}` to replace the entries with
+three skeleton rows. Put empty and error content in the caller's Page.
+Use unique, stable keys for both rows and columns.
+
+Open [machines](http://localhost:3000/#/grid-list?preset=machines) or
+[loading](http://localhost:3000/#/grid-list?preset=loading) in the catalog.
+
+### DataTable
+
+Pass ordered `columns` and `rows` with unique, stable keys. Set `numeric` on a column to
+right-align its values in mono. Key each row's cells by column. Pass a status as
+`{ state, label }` to display the state mark and its localized text.
+For a row with `interactive: true`, use text, numbers or statuses as cell values.
+Set `selectedKey` in response to `onActivate`. The table calls it once per click or Enter or Space press.
+Holding Enter or Space generates no extra calls.
+Put independent links and buttons in static rows. Use an empty array to keep only the column headers.
+Place the table in a Page section to replace it with Page loading content.
+
+Open [static](http://localhost:3000/#/data-table?preset=static),
+[interactive](http://localhost:3000/#/data-table?preset=interactive) or
+[empty](http://localhost:3000/#/data-table?preset=empty) in the catalog.
+
+With the catalog running, exercise the responsive list, native table interactions and all five copied examples in Chromium.
+
+```sh
+bun packages/ui/drift/grid-list-data-table.ts http://localhost:3000/
+```
 
 ### Menu and Dialog options
 
@@ -228,7 +391,9 @@ stop with the dev server: after Ctrl+C, `pgrep -af "tailwindcss -i src/styles.cs
   ```
 
   An edit replaces the history entry and writes the address at once, so reload and a pasted link
-  restore the same state. An unknown preset gives the story's named default preset, or else the
+  restore the same state. Phone hides the panel width, footer note and Settings navigation label
+  editors. The link keeps their values through a reload or a switch back to desktop or tablet.
+  An unknown preset gives the story's named default preset, or else the
   first declared one. Independent valid settings survive: a bad value reverts only its own
   control, and theme and device are read separately. Arguments that fail a joint constraint
   revert together to the preset's values. For example, a `Button` with `icon` and no accessible
@@ -285,6 +450,12 @@ variable. In the cloud sandbox:
 
 ```sh
 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium bun run drift
+```
+
+With the catalog running, check Logo sizing, share links and copied JSX in Chromium:
+
+```sh
+bun packages/ui/drift/logo.ts http://localhost:3000/
 ```
 
 The drift check is a head gate. It runs neither in CI nor in the git hooks, and `bun test` starts
@@ -384,6 +555,10 @@ export const badgeStory = story(Badge)<BadgeArgs>({
   `boolean`, `text` (`required` rejects blank text) or `number` (`min` and `max`). TypeScript
   checks the args against the props of the component. A key that is no prop, or a value the
   prop does not take, is a type error.
+- Use `compositionStory(Component)<Args>` for scalar controls such as a nested row title.
+  Its props builder still returns the component's public props.
+  Every preset gives a valid value for each control, including hidden controls.
+  Keep structured content in the preset's props builder.
 - `props` builds the complete props from the args and `render` renders them. A preset may bring
   its own `props` and `render`, and its `controls` lists the args that stay editable; the rest is
   fixed (the footer of the `Dialog` presets). `parts` of a preset maps a CSS selector to a
@@ -393,6 +568,8 @@ export const badgeStory = story(Badge)<BadgeArgs>({
   several args, such as an icon button that needs a label). A story that does not fails when the
   catalog loads, with the slug and the reason. A link or edit that breaks a constraint gets the
   fields of that constraint back from the preset. `seed` completes the args after an edit.
+- The selected `device` is part of the context in preview, drift and copied code.
+  Code mode passes a null portal target and empty markers.
 - The copied JSX is printed from the same element tree as the preview, so it cannot drift. Where
   that is not enough, a story declares an adapter: `example` for a stateful example (the copy
   becomes a module with `function Example`, its `useState` and the handlers the page passes) or
