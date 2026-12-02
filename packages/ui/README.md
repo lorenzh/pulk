@@ -40,6 +40,8 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `Page` ([Page](../../docs/design-system.md#page))                                                                                                             | `hx-page-scroll`, `hx-page-col` with `--wide`, `--list`, `--needs` and `--index`, `hx-page-section`, `hx-fields`, `hx-fields--tight`, `hx-page-foot`, `hx-skel-section`                                                                                                                                              |                     |
 | `Settings` ([Settings](../../docs/design-system.md#settings))                                                                                                 | `hx-settings`, `hx-settings-nav`, `hx-settings-body`, `hx-settings-now`, `hx-page-col--index`, `hx-page-foot--settings`                                                                                                                                                                                              |                     |
 | `ItemList` ([ItemList](../../docs/design-system.md#itemlist))                                                                                                 | `hx-list`, `hx-list-item`, `hx-items`, `hx-item`, `hx-item--wrap`, `hx-item--compact`, `hx-item--link`                                                                                                                                                                                                               |                     |
+| `GridList` ([GridList](../../docs/design-system.md#gridlist))                                                                                                 | `hx-grid-list`, `hx-grid-row`, `hx-grid-row--head`, `hx-grid-row--loading`                                                                                                                                                                                                                                           |                     |
+| `DataTable` ([DataTable](../../docs/design-system.md#datatable))                                                                                              | `hx-table`, `hx-state`, `num` on numeric columns                                                                                                                                                                                                                                                                     |                     |
 | `BotAvatar`                                                                                                                                                   | `hx-avatar` and its variants (figure, photo, human); not `hx-avatar-stack`, `hx-team-tile`                                                                                                                                                                                                                           |                     |
 | `Card`                                                                                                                                                        | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`; not `hx-section`, `hx-section-title`, `hx-kv`                                                                                                                                                                                                         |                     |
 | `Callout`                                                                                                                                                     | `hx-callout` with `--info`, `--ok`, `--warn`; not `hx-alert`, `hx-danger`                                                                                                                                                                                                                                            |                     |
@@ -191,6 +193,39 @@ Copy a preset for a runnable example with the same rows and interactions.
 
 ```sh
 bun packages/ui/drift/page-item-list.ts http://localhost:3000/
+```
+
+### GridList
+
+Pass the same `device` to the shell and the list. Supply `nameLabel`, ordered columns and rows,
+and the key of the comparison column to retain on tablet in `tabletColumn`.
+Give each row a name, status subline and localized `phoneSummary`. Key its `cells` by column.
+Each cell has a text value and can also have display content, such as a labelled avatar stack.
+Handle `onActivate` to open the entry. Pass `loading={{ label }}` to replace the entries with
+three skeleton rows. Put empty and error content in the caller's Page.
+Use unique, stable keys for both rows and columns.
+
+Open [machines](http://localhost:3000/#/grid-list?preset=machines) or
+[loading](http://localhost:3000/#/grid-list?preset=loading) in the catalog.
+
+### DataTable
+
+Pass ordered `columns` and `rows` with unique, stable keys. Set `numeric` on a column to
+right-align its values in mono. Key each row's cells by column. Pass a status as
+`{ state, label }` to display the state mark and its localized text.
+For a row with `interactive: true`, use text, numbers or statuses as cell values.
+Set `selectedKey` in response to `onActivate`. The table calls it on each click, Enter or Space.
+Put independent links and buttons in static rows. Use an empty array to keep only the column headers.
+Place the table in a Page section to replace it with Page loading content.
+
+Open [static](http://localhost:3000/#/data-table?preset=static),
+[interactive](http://localhost:3000/#/data-table?preset=interactive) or
+[empty](http://localhost:3000/#/data-table?preset=empty) in the catalog.
+
+With the catalog running, exercise the responsive list, native table interactions and all five copied examples in Chromium.
+
+```sh
+bun packages/ui/drift/grid-list-data-table.ts http://localhost:3000/
 ```
 
 ### Menu and Dialog options

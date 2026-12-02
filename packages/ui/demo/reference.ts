@@ -13,9 +13,11 @@ import { checkboxReference } from "./reference/checkbox.ts";
 import { codeBlockReference } from "./reference/code-block.ts";
 import { commandMenuReference } from "./reference/command-menu.ts";
 import { composerReference } from "./reference/composer.ts";
+import { dataTableReference } from "./reference/data-table.ts";
 import { dialogReference } from "./reference/dialog.ts";
 import { emptyStateReference } from "./reference/empty-state.ts";
 import { fieldReference } from "./reference/field.ts";
+import { gridListReference } from "./reference/grid-list.ts";
 import { iconReference } from "./reference/icon.ts";
 import { itemListReference } from "./reference/item-list.ts";
 import { keyboardShortcutsReference } from "./reference/keyboard-shortcuts.ts";
@@ -81,6 +83,8 @@ export const reference: Record<string, Record<string, ReferenceMarkup>> = {
 	page: pageReference,
 	"item-list": itemListReference,
 	settings: settingsReference,
+	"grid-list": gridListReference,
+	"data-table": dataTableReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

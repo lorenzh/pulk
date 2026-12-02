@@ -147,6 +147,13 @@ export type {
 	ComposerTrigger,
 } from "./components/composer-query.ts";
 export {
+	DataTable,
+	type DataTableColumn,
+	type DataTableProps,
+	type DataTableRow,
+	type DataTableStatus,
+} from "./components/data-table.tsx";
+export {
 	Dialog,
 	type DialogBody,
 	type DialogProps,
@@ -158,6 +165,13 @@ export {
 	type EmptyStateProps,
 } from "./components/empty-state.tsx";
 export { Field, type FieldProps } from "./components/field.tsx";
+export {
+	GridList,
+	type GridListCell,
+	type GridListColumn,
+	type GridListProps,
+	type GridListRow,
+} from "./components/grid-list.tsx";
 export {
 	Icon,
 	type IconName,

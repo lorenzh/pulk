@@ -253,8 +253,9 @@ describe("the sidebar", () => {
 });
 
 describe("a component page", () => {
-	test("every group names its component, hx classes, docs section, controls and JSX", () => {
-		for (const entry of stories) {
+	test.each(stories)(
+		"$slug names its component, hx classes, docs section, controls and JSX",
+		(entry) => {
 			const { location, frame } = open(`#/${entry.slug}`);
 			const { fallback } = entry;
 			expect(title()).toBe(entry.title);
@@ -274,9 +275,8 @@ describe("a component page", () => {
 			expect(jsx()).toBe(entry.code(fallback.name, fallback.args));
 			expect(location.address.hash()).toBe(`#/${entry.slug}`);
 			expect(frame.opened[0]?.hash).toBe(`#/${entry.slug}`);
-			cleanup();
-		}
-	});
+		},
+	);
 
 	test("a shared link restores preset, controls, code, theme and device", () => {
 		const hash =

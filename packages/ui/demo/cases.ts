@@ -12,9 +12,11 @@ import { checkboxStory } from "./cases/checkbox.tsx";
 import { codeBlockStory } from "./cases/code-block.tsx";
 import { commandMenuStory } from "./cases/command-menu.tsx";
 import { composerStory } from "./cases/composer.tsx";
+import { dataTableStory } from "./cases/data-table.tsx";
 import { dialogStory } from "./cases/dialog.tsx";
 import { emptyStateStory } from "./cases/empty-state.tsx";
 import { fieldStory } from "./cases/field.tsx";
+import { gridListStory } from "./cases/grid-list.tsx";
 import { iconStory } from "./cases/icon.tsx";
 import { itemListStory } from "./cases/item-list.tsx";
 import { keyboardShortcutsStory } from "./cases/keyboard-shortcuts.tsx";
@@ -92,6 +94,8 @@ export const stories: readonly Story[] = registerStories([
 	pageStory,
 	itemListStory,
 	settingsStory,
+	gridListStory,
+	dataTableStory,
 ]);
 
 /** The catalog of the drift check: component name to its cases, each case by preset name. */

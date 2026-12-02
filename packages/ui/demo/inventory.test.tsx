@@ -49,11 +49,22 @@ afterEach(cleanup);
 
 let referenceDocument: Document | undefined;
 
+// This reference document is immutable. Keep all matches so duplicate case IDs still fail.
+const referenceCases = new Map<string, Element[]>();
 function referenceInventory() {
-	referenceDocument ??= new DOMParser().parseFromString(
+	if (referenceDocument) return referenceDocument;
+	referenceDocument = new DOMParser().parseFromString(
 		renderReference(),
 		"text/html",
 	);
+	for (const wrapper of referenceDocument.querySelectorAll<HTMLElement>(
+		"[data-case]",
+	)) {
+		const id = wrapper.dataset.case ?? "";
+		const matches = referenceCases.get(id);
+		if (matches) matches.push(wrapper);
+		else referenceCases.set(id, [wrapper]);
+	}
 	return referenceDocument;
 }
 
@@ -92,7 +103,10 @@ const requiredParts = {
 };
 
 function checkParts(root: ParentNode, id: string, parts: readonly string[]) {
-	const wrappers = root.querySelectorAll(`[data-case="${id}"]`);
+	const wrappers =
+		root === referenceDocument
+			? (referenceCases.get(id) ?? [])
+			: root.querySelectorAll(`[data-case="${id}"]`);
 	expect({ id, count: wrappers.length }).toEqual({ id, count: 1 });
 	for (const part of parts) {
 		const count = wrappers[0]?.querySelectorAll(`[data-part="${part}"]`).length;
@@ -360,3 +374,55 @@ test("all 24 Settings cases have the required parts on each side", () => {
 		checkParts(live.container, id, parts);
 	}
 });
+
+const dataCases = [
+	...matrix("grid-list", "machines").map((id) => ({
+		id,
+		parts: [
+			"frame",
+			"row",
+			"name",
+			"subline",
+			"chevron",
+			...(!id.endsWith("/mobile") ? ["bots"] : []),
+			...(id.endsWith("/desktop") ? ["header", "harnesses", "version"] : []),
+		],
+	})),
+	...matrix("grid-list", "loading").map((id) => ({
+		id,
+		parts: ["frame", "skeleton", "skeleton-bar"],
+	})),
+	...["static", "interactive", "empty"].flatMap((preset) =>
+		matrix("data-table", preset).map((id) => ({
+			id,
+			parts: [
+				"table",
+				"header",
+				...(preset === "empty"
+					? []
+					: ["row", "ordinary", "numeric", "status", "state"]),
+				...(preset === "interactive" ? ["selected-row"] : []),
+			],
+		})),
+	),
+];
+test("the 30 GridList and DataTable cases complete the 1,296-case matrix", () => {
+	expect(dataCases).toHaveLength(30);
+	expect(
+		entries
+			.filter((e) => /^(grid-list|data-table)\//.test(e.key))
+			.map((e) => e.id),
+	).toEqual(dataCases.map((e) => e.id));
+	const ref = referenceInventory();
+	expect(entries).toHaveLength(1296);
+	expect(ref.querySelectorAll("[data-case]")).toHaveLength(entries.length);
+});
+
+test.each(dataCases)(
+	"both sides contain the required parts of $id",
+	({ id, parts }) => {
+		const live = render(<AllCases route={{ kind: "case", id }} />);
+		checkParts(referenceInventory(), id, parts);
+		checkParts(live.container, id, parts);
+	},
+);
