@@ -19,7 +19,9 @@ Adds AppShell, Logo, AuthCard, Page, Settings, ItemList, GridList and DataTable 
 
 All six packets passed independent verification. Branch review found a breadcrumb touch target that depended on example styling. AppShell now supplies it to bare links. The corrected product head `882de296f77dabcfbf20ab5c262f161d8e0ab18b` passed independent comprehension and correctness review in cycle 2. [Review and gate results](https://github.com/lorenzh/pulk/blob/061-navigation-page-data/docs/specs/061-navigation-page-data/review.md)
 
-623 tests passed. Chromium compared 1,296 cases with zero differences or errors and detected the injected deviation. Lint, typecheck, workspace boundaries, coverage and dependency audit passed. [Baseline](https://github.com/lorenzh/pulk/blob/061-navigation-page-data/docs/specs/061-navigation-page-data/baseline.md)
+The [feedback delta](https://github.com/lorenzh/pulk/compare/e23068e...3a1fb54) addresses all six review findings, including the phone controls, consent sizing and reduced motion. An independent re-review cleared the corrections. [Feedback verification](https://github.com/lorenzh/pulk/blob/061-navigation-page-data/docs/specs/061-navigation-page-data/review.md#pr-feedback-on-e23068e)
+
+624 tests passed. Chromium compared 1,296 cases with zero differences or errors and detected the injected deviation. Lint, typecheck, workspace boundaries, coverage and dependency audit passed. [Baseline](https://github.com/lorenzh/pulk/blob/061-navigation-page-data/docs/specs/061-navigation-page-data/baseline.md)
 
 The implementation shares layout internally between Page and Settings, composes the auth example from package parts, and runs catalog assertions per story. [Agent decisions after approval](https://github.com/lorenzh/pulk/blob/061-navigation-page-data/docs/specs/061-navigation-page-data/spec.md#agent-decisions-after-approval)
 

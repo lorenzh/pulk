@@ -25,3 +25,20 @@ The reviewers also noted that the phone Settings Back control takes the opener p
 The baseline had 500 passing tests and 1,110 catalog cases. The added 31 presets run in both themes on all three devices. The shell and Page share responsibility for the head and scroll area. Settings composes that layout, and examples exercise the same device through preview, drift and copied source.
 
 **Outcome** — Clean in cycle 2 of three. All six packets passed independent verification. Ready for handoff.
+
+## PR feedback on `e23068e`
+
+The [change request](https://github.com/lorenzh/pulk/pull/73#pullrequestreview-6148600706) reported four blocking issues and two smaller issues. The [product delta](https://github.com/lorenzh/pulk/compare/e23068e...3a1fb54) addresses all six.
+
+| Finding                  | Verification                                                                                                                                                                                                                 |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Inactive phone controls  | The original reproduction confirms that panel width, the Page note and the Settings navigation label affect the desktop preview. Phone hides all three. Route tests also cover tablet and discarding inapplicable overrides. |
+| AuthCard consent sizing  | Chromium measures 13px text, 10px vertical padding and 44px single-line or 60px two-line consent on touch devices. The original component/reference probe also passed.                                                       |
+| Reduced motion           | The AppShell probe measures a 150ms width transition by default and no transition under reduced motion.                                                                                                                      |
+| Missing ItemList marker  | The plain preset now requires `builder-subline`. Deliberately removing it from both sides fails the inventory test.                                                                                                          |
+| Settings modified clicks | A Chromium modified click opens the Appearance catalog page in a second tab while the first stays on Profile.                                                                                                                |
+| Long GridList headers    | A 72px column truncates “Installed version” and keeps its accessible text. The header measures 36px.                                                                                                                         |
+
+Claude Opus reviewed the delta. Its focused recheck accepted the existing Checkbox minimum height after inspecting the public Checkbox implementation and Chromium measurements for one and two lines. Final verdict was clean.
+
+At the corrected product head, 624 tests passed. Lint, typecheck, workspace boundaries and audit passed. Chromium compared 1,296 cases and 10,384 parts with zero differences or errors, detected the injected deviation, and passed all six focused browser scripts. These browser checks run locally as branch gates.
