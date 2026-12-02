@@ -120,13 +120,22 @@ Must not: import any other workspace or depend on an npm package.
 
 ### `packages/hub-kit`
 
-Responsibility: the `HubModule` interface and `composeHub`. It validates and registers the
-modules, runs their migrations at start in the order of registration, mounts their routes under
-`/api/<name>` behind the authenticator unless a module marks a route public, applies CSRF
-protection and the `Origin` check to every module, dispatches daemon messages by type to the
-owning module, gives modules the `send(machineId, message)` capability, and holds the event bus
-and the live channel to browsers. Two modules with the same name, a message type with two
-handlers, or a required contract without a provider stop the hub at start.
+The library composes in-process modules. It checks registrations and requires exactly one
+browser authenticator and one daemon authenticator before it returns a hub. It mounts module
+routes under `/api/<name>`. A route is public only when its module declares it public and the
+composition root allows that exact HTTP method and mounted pathname. The kit applies the
+configured rate limit, CSRF check and browser live connection origin policy.
+
+The kit dispatches daemon messages by type to the owning module. It gives each route, daemon
+handler and listener invocation its own context. The kit scopes browser updates and daemon
+sends to that context's owner. Modules check ownership of domain resources before applying
+effects. See the [Hub Kit README](../packages/hub-kit/README.md).
+
+Migration execution, module contract binding and production domain packages are deferred.
+The first remote binding must define the process trust boundary and how authenticated identity
+crosses it. It must define the behavior on failure. Record these decisions in an ADR and
+complete the rule 20 security review before shipping the binding. See the
+[constitution](CONSTITUTION.md#3--rules).
 
 Must not: import any workspace other than `packages/protocol`, `packages/db` and
 `packages/shared`, or hold domain logic.

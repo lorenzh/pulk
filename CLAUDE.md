@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 pulk is a self-hosted platform for AI bots. A daemon on each machine starts coding agents (Claude Code, Codex, Cursor) over the Agent Client Protocol. A hub serves the web UI, which shows the bot list, the chat and a detail panel. Users pair machines with the hub, create bots on them and approve the commands a bot wants to run.
 
-The repository is a monorepo skeleton with two development tools, the workspaces `packages/design-export` and `packages/check-boundaries`. The first product workspace is `packages/ui`, a component library. Nothing below describes the code architecture of the apps and the other libraries.
+The repository is a monorepo skeleton with two development tools, the workspaces `packages/design-export` and `packages/check-boundaries`. The product workspaces are `packages/ui`, a component library, and `packages/hub-kit`, the library for composing in-process hub modules.
 
 ## Commands
 
@@ -31,6 +31,7 @@ The runtime and package manager is Bun (1.4.x). Do not use npm, pnpm or yarn.
 - `apps/*` holds deployable programs, `packages/*` holds shared libraries. Both are Bun workspaces declared in the root `package.json`: a workspace is any directory under `apps/*` or `packages/*`, an app is one under `apps/*`, a library one under `packages/*`.
 - Workspaces depend on each other with `"workspace:*"`.
 - `packages/ui` (`@pulk/ui`) holds the presentational React components of the web UI, the Tailwind token stylesheet and a component catalog; see its [README](packages/ui/README.md).
+- `packages/hub-kit` (`@pulk/hub-kit`) holds hub module composition and owner-scoped delivery. See its [README](packages/hub-kit/README.md).
 - Hub and web libraries are cut by domain into `packages/<domain>-<side>`, with `<side>` one of `core`, `api`, `ui`, around the kernel (`protocol`, `db`, `acp`, `ui`, `shared`, `hub-kit`, `web-kit`). The apps only compose; the daemon is one app. See [ADR 0005](docs/adr/0005-cut-workspaces-by-domain.md) and the [dependency rules](docs/architecture.md#dependency-rules).
 - One root `tsconfig.json` covers all workspaces: strict, `moduleResolution: bundler`, `noEmit`, and `.ts` import extensions allowed. Bun runs TypeScript directly, so server code and libraries have no build step; the web UI is bundled by Bun ([ADR 0007](docs/adr/0007-web-ui-with-bun-and-react-router.md)).
 - Dev tools are pinned to exact versions in the root `package.json`.
