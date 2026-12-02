@@ -1,7 +1,8 @@
 import { join } from "node:path";
-import { caseId, type Device, devices, themes } from "./matrix.ts";
+import { caseId, type Device, devices, type Theme, themes } from "./matrix.ts";
 import { appShellReference } from "./reference/app-shell.ts";
 import { approvalCardReference } from "./reference/approval-card.ts";
+import { authCardReference } from "./reference/auth-card.ts";
 import { badgeReference } from "./reference/badge.ts";
 import { botAvatarReference } from "./reference/bot-avatar.ts";
 import { buttonReference } from "./reference/button.ts";
@@ -36,7 +37,9 @@ import { toolCallReference } from "./reference/tool-call.ts";
  * The markup of one case: the same on every device, or per device where the markup itself depends
  * on it (the command menu, whose phone rules bundle.css scopes to `.hx-shell[data-device]`).
  */
-export type ReferenceMarkup = string | ((device: Device) => string);
+export type ReferenceMarkup =
+	| string
+	| ((device: Device, theme: Theme) => string);
 
 /** The reference page: component name to its reference markup, each case by variant name. */
 export const reference: Record<string, Record<string, ReferenceMarkup>> = {
@@ -71,6 +74,7 @@ export const reference: Record<string, Record<string, ReferenceMarkup>> = {
 	"keyboard-shortcuts": keyboardShortcutsReference,
 	logo: logoReference,
 	"app-shell": appShellReference,
+	"auth-card": authCardReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).
@@ -102,7 +106,7 @@ export function renderReference(): string {
 			themes.flatMap((theme) =>
 				devices.map(
 					(device) =>
-						`<div data-case="${caseId(component, variant, theme, device)}" data-theme="${theme}" data-device="${device}">${typeof html === "function" ? html(device) : html}</div>`,
+						`<div data-case="${caseId(component, variant, theme, device)}" data-theme="${theme}" data-device="${device}">${typeof html === "function" ? html(device, theme) : html}</div>`,
 				),
 			),
 		),

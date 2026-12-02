@@ -11,6 +11,12 @@ export {
 	type ApprovalLabels,
 } from "./components/approval-card.tsx";
 export {
+	AuthCard,
+	AuthCardAlert,
+	AuthCardDivider,
+	type AuthCardProps,
+} from "./components/auth-card.tsx";
+export {
 	Badge,
 	type BadgeProps,
 	type BadgeVariant,

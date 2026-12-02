@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import type { Device } from "../device.ts";
 import { cn } from "../lib/cn.ts";
 import { Badge } from "./badge.tsx";
 import { Button } from "./button.tsx";
@@ -109,6 +110,8 @@ export type MenuProps = Omit<
 	 * edge of the window the menu flips to the other side.
 	 */
 	side?: MenuSide;
+	/** Use the sign-in layout for a language menu, even when it is portalled. */
+	authDevice?: Device;
 };
 
 /** The side of its trigger a `Menu` opens on. */
@@ -140,13 +143,21 @@ const sidebarItem = cn(
 // .hx-menu-item: the row of the language menu, 32px, 4px radius, 13/20, check at the end,
 // checked on `accent`; 44px in 15px on tablet and mobile (G1 and its font size).
 const menuItem =
-	"flex items-center justify-between gap-3 w-full h-8 px-2.5 rounded-sm border-none bg-transparent font-[family-name:var(--font-sans)] font-normal text-[13px] leading-5 text-foreground text-left cursor-pointer select-none aria-checked:bg-accent tablet:h-11 tablet:text-[15px] mobile:h-11 mobile:text-[15px]";
+	"flex items-center justify-between gap-3 w-full h-8 px-2.5 rounded-sm border-none bg-transparent font-[family-name:var(--font-sans)] font-normal text-[13px] leading-5 text-foreground text-left cursor-pointer select-none aria-checked:bg-accent";
+
+const languageSizes =
+	"tablet:h-11 tablet:text-[15px] mobile:h-11 mobile:text-[15px]";
+const authLanguageSizes: Record<Device, string> = {
+	desktop: "",
+	tablet: "h-11 text-[15px] leading-5",
+	mobile: "h-12 text-[16px] leading-5",
+};
 
 const rows: Record<MenuVariant, string> = {
 	default: sidebarItem,
 	compact: cn(sidebarItem, sidebarItemSizes.compact),
 	account: sidebarItem,
-	language: menuItem,
+	language: cn(menuItem, languageSizes),
 };
 
 // .hx-sidebar-item-name; the row of the language menu shows its text as it is.
@@ -344,10 +355,12 @@ function Entry({
 	entry,
 	variant,
 	container,
+	rowClassName,
 }: {
 	entry: MenuEntry;
 	variant: MenuVariant;
 	container: Container;
+	rowClassName: string;
 }) {
 	switch (entry.type) {
 		case "item":
@@ -355,7 +368,7 @@ function Entry({
 				<RadixMenu.Item
 					onSelect={entry.onSelect}
 					disabled={entry.disabled}
-					className={rows[variant]}
+					className={rowClassName}
 				>
 					<span className={names[variant]}>{entry.label}</span>
 					{entry.sub !== undefined && (
@@ -370,11 +383,7 @@ function Entry({
 			return <Field entry={entry} />;
 		case "submenu":
 			return (
-				<Submenu
-					entry={entry}
-					className={rows[variant]}
-					container={container}
-				/>
+				<Submenu entry={entry} className={rowClassName} container={container} />
 			);
 		case "foot":
 			// .hx-menu-foot: padding 6px 4px 2px, its button over the full width.
@@ -397,7 +406,7 @@ function Entry({
 				>
 					<RadioRows
 						options={entry.options}
-						className={rows[variant]}
+						className={rowClassName}
 						nameClassName={names[variant]}
 					/>
 				</RadixMenu.RadioGroup>
@@ -470,7 +479,7 @@ function moveByTab(event: KeyboardEvent<HTMLDivElement>) {
  * of a row and a submenu (see `MenuEntry`). In a menu with a field, Tab and Shift+Tab move
  * through the rows and the field's control in order; elsewhere Tab does not move the focus, as
  * Radix has it. The rows take their classes from `SidebarItem`. The lists after `/` and `@` (`hx-menu--list`, `hx-menu--mention`) are
- * `MenuListbox`. Not included: the language menu's context rules in `hx-auth-tools`.
+ * `MenuListbox`. Set `authDevice` on a language menu to apply the sign-in layout.
  */
 export function Menu({
 	trigger,
@@ -478,22 +487,31 @@ export function Menu({
 	variant = "default",
 	container,
 	side = "bottom",
+	authDevice,
 	...props
 }: MenuProps) {
+	const inAuth = variant === "language" && authDevice !== undefined;
+	const rowClassName = inAuth
+		? cn(menuItem, authLanguageSizes[authDevice])
+		: rows[variant];
 	return (
 		<RadixMenu.Root {...props}>
 			<RadixMenu.Trigger asChild>{trigger}</RadixMenu.Trigger>
 			<RadixMenu.Portal container={container}>
 				<RadixMenu.Content
 					side={side}
-					align="start"
+					align={inAuth ? "end" : "start"}
 					sideOffset={4}
 					onKeyDown={
 						entries.some((entry) => entry.type === "field")
 							? moveByTab
 							: undefined
 					}
-					className={cn(content, contents[variant])}
+					className={cn(
+						content,
+						contents[variant],
+						inAuth && "min-w-[184px] gap-0.5",
+					)}
 				>
 					{entries.map((entry, index) => (
 						<Entry
@@ -503,6 +521,7 @@ export function Menu({
 							entry={entry}
 							variant={variant}
 							container={container}
+							rowClassName={rowClassName}
 						/>
 					))}
 				</RadixMenu.Content>

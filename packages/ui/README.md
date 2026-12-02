@@ -36,6 +36,7 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `Loader`                                                                                                                                                      | `hx-loader` with `hx-loader--md` and `--lg`; not `hx-btn--busy`, `hx-skel`, `hx-skel-section`                                                                                                                                                                                                                        |                     |
 | `AppShell` ([AppShell](../../docs/design-system.md#appshell))                                                                                                 | `hx-shell`, `hx-shell-side`, `hx-shell-main`, `hx-shell-head`, `hx-shell-panel`, `hx-sidebar-header`, `hx-sidebar-foot`, `hx-scrim`, `hx-grip`                                                                                                                                                                       |                     |
 | `Logo` ([Signs → Logo](../../docs/design-system.md#logo))                                                                                                     | `hx-logo`                                                                                                                                                                                                                                                                                                            |                     |
+| `AuthCard`, `AuthCardAlert`, `AuthCardDivider` ([AuthCard](../../docs/design-system.md#authcard))                                                             | `hx-auth`, `hx-auth-tools`, `hx-auth-brand`, `hx-auth-card`, `hx-auth-error`, `hx-or`                                                                                                                                                                                                                                |                     |
 | `BotAvatar`                                                                                                                                                   | `hx-avatar` and its variants (figure, photo, human); not `hx-avatar-stack`, `hx-team-tile`                                                                                                                                                                                                                           |                     |
 | `Card`                                                                                                                                                        | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`; not `hx-section`, `hx-section-title`, `hx-kv`                                                                                                                                                                                                         |                     |
 | `Callout`                                                                                                                                                     | `hx-callout` with `--info`, `--ok`, `--warn`; not `hx-alert`, `hx-danger`                                                                                                                                                                                                                                            |                     |
@@ -105,6 +106,27 @@ When the figure stands alone, give it a `name`.
 
 Open the [sidebar](http://localhost:3000/#/logo?preset=sidebar) and
 [auth](http://localhost:3000/#/logo?preset=auth&device=tablet) presets in the local catalog.
+
+### AuthCard
+
+Pass `device`, `brand` and `heading` to `AuthCard`. Use `tools` for language and theme controls.
+For the brand, pass a decorative `Logo` beside a direct `span` containing the word mark.
+Pass a native form as children. Use `AuthCardDivider` between sign-in methods.
+Use a `Field` error below an invalid input. Place an `AuthCardAlert` above submit for a form error.
+The caller owns menu state, theme, validation and submission.
+
+For an AuthCard language menu, pass `variant="language"` and the same device as `authDevice`.
+Pass a portal target in the active theme to keep the menu styled.
+
+Open [default](http://localhost:3000/#/auth-card?preset=default),
+[error](http://localhost:3000/#/auth-card?preset=error),
+[busy](http://localhost:3000/#/auth-card?preset=busy) or
+[language menu](http://localhost:3000/#/auth-card?preset=language-menu&device=phone)
+in the local catalog. Copy any preset to get a runnable form with the same controls.
+
+```sh
+bun packages/ui/drift/auth-card.ts http://localhost:3000/
+```
 
 ### Menu and Dialog options
 

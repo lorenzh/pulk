@@ -8,3 +8,5 @@
 - Packet 01 accepted on attempt 1/3 by independent Opus verification and task review. 512 pass; drift: 1122 cases, 8946 parts, 7074 parts with reduced motion, 990 focused parts, 42 focused menu rows; 0 differences, 0 errors. See [packet](tasks/01.md).
 
 - Packet 02 accepted on attempt 3/3 by independent Opus verification and task review. 523 pass; drift: 1158 cases, 9280 parts, 7278 parts with reduced motion, 990 focused parts, 42 focused menu rows; 0 differences, 0 errors. See [packet](tasks/02.md).
+
+- Packet 03 accepted on attempt 2/3 by independent Opus verification and task review. 530 pass; drift: 1182 cases, 9466 parts, 7410 parts with reduced motion, 990 focused parts, 42 focused menu rows; 0 differences, 0 errors. See [packet](tasks/03.md).

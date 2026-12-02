@@ -30,6 +30,7 @@ export function caseId(
 export const overlays: ReadonlySet<string> = new Set([
 	"app-shell/open",
 	"app-shell/panel",
+	"auth-card/language-menu",
 	"select/open",
 	"menu/account",
 	"menu/compact",

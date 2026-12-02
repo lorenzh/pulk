@@ -157,14 +157,16 @@ describe("the JSX of a selection", () => {
 
 	test("every preset gives parseable TSX without drift or portal plumbing", () => {
 		const transpiler = new Bun.Transpiler({ loader: "tsx" });
+		// The standalone compositions own their local menu targets.
+		const ownTarget: Record<string, string> = {
+			"app-shell": "container={drawer}",
+			"auth-card": "container={menuHost}",
+		};
 		for (const entry of [...stories, meterStory]) {
 			for (const preset of entry.presets) {
 				const jsx = entry.code(preset.name, preset.args);
-				// The shell keeps its account menu inside the labelled drawer, including in copied code.
-				const checked =
-					entry.slug === "app-shell"
-						? jsx.replace("container={drawer}", "")
-						: jsx;
+				const target = ownTarget[entry.slug];
+				const checked = target ? jsx.replace(target, "") : jsx;
 				expect(checked).not.toMatch(/data-part|data-case|container/);
 				expect(() =>
 					transpiler.transformSync(

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, waitFor } from "@testing-library/react";
 import * as ui from "../src/index.ts";
 import { AllCases, entries } from "./all.tsx";
 import { caseId, type Device, devices, themes } from "./matrix.ts";
@@ -180,4 +180,48 @@ test("all 36 AppShell cases contain the required parts on each side", () => {
 		shellCases.map((id) => <AllCases key={id} route={{ kind: "case", id }} />),
 	);
 	checkShell(live.container);
+});
+
+// §3.3 and §3.9 define the expected AuthCard parts before either side renders.
+const authParts = [
+	"auth",
+	"frame",
+	"brand",
+	"wordmark",
+	"tools",
+	"field",
+	"submit",
+];
+const authPresets = {
+	default: authParts,
+	error: [...authParts, "error"],
+	busy: authParts,
+	"language-menu": [...authParts, "menu", "language-row"],
+};
+
+test("all 24 AuthCard cases have the required parts on each side, including the portal", async () => {
+	const cases = Object.entries(authPresets).flatMap(([preset, parts]) =>
+		matrix("auth-card", preset).map((id) => ({ id, parts })),
+	);
+	expect(cases).toHaveLength(24);
+	expect(
+		entries
+			.filter(({ key }) => key.startsWith("auth-card/"))
+			.map(({ id }) => id),
+	).toEqual(cases.map(({ id }) => id));
+
+	const reference = new DOMParser().parseFromString(
+		renderReference(),
+		"text/html",
+	);
+	expect(reference.querySelectorAll('[data-case^="auth-card/"]')).toHaveLength(
+		24,
+	);
+	const live = render(
+		cases.map(({ id }) => <AllCases key={id} route={{ kind: "case", id }} />),
+	);
+	for (const { id, parts } of cases) checkParts(reference, id, parts);
+	await waitFor(() => {
+		for (const { id, parts } of cases) checkParts(live.container, id, parts);
+	});
 });
