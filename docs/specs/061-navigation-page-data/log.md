@@ -6,3 +6,5 @@
 - Plan and preparation complete. The Opus judge chose the six-packet plan by 19–18. A separate Opus review approved it with corrections, now in the plan and task packets. All baseline checks and the bidirectional coverage map are present. Next: packet 01, one Codex implementer followed by cold verification.
 
 - Packet 01 accepted on attempt 1/3 by independent Opus verification and task review. 512 pass; drift: 1122 cases, 8946 parts, 7074 parts with reduced motion, 990 focused parts, 42 focused menu rows; 0 differences, 0 errors. See [packet](tasks/01.md).
+
+- Packet 02 accepted on attempt 3/3 by independent Opus verification and task review. 523 pass; drift: 1158 cases, 9280 parts, 7278 parts with reduced motion, 990 focused parts, 42 focused menu rows; 0 differences, 0 errors. See [packet](tasks/02.md).

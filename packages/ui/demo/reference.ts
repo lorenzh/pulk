@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { caseId, type Device, devices, themes } from "./matrix.ts";
+import { appShellReference } from "./reference/app-shell.ts";
 import { approvalCardReference } from "./reference/approval-card.ts";
 import { badgeReference } from "./reference/badge.ts";
 import { botAvatarReference } from "./reference/bot-avatar.ts";
@@ -69,6 +70,7 @@ export const reference: Record<string, Record<string, ReferenceMarkup>> = {
 	"command-menu": commandMenuReference,
 	"keyboard-shortcuts": keyboardShortcutsReference,
 	logo: logoReference,
+	"app-shell": appShellReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

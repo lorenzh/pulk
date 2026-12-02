@@ -160,7 +160,12 @@ describe("the JSX of a selection", () => {
 		for (const entry of [...stories, meterStory]) {
 			for (const preset of entry.presets) {
 				const jsx = entry.code(preset.name, preset.args);
-				expect(jsx).not.toMatch(/data-part|data-case|container/);
+				// The shell keeps its account menu inside the labelled drawer, including in copied code.
+				const checked =
+					entry.slug === "app-shell"
+						? jsx.replace("container={drawer}", "")
+						: jsx;
+				expect(checked).not.toMatch(/data-part|data-case|container/);
 				expect(() =>
 					transpiler.transformSync(
 						isExample(jsx) ? jsx : `export default (${jsx});`,

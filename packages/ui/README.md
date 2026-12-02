@@ -34,6 +34,7 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `Badge`                                                                                                                                                       | `hx-badge` and its variants, `hx-badge--mono`; not `hx-count`                                                                                                                                                                                                                                                        |                     |
 | `StateMark`                                                                                                                                                   | `hx-state` with `hx-mark` (seven bot states and `loading`); not `hx-state--soft`, `hx-state--end`                                                                                                                                                                                                                    |                     |
 | `Loader`                                                                                                                                                      | `hx-loader` with `hx-loader--md` and `--lg`; not `hx-btn--busy`, `hx-skel`, `hx-skel-section`                                                                                                                                                                                                                        |                     |
+| `AppShell` ([AppShell](../../docs/design-system.md#appshell))                                                                                                 | `hx-shell`, `hx-shell-side`, `hx-shell-main`, `hx-shell-head`, `hx-shell-panel`, `hx-sidebar-header`, `hx-sidebar-foot`, `hx-scrim`, `hx-grip`                                                                                                                                                                       |                     |
 | `Logo` ([Signs → Logo](../../docs/design-system.md#logo))                                                                                                     | `hx-logo`                                                                                                                                                                                                                                                                                                            |                     |
 | `BotAvatar`                                                                                                                                                   | `hx-avatar` and its variants (figure, photo, human); not `hx-avatar-stack`, `hx-team-tile`                                                                                                                                                                                                                           |                     |
 | `Card`                                                                                                                                                        | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`; not `hx-section`, `hx-section-title`, `hx-kv`                                                                                                                                                                                                         |                     |
@@ -67,6 +68,34 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `KeyboardShortcuts`                                                                                                                                           | `hx-shortcuts`, `hx-shortcut-group`, `hx-shortcut-title`, `hx-shortcut`; section KeyboardShortcuts                                                                                                                                                                                                                   | Dialog              |
 
 The package also exports `cn` and the prop types of every component.
+
+### AppShell
+
+Pass the current `device`, a page `title`, and a `navigationLabel`. Supply the brand, navigation,
+account, head controls, status and page body as React nodes. Give every navigation button an
+accessible name that still identifies it when the rail hides its text. Omit `nav` for the
+device default, or pass `open`, `rail` or `closed` to control it.
+
+Supply `panel` to display a titled side panel with a Close action and a named resize grip.
+`onPanelWidthChange` requests a new width. Pass it back as `panelWidth` to accept the request.
+The phone panel fills the frame. Use `drawerBindings`, `mainBindings`, `headingBindings`,
+`scrimBindings`, and the panel’s `bindings` and `gripRef` for events, focus and inert regions.
+Pass refs directly to caller-owned buttons. The example contains the phone focus cycle and
+restoration, account menu and keyboard shortcuts.
+
+Open the [default](http://localhost:3000/#/app-shell?preset=default),
+[open drawer](http://localhost:3000/#/app-shell?preset=open&device=phone),
+[rail](http://localhost:3000/#/app-shell?preset=rail),
+[resizable panel](http://localhost:3000/#/app-shell?preset=panel),
+[loading](http://localhost:3000/#/app-shell?preset=loading) and
+[offline](http://localhost:3000/#/app-shell?preset=offline) examples in the local catalog.
+
+With the catalog running, exercise the shell layout, focus, pointer resizing and copied examples
+in Chromium:
+
+```sh
+bun packages/ui/drift/app-shell.ts http://localhost:3000/
+```
 
 ### Logo
 

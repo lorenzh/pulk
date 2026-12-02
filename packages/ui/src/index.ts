@@ -1,4 +1,10 @@
 export {
+	AppShell,
+	type AppShellPanel,
+	type AppShellProps,
+	type ShellNav,
+} from "./components/app-shell.tsx";
+export {
 	ApprovalCard,
 	type ApprovalCardProps,
 	type ApprovalDecision,

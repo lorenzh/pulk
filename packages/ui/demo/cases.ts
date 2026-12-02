@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { appShellStory } from "./cases/app-shell.tsx";
 import { approvalCardStory } from "./cases/approval-card.tsx";
 import { badgeStory } from "./cases/badge.tsx";
 import { botAvatarStory } from "./cases/bot-avatar.tsx";
@@ -82,6 +83,7 @@ export const stories: readonly Story[] = registerStories([
 	commandMenuStory,
 	keyboardShortcutsStory,
 	logoStory,
+	appShellStory,
 ]);
 
 /** The catalog of the drift check: component name to its cases, each case by preset name. */

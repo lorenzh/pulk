@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 import * as ui from "../src/index.ts";
 import { AllCases, entries } from "./all.tsx";
-import { caseId, devices, themes } from "./matrix.ts";
+import { caseId, type Device, devices, themes } from "./matrix.ts";
 import { renderReference } from "./reference.ts";
 
 // Public values and story/preset addresses at product base 062ac9e.
@@ -125,4 +125,59 @@ test("the reference includes each required part in all 12 Logo cases", () => {
 	);
 	expect(reference.querySelectorAll('[data-case^="logo/"]')).toHaveLength(12);
 	checkInventory(reference);
+});
+
+// §3.1 and §3.9 define these expected parts independently of either renderer.
+const shellPresets = ["default", "open", "rail", "panel", "loading", "offline"];
+const shellCases = shellPresets.flatMap((preset) =>
+	matrix("app-shell", preset),
+);
+
+function shellParts(preset: string, device: Device) {
+	const parts = ["shell", "main", "head", "title"];
+	if (device !== "mobile" || preset === "open")
+		parts.push(
+			"navigation",
+			"navigation-head",
+			"brand",
+			"search",
+			"account-foot",
+			"account",
+		);
+	if (device === "mobile" && preset === "open") parts.push("scrim");
+	if (preset === "panel") {
+		parts.push("panel", "panel-head");
+		if (device !== "mobile") parts.push("grip");
+	}
+	if (preset === "offline") parts.push("status");
+	if (preset === "loading") parts.push("skeleton");
+	return parts;
+}
+
+function checkShell(root: ParentNode) {
+	for (const preset of shellPresets) {
+		for (const device of devices) {
+			const parts = shellParts(preset, device);
+			for (const theme of themes)
+				checkParts(root, caseId("app-shell", preset, theme, device), parts);
+		}
+	}
+}
+
+test("all 36 AppShell cases contain the required parts on each side", () => {
+	expect(
+		entries.filter((e) => e.key.startsWith("app-shell/")).map((e) => e.id),
+	).toEqual(shellCases);
+	const reference = new DOMParser().parseFromString(
+		renderReference(),
+		"text/html",
+	);
+	expect(reference.querySelectorAll('[data-case^="app-shell/"]')).toHaveLength(
+		36,
+	);
+	checkShell(reference);
+	const live = render(
+		shellCases.map((id) => <AllCases key={id} route={{ kind: "case", id }} />),
+	);
+	checkShell(live.container);
 });

@@ -28,6 +28,8 @@ export function caseId(
  * `?case=<id>`, and leaves them out of the full page. The reference page shows them with the rest.
  */
 export const overlays: ReadonlySet<string> = new Set([
+	"app-shell/open",
+	"app-shell/panel",
 	"select/open",
 	"menu/account",
 	"menu/compact",
