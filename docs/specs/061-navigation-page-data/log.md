@@ -20,3 +20,5 @@
 - All six packets have passing independent verification and task review. The sixth packet completes the product at `d12e3ff`. The current spec records the original approval and post-approval technical decisions. Next: branch comprehension and correctness checks.
 
 - Branch review cycle 1 examined `4276d135f38646611eababc71a6070f43329818a`. Comprehension passed. Correctness found that the example owned the breadcrumb touch area. All gates had passed, including `bun run drift` with 1,296 cases, zero differences and zero errors. The correction moves touch sizing into AppShell and adds a Chromium probe with a bare caller anchor. It also covers keyboard repeat and the blocked bot label and documents Settings focus recovery. Next: independent review and branch gates on the corrected head.
+
+- Branch review cycle 2 passed at `882de296f77dabcfbf20ab5c262f161d8e0ab18b`. Both independent verdicts are clear. Locked install, static checks, 623 tests, audit and browser gates passed. `bun run drift` compared 1,296 cases with zero differences or errors. [Branch review](review.md). Next: publish the reviewed handoff.
