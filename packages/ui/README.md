@@ -37,6 +37,8 @@ doc comment also lists the classes of that section that this slice leaves out.
 | `AppShell` ([AppShell](../../docs/design-system.md#appshell))                                                                                                 | `hx-shell`, `hx-shell-side`, `hx-shell-main`, `hx-shell-head`, `hx-shell-panel`, `hx-sidebar-header`, `hx-sidebar-foot`, `hx-scrim`, `hx-grip`                                                                                                                                                                       |                     |
 | `Logo` ([Signs → Logo](../../docs/design-system.md#logo))                                                                                                     | `hx-logo`                                                                                                                                                                                                                                                                                                            |                     |
 | `AuthCard`, `AuthCardAlert`, `AuthCardDivider` ([AuthCard](../../docs/design-system.md#authcard))                                                             | `hx-auth`, `hx-auth-tools`, `hx-auth-brand`, `hx-auth-card`, `hx-auth-error`, `hx-or`                                                                                                                                                                                                                                |                     |
+| `Page` ([Page](../../docs/design-system.md#page))                                                                                                             | `hx-page-scroll`, `hx-page-col` with `--wide`, `--list`, `--needs` and `--index`, `hx-page-section`, `hx-fields`, `hx-fields--tight`, `hx-page-foot`, `hx-skel-section`                                                                                                                                              |                     |
+| `ItemList` ([ItemList](../../docs/design-system.md#itemlist))                                                                                                 | `hx-list`, `hx-list-item`, `hx-items`, `hx-item`, `hx-item--wrap`, `hx-item--compact`, `hx-item--link`                                                                                                                                                                                                               |                     |
 | `BotAvatar`                                                                                                                                                   | `hx-avatar` and its variants (figure, photo, human); not `hx-avatar-stack`, `hx-team-tile`                                                                                                                                                                                                                           |                     |
 | `Card`                                                                                                                                                        | `hx-card`, `hx-card-header`, `hx-card-body`, `hx-card-footer`; not `hx-section`, `hx-section-title`, `hx-kv`                                                                                                                                                                                                         |                     |
 | `Callout`                                                                                                                                                     | `hx-callout` with `--info`, `--ok`, `--warn`; not `hx-alert`, `hx-danger`                                                                                                                                                                                                                                            |                     |
@@ -126,6 +128,46 @@ in the local catalog. Copy any preset to get a runnable form with the same contr
 
 ```sh
 bun packages/ui/drift/auth-card.ts http://localhost:3000/
+```
+
+### Page
+
+Place `Page` inside a bounded `AppShell`. The shell owns the head and breadcrumbs.
+Pass a unique, stable key and a title for each section. Set `tight` on closely related fields.
+Use `width="wide"` for a 944px column. Set one `spacing` value for lists, needs or an index.
+The needs mode caps the column at 760px.
+
+Pass free-form content as children. Use those children for filters or empty and error states.
+Pass a named `loading` state to replace the sections with skeletons.
+Use `footer.actions` for direct buttons and `footer.note` for an optional note.
+The footer stays visible while the body scrolls. Phone actions share the space equally.
+The note appears on desktop and tablet.
+
+Open [default](http://localhost:3000/#/page?preset=default),
+[wide list](http://localhost:3000/#/page?preset=wide-list),
+[needs](http://localhost:3000/#/page?preset=needs),
+[index](http://localhost:3000/#/page?preset=index&device=phone) or
+[loading](http://localhost:3000/#/page?preset=loading) in the catalog.
+Copy a preset for a runnable shell and page.
+
+### ItemList
+
+Give each row a title and a unique, stable key. The list keeps the supplied order.
+For `plain` rows, pass `openKey` and update it in response to `onActivate`.
+For `compact` rows, set each row's `checked` value and handle `onCheckedChange`.
+Use `actions` for buttons in `bordered` or `wrap` rows.
+Use trusted `href` values for native `link` rows.
+Put empty, loading and error content in the caller's page.
+
+Open [plain](http://localhost:3000/#/item-list?preset=plain),
+[bordered](http://localhost:3000/#/item-list?preset=bordered),
+[wrap](http://localhost:3000/#/item-list?preset=wrap),
+[compact](http://localhost:3000/#/item-list?preset=compact) or
+[link](http://localhost:3000/#/item-list?preset=link&device=phone) in the catalog.
+Copy a preset for a runnable example with the same rows and interactions.
+
+```sh
+bun packages/ui/drift/page-item-list.ts http://localhost:3000/
 ```
 
 ### Menu and Dialog options

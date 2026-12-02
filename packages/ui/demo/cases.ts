@@ -16,6 +16,7 @@ import { dialogStory } from "./cases/dialog.tsx";
 import { emptyStateStory } from "./cases/empty-state.tsx";
 import { fieldStory } from "./cases/field.tsx";
 import { iconStory } from "./cases/icon.tsx";
+import { itemListStory } from "./cases/item-list.tsx";
 import { keyboardShortcutsStory } from "./cases/keyboard-shortcuts.tsx";
 import { keysStory } from "./cases/keys.tsx";
 import { loaderStory } from "./cases/loader.tsx";
@@ -24,6 +25,7 @@ import { memoryEntryStory } from "./cases/memory-entry.tsx";
 import { menuStory } from "./cases/menu.tsx";
 import { needCardStory } from "./cases/need-card.tsx";
 import { optionCardStory } from "./cases/option-card.tsx";
+import { pageStory } from "./cases/page.tsx";
 import { segmentedControlStory } from "./cases/segmented-control.tsx";
 import { selectStory } from "./cases/select.tsx";
 import { sidebarItemStory } from "./cases/sidebar-item.tsx";
@@ -86,6 +88,8 @@ export const stories: readonly Story[] = registerStories([
 	logoStory,
 	appShellStory,
 	authCardStory,
+	pageStory,
+	itemListStory,
 ]);
 
 /** The catalog of the drift check: component name to its cases, each case by preset name. */

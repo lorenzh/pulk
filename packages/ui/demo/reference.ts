@@ -17,6 +17,7 @@ import { dialogReference } from "./reference/dialog.ts";
 import { emptyStateReference } from "./reference/empty-state.ts";
 import { fieldReference } from "./reference/field.ts";
 import { iconReference } from "./reference/icon.ts";
+import { itemListReference } from "./reference/item-list.ts";
 import { keyboardShortcutsReference } from "./reference/keyboard-shortcuts.ts";
 import { keysReference } from "./reference/keys.ts";
 import { loaderReference } from "./reference/loader.ts";
@@ -25,6 +26,7 @@ import { memoryEntryReference } from "./reference/memory-entry.ts";
 import { menuReference } from "./reference/menu.ts";
 import { needCardReference } from "./reference/need-card.ts";
 import { optionCardReference } from "./reference/option-card.ts";
+import { pageReference } from "./reference/page.ts";
 import { segmentedControlReference } from "./reference/segmented-control.ts";
 import { selectReference } from "./reference/select.ts";
 import { sidebarItemReference } from "./reference/sidebar-item.ts";
@@ -75,6 +77,8 @@ export const reference: Record<string, Record<string, ReferenceMarkup>> = {
 	logo: logoReference,
 	"app-shell": appShellReference,
 	"auth-card": authCardReference,
+	page: pageReference,
+	"item-list": itemListReference,
 };
 
 // The wrapper of a case matches the catalog's wrapper (`bg-background p-4 text-foreground`).

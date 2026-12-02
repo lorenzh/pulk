@@ -47,6 +47,16 @@ keyboard-shortcuts default`;
 
 afterEach(cleanup);
 
+let referenceDocument: Document | undefined;
+
+function referenceInventory() {
+	referenceDocument ??= new DOMParser().parseFromString(
+		renderReference(),
+		"text/html",
+	);
+	return referenceDocument;
+}
+
 function matrix(component: string, preset: string) {
 	return themes.flatMap((theme) =>
 		devices.map((device) => caseId(component, preset, theme, device)),
@@ -63,10 +73,7 @@ test("both inventories keep all 1,110 baseline case ids", () => {
 		return presets.flatMap((preset) => matrix(component, preset));
 	});
 	expect(expected).toHaveLength(1110);
-	const reference = new DOMParser().parseFromString(
-		renderReference(),
-		"text/html",
-	);
+	const reference = referenceInventory();
 	const referenceIds = [...reference.querySelectorAll("[data-case]")].map(
 		(element) => element.getAttribute("data-case"),
 	);
@@ -119,10 +126,7 @@ test("the rendered catalog includes each required part in all 12 Logo cases", ()
 });
 
 test("the reference includes each required part in all 12 Logo cases", () => {
-	const reference = new DOMParser().parseFromString(
-		renderReference(),
-		"text/html",
-	);
+	const reference = referenceInventory();
 	expect(reference.querySelectorAll('[data-case^="logo/"]')).toHaveLength(12);
 	checkInventory(reference);
 });
@@ -168,10 +172,7 @@ test("all 36 AppShell cases contain the required parts on each side", () => {
 	expect(
 		entries.filter((e) => e.key.startsWith("app-shell/")).map((e) => e.id),
 	).toEqual(shellCases);
-	const reference = new DOMParser().parseFromString(
-		renderReference(),
-		"text/html",
-	);
+	const reference = referenceInventory();
 	expect(reference.querySelectorAll('[data-case^="app-shell/"]')).toHaveLength(
 		36,
 	);
@@ -210,10 +211,7 @@ test("all 24 AuthCard cases have the required parts on each side, including the 
 			.map(({ id }) => id),
 	).toEqual(cases.map(({ id }) => id));
 
-	const reference = new DOMParser().parseFromString(
-		renderReference(),
-		"text/html",
-	);
+	const reference = referenceInventory();
 	expect(reference.querySelectorAll('[data-case^="auth-card/"]')).toHaveLength(
 		24,
 	);
@@ -224,4 +222,95 @@ test("all 24 AuthCard cases have the required parts on each side, including the 
 	await waitFor(() => {
 		for (const { id, parts } of cases) checkParts(live.container, id, parts);
 	});
+});
+
+// §3.4, §3.6 and §3.9 define these parts independently of the two renderers.
+const pagePresets = {
+	default: [
+		"section",
+		"fields",
+		"tight-fields",
+		"footer",
+		"note",
+		"cancel",
+		"submit",
+		"breadcrumb",
+		"page-link",
+		"input",
+	],
+	"wide-list": ["section", "fields"],
+	needs: ["section", "fields"],
+	index: ["section", "fields", "index-row"],
+	loading: [
+		"skeleton",
+		"skeleton-bar",
+		"footer",
+		"note",
+		"cancel",
+		"submit",
+		"breadcrumb",
+	],
+};
+const itemListPresets = {
+	plain: ["selected-row", "mark", "subline", "meta"],
+	bordered: ["mark", "subline", "action", "offline"],
+	wrap: ["mark", "action", "detail"],
+	compact: ["checked-row", "checkbox"],
+	link: ["link", "subline", "mark"],
+};
+
+test("all 60 Page and ItemList cases have the required parts on each side", () => {
+	const cases = [
+		...Object.entries(pagePresets).flatMap(([preset, parts]) =>
+			matrix("page", preset).map((id) => ({
+				id,
+				parts: [
+					"head",
+					"title",
+					"scroll",
+					"column",
+					...(id.endsWith("/mobile")
+						? parts.filter((part) => part !== "note")
+						: parts),
+				],
+			})),
+		),
+		...Object.entries(itemListPresets).flatMap(([preset, parts]) =>
+			matrix("item-list", preset).map((id) => ({
+				id,
+				parts: ["list", "row", "row-title", ...parts],
+			})),
+		),
+	];
+	expect(cases).toHaveLength(60);
+	expect(
+		entries
+			.filter(({ key }) => /^(page|item-list)\//.test(key))
+			.map(({ id }) => id),
+	).toEqual(cases.map(({ id }) => id));
+	const reference = referenceInventory();
+	expect(
+		reference.querySelectorAll(
+			'[data-case^="page/"], [data-case^="item-list/"]',
+		),
+	).toHaveLength(60);
+	const live = render(
+		cases.map(({ id }) => <AllCases key={id} route={{ kind: "case", id }} />),
+	);
+	for (const { id, parts } of cases) {
+		checkParts(reference, id, parts);
+		checkParts(live.container, id, parts);
+	}
+	for (const root of [reference, live.container]) {
+		expect(
+			root.querySelectorAll(
+				'[data-case^="page/loading/"] [data-part="section"]',
+			),
+		).toHaveLength(0);
+		expect(
+			root.querySelectorAll(
+				'[data-case^="page/"][data-device="mobile"] [data-part="note"]',
+			),
+		).toHaveLength(0);
+	}
 });
